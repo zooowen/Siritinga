@@ -536,6 +536,7 @@ body[data-g] .card{background:radial-gradient(120% 90% at 15% 0%,#fff 0%,var(--p
 body[data-g] .btn:not(.gold):not(.green):not(.red):not(.ghost){background:linear-gradient(var(--b1),var(--b2) 60%,var(--b3));box-shadow:inset 0 3px 0 rgba(255,255,255,.45),0 6px 0 var(--b4),0 9px 12px rgba(0,0,0,.25)}
 body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
 .qpic:has(.usamap){width:min(560px,100%)}.qpic:has(.usamap) figure{width:100%}
+.qpic svg.fracpic,.fracpic{width:100%;max-width:520px;height:auto;display:block;margin:0 auto;border-radius:16px}
 .qpic svg.usamap,.usamap{width:100%;max-width:560px;height:auto;display:block;margin:0 auto;border-radius:14px}
 .hwboard{width:100%;max-width:820px;margin-bottom:10px}.hwboard:empty{display:none}.hwboard #modePanel{max-width:none;zoom:.66;margin:0 auto}
 @media (max-width:760px){.hwboard #modePanel{zoom:.5}}
@@ -987,7 +988,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
       <button class="btn big" onclick="goTeacher()">Soy el maestro</button>
     </div>
   </div>
-  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 73 · 22/11/2026 · Mercaderes: lanzas el dado tú, tu ficha avanza casilla a casilla y ves tu propio mapa con tus banderas</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
+  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 74 · 01/12/2026 · Nueva actividad de mates: sumar y restar fracciones, con tartas, barras y pizzas</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
 </section>
 
 <!-- CRÉDITOS -->
@@ -1973,7 +1974,33 @@ function usaMap(key){
     top+='<path d="'+star(x,y,22)+'" fill="#ffd23f" stroke="#5a2e0a" stroke-width="2.4" stroke-linejoin="round"/>';}
   return '<svg class="usamap" viewBox="0 0 975 610" role="img" aria-label="Mapa de Estados Unidos"><rect width="975" height="610" rx="18" fill="#cfeaf6"/><g fill="#f6ead0" stroke="#b9a274" stroke-width="1.3" stroke-linejoin="round">'+USA_BASE+'</g>'+top+'</svg>';
 }
+/* fracciones: dibujos generados (fr-c-N-D tarta · fr-b-N-D barra · fr-add-a-b-D · fr-sub-a-b-D · fr-op-a-d1-p|m-b-d2 · fr-pz-N-D · fr-pza-a-b-D) */
+function fracPic(key){
+  const m=key.split('-'),t=m[1],n=m.slice(2).map(x=>isNaN(+x)?x:+x);
+  const C1='#ff8a3d',C2='#3d9bff',E='#fffdf6',S='#5a3212';
+  const bar=(x,y,w,h,D,fill,cross)=>{let o='';const pw=w/D;for(let i=0;i<D;i++){o+=`<rect x="${(x+i*pw).toFixed(1)}" y="${y}" width="${pw.toFixed(1)}" height="${h}" fill="${fill(i)||E}" stroke="${S}" stroke-width="3"/>`;
+      if(cross&&cross(i))o+=`<path d="M${(x+i*pw+9).toFixed(1)},${y+9}L${(x+(i+1)*pw-9).toFixed(1)},${y+h-9}M${(x+(i+1)*pw-9).toFixed(1)},${y+9}L${(x+i*pw+9).toFixed(1)},${y+h-9}" stroke="#d62828" stroke-width="7" stroke-linecap="round"/>`;}
+    return o+`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${S}" stroke-width="5" rx="4"/>`;};
+  const pie=(cx,cy,r,D,fill,pizza)=>{let o='';
+    if(D===1)return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill(0)||E}" stroke="${S}" stroke-width="4"/>`;
+    for(let i=0;i<D;i++){const a0=-Math.PI/2+i*2*Math.PI/D,a1=a0+2*Math.PI/D,P=a=>[(cx+r*Math.cos(a)).toFixed(1),(cy+r*Math.sin(a)).toFixed(1)];
+      const [x0,y0]=P(a0),[x1,y1]=P(a1),f=fill(i);
+      o+=`<path d="M${cx},${cy}L${x0},${y0}A${r},${r} 0 ${D===2?0:0},1 ${x1},${y1}Z" fill="${f||E}" stroke="${pizza?'#b8742a':S}" stroke-width="3" stroke-linejoin="round"/>`;
+      if(pizza&&f){const am=(a0+a1)/2;[[.55,0],[.75,.18],[.75,-.18]].forEach(([rr,da])=>{const aa=am+da*(6/D);o+=`<circle cx="${(cx+r*rr*Math.cos(aa)).toFixed(1)}" cy="${(cy+r*rr*Math.sin(aa)).toFixed(1)}" r="${Math.max(6,40/D)}" fill="#c0392b"/>`;});}}
+    return o+`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${pizza?'#b8742a':S}" stroke-width="${pizza?9:5}"/>`;};
+  const svg=(w,h,inner)=>`<svg class="fracpic" viewBox="0 0 ${w} ${h}" role="img" aria-label="Dibujo de fracciones"><rect width="${w}" height="${h}" rx="22" fill="#eaf6ff"/>${inner}</svg>`;
+  const sign=(x,y,c)=>`<text x="${x}" y="${y}" font-size="64" font-weight="900" text-anchor="middle" fill="${S}" font-family="inherit">${c}</text>`;
+  if(t==='c'){const [N,D]=n;return svg(420,320,pie(210,160,130,D,i=>i<N?C1:null));}
+  if(t==='b'){const [N,D]=n;return svg(640,220,bar(40,60,560,100,D,i=>i<N?C1:null));}
+  if(t==='add'){const [a,b,D]=n;return svg(640,220,bar(40,60,560,100,D,i=>i<a?C1:i<a+b?C2:null));}
+  if(t==='sub'){const [a,b,D]=n;return svg(640,220,bar(40,60,560,100,D,i=>i<a?C1:null,i=>i>=a-b&&i<a));}
+  if(t==='op'){const [a,d1,o,b,d2]=n;return svg(680,330,bar(110,40,530,100,d1,i=>i<a?C1:null)+sign(55,215,o==='p'?'+':'−')+bar(110,190,530,100,d2,i=>i<b?C2:null));}
+  if(t==='pz'){const [N,D]=n;return svg(420,320,`<circle cx="210" cy="160" r="146" fill="#ffffff" stroke="#c9d6e2" stroke-width="6"/>`+pie(210,160,128,D,i=>i<N?'#ffd166':null,true));}
+  if(t==='pza'){const [a,b,D]=n;return svg(420,320,`<circle cx="210" cy="160" r="146" fill="#ffffff" stroke="#c9d6e2" stroke-width="6"/>`+pie(210,160,128,D,i=>i<a?'#ffb15c':i<a+b?'#8fd0ff':null,true));}
+  return '';
+}
 picSVG=function(key){
+  if(/^fr-/.test(key))return fracPic(key);
   if(/^usa-/.test(key))return usaMap(key);
   if(typeof QIMG!=='undefined'&&QIMG[key])return `<img class="qimg" src="${QIMG[key]}" alt="${(QIMG_NAMES[key]||'').replace(/"/g,'&quot;')}">`;
   if(PHOTOS[key]&&(USE_PHOTOS||!PICS[key])){
@@ -2278,7 +2305,7 @@ function parseBank(txt){
     const p=line.split('|').map(s=>s.trim());
     if(p.length<3||!p[0]||!p[1])return;
     let pic='';const last=p[p.length-1];
-    if(p.length>=4&&(PICS[last]||PHOTOS[last]||(typeof QIMG!=='undefined'&&QIMG[last])||/^usa-(?:[A-Z]{2}(?:-c)?|c-[A-Z]{2})$/.test(last)||/^https?:\/\//i.test(last))){pic=last;p.pop();}
+    if(p.length>=4&&(PICS[last]||PHOTOS[last]||(typeof QIMG!=='undefined'&&QIMG[last])||/^usa-(?:[A-Z]{2}(?:-c)?|c-[A-Z]{2})$/.test(last)||/^fr-[a-z]+(?:-(?:\d+|[pm]))+$/.test(last)||/^https?:\/\//i.test(last))){pic=last;p.pop();}
     const w=p.slice(2,5).filter(Boolean);
     if(w.length)qs.push({q:p[0],a:p[1],w,pic});
   });
@@ -2708,16 +2735,151 @@ Completa: El año que viene ellas ___ en Madrid. | vivirán | vivimos | viven | 
 ¿Cuánto es 6450 ÷ 30? | 215 | 225 | 214 | 512
 ¿Cuánto es 6355 ÷ 31? | 205 | 204 | 25 | 502
 ¿Cuánto es 3795 ÷ 11? | 345 | 543 | 445 | 355`},
- {subj:'mates',title:'Sumar y restar fracciones',std:'Fracciones',text:`¿Cuánto es 1/2 + 1/4? | 3/4 | 2/6 | 1/6 | 2/4
-¿Cuánto es 2/5 + 1/5? | 3/5 | 3/10 | 2/5 | 1/5
-¿Cuánto es 2/3 + 1/6? | 5/6 | 3/9 | 3/6 | 1/2
-¿Cuánto es 3/4 − 1/2? | 1/4 | 2/2 | 1/2 | 2/4
-¿Cuánto es 5/8 − 1/4? | 3/8 | 4/4 | 1/8 | 1/2
-¿Qué fracción es mayor? | 3/4 | 2/3 | 1/2 | 5/8
-¿Qué fracción es equivalente a 1/2? | 4/8 | 2/3 | 3/5 | 1/4
-¿Cuánto es 1/3 de 12? | 4 | 3 | 6 | 9
-¿Cuánto es 1 − 3/10? | 7/10 | 2/10 | 3/10 | 7/1
-Ana come 1/4 de una pizza y Leo 2/4. ¿Cuánta pizza han comido? | 3/4 | 3/8 | 2/4 | 1/2 | pizza`},
+ {k:'fracc5',subj:'mates',title:'Fracciones: sumar y restar (con dibujos)',old:['Sumar y restar fracciones'],std:'Fracciones · 5.NF.1 y 5.NF.2',text:`¿Cuánto es 1/3 + 1/3? | 2/3 | 2/6 | 3/3 | 1/3 | fr-add-1-1-3
+¿Cuál es el resultado de 1/4 + 2/4? | 3/4 | 3/8 | 4/4 | 1/4
+¿Cuánto es 1/4 + 1/4? | 2/4 | 2/8 | 3/4 | 1/4
+¿Cuál es el resultado de 3/5 + 1/5? | 4/5 | 4/10 | 5/5 | 2/5 | fr-add-3-1-5
+¿Cuál es el resultado de 2/5 + 1/5? | 3/5 | 3/10 | 4/5 | 1/5
+Calcula: 1/5 + 1/5 | 2/5 | 2/10 | 3/5 | 1/5
+Calcula: 4/6 + 1/6 | 5/6 | 5/12 | 6/6 | 3/6 | fr-add-4-1-6
+Calcula: 1/6 + 1/6 | 2/6 | 2/12 | 3/6 | 1/6
+Calcula: 2/6 + 1/6 | 3/6 | 3/12 | 4/6 | 1/6
+Calcula: 3/7 + 2/7 | 5/7 | 5/14 | 6/7 | 1/7 | fr-add-3-2-7
+Calcula: 5/7 + 1/7 | 6/7 | 6/14 | 7/7 | 4/7
+Resuelve 2/7 + 4/7 | 6/7 | 6/14 | 7/7 | 2/7
+¿Cuál es el resultado de 1/8 + 3/8? | 4/8 | 4/16 | 5/8 | 2/8 | fr-add-1-3-8
+Resuelve 2/8 + 2/8 | 4/8 | 4/16 | 5/8 | 1/8
+¿Cuánto es 3/9 + 5/9? | 8/9 | 8/18 | 9/9 | 2/9
+Resuelve 5/9 + 3/9 | 8/9 | 8/18 | 9/9 | 2/9 | fr-add-5-3-9
+Resuelve 1/9 + 3/9 | 4/9 | 4/18 | 5/9 | 2/9
+Resuelve 5/10 + 4/10 | 9/10 | 9/20 | 10/10 | 1/10
+¿Cuál es el resultado de 3/10 + 4/10? | 7/10 | 7/20 | 8/10 | 1/10 | fr-add-3-4-10
+Resuelve 3/10 + 1/10 | 4/10 | 4/20 | 5/10 | 2/10
+¿Cuál es el resultado de 1/12 + 6/12? | 7/12 | 7/24 | 8/12 | 5/12
+¿Cuál es el resultado de 1/12 + 9/12? | 10/12 | 10/24 | 11/12 | 8/12 | fr-add-1-9-12
+¿Cuánto es 6/12 + 4/12? | 10/12 | 10/24 | 11/12 | 2/12
+Calcula: 3/3 − 1/3 | 2/3 | 4/3 | 3/3 | 5/3
+Resuelve 2/3 − 1/3 | 1/3 | 3/3 | 2/3 | 4/3
+Resuelve 3/3 − 2/3 | 1/3 | 5/3 | 2/3 | 6/3 | fr-sub-3-2-3
+Calcula: 3/4 − 1/4 | 2/4 | 4/4 | 3/4 | 1/4
+Resuelve 3/4 − 2/4 | 1/4 | 5/4 | 2/4 | 3/4
+Calcula: 3/4 − 2/4 | 1/4 | 5/4 | 2/4 | 3/4 | fr-sub-3-2-4
+¿Cuál es el resultado de 2/5 − 1/5? | 1/5 | 3/5 | 2/5 | 5/5
+¿Cuánto es 3/5 − 1/5? | 2/5 | 4/5 | 3/5 | 7/5
+¿Cuál es el resultado de 3/5 − 2/5? | 1/5 | 5/5 | 2/5 | 8/5 | fr-sub-3-2-5
+¿Cuál es el resultado de 3/6 − 1/6? | 2/6 | 4/6 | 3/6 | 1/6
+¿Cuánto es 4/6 − 1/6? | 3/6 | 5/6 | 4/6 | 7/6
+Calcula: 3/6 − 2/6 | 1/6 | 5/6 | 2/6 | 6/6 | fr-sub-3-2-6
+Calcula: 2/7 − 1/7 | 1/7 | 3/7 | 2/7 | 5/7
+¿Cuál es el resultado de 5/7 − 2/7? | 3/7 | 7/7 | 4/7 | 9/7
+Resuelve 5/7 − 3/7 | 2/7 | 8/7 | 3/7 | 5/7 | fr-sub-5-3-7
+¿Cuánto es 5/8 − 4/8? | 1/8 | 9/8 | 2/8 | 3/8
+¿Cuál es el resultado de 5/8 − 2/8? | 3/8 | 7/8 | 4/8 | 11/8
+Resuelve 7/8 − 4/8 | 3/8 | 11/8 | 4/8 | 5/8 | fr-sub-7-4-8
+¿Cuánto es 3/9 − 2/9? | 1/9 | 5/9 | 2/9 | 12/9
+Resuelve 6/9 − 3/9 | 3/9 | 9/9 | 4/9 | 12/9
+Resuelve 9/9 − 5/9 | 4/9 | 14/9 | 5/9 | 12/9 | fr-sub-9-5-9
+¿Cuánto es 7/10 − 6/10? | 1/10 | 13/10 | 2/10 | 3/10
+Resuelve 9/10 − 5/10 | 4/10 | 14/10 | 5/10 | 6/10
+Resuelve 9/10 − 5/10 | 4/10 | 14/10 | 5/10 | 9/10 | fr-sub-9-5-10
+Resuelve 7/12 − 3/12 | 4/12 | 10/12 | 5/12 | 11/12
+Calcula: 8/12 − 3/12 | 5/12 | 11/12 | 6/12 | 15/12
+Calcula: 9/12 − 6/12 | 3/12 | 15/12 | 4/12 | 6/12 | fr-sub-9-6-12
+Calcula: 1/2 − 1/6 | 2/6 | 3/6 | 1/6 | 4/6
+¿Cuánto es 9/10 − 3/5? | 3/10 | 6/15 | 6/10 | 4/10 | fr-op-9-10-m-3-5
+¿Cuál es el resultado de 1/3 − 1/6? | 1/6 | 2/6 | 3/6 | 4/6
+Resuelve 2/6 + 1/3 | 4/6 | 3/9 | 3/6 | 5/6 | fr-op-2-6-p-1-3
+¿Cuál es el resultado de 5/8 − 1/4? | 3/8 | 4/12 | 4/8 | 3/16
+Resuelve 6/12 − 1/4 | 3/12 | 5/16 | 5/12 | 4/12 | fr-op-6-12-m-1-4
+¿Cuánto es 1/2 − 1/10? | 4/10 | 5/10 | 1/10 | 2/10
+¿Cuál es el resultado de 7/12 − 1/3? | 3/12 | 6/15 | 6/12 | 4/12
+¿Cuál es el resultado de 3/4 − 4/8? | 2/8 | 1/12 | 1/8 | 3/8 | fr-op-3-4-m-4-8
+¿Cuánto es 1/3 + 3/6? | 5/6 | 4/9 | 4/6 | 6/6
+Resuelve 9/10 − 2/5 | 5/10 | 7/15 | 7/10 | 6/10
+¿Cuál es el resultado de 7/12 + 1/4? | 10/12 | 8/16 | 8/12 | 11/12 | fr-op-7-12-p-1-4
+Calcula: 2/3 − 7/12 | 1/12 | 5/15 | 5/12 | 2/12
+Resuelve 1/2 − 1/6 | 2/6 | 3/6 | 1/6 | 4/6 | fr-op-1-2-m-1-6
+Calcula: 3/4 − 1/2 | 1/4 | 2/6 | 2/4 | 1/8
+¿Cuánto es 3/12 + 2/3? | 11/12 | 5/15 | 5/12 | 12/12 | fr-op-3-12-p-2-3
+¿Cuál es el resultado de 1/2 − 2/6? | 1/6 | 1/8 | 2/6 | 1/12
+¿Cuánto es 1/2 + 1/3? | 5/6 | 2/5 | 2/6 | 6/6
+Calcula: 1/3 + 1/4 | 7/12 | 2/7 | 2/12 | 8/12
+¿Cuál es el resultado de 1/2 + 1/5? | 7/10 | 2/7 | 2/10 | 8/10
+Resuelve 2/5 + 1/3 | 11/15 | 3/8 | 3/15 | 12/15
+Calcula: 1/4 + 1/6 | 5/12 | 2/10 | 2/24 | 6/12
+Resuelve 1/3 + 1/6 | 1/2 | 2/9 | 2/18 | 2/2
+Resuelve 2/3 − 1/4 | 5/12 | 1/7 | 1/12 | 6/12
+¿Cuál es el resultado de 1/2 − 1/3? | 1/6 | 2/6 | 3/6 | 4/6
+¿Cuál es el resultado de 3/4 − 1/3? | 5/12 | 2/7 | 2/12 | 6/12
+¿Cuánto es 4/5 − 1/2? | 3/10 | 3/7 | 4/10 | 1/10
+¿Cuánto es 1/4 + 2/3? | 11/12 | 3/7 | 3/12 | 12/12
+Calcula: 1/5 + 1/2 | 7/10 | 2/7 | 2/10 | 8/10
+Resuelve 5/6 − 1/4 | 7/12 | 4/10 | 4/24 | 8/12
+Resuelve 3/5 − 1/4 | 7/20 | 2/9 | 2/20 | 8/20
+3/4 + 2/4 = ? (escríbelo como número mixto) | 1 y 1/4 | 5/8 | 1 y 1/2 | 1
+4/5 + 3/5 = ? (escríbelo como número mixto) | 1 y 2/5 | 7/10 | 1 y 3/5 | 1 y 1/5
+5/6 + 4/6 = ? (escríbelo como número mixto) | 1 y 1/2 | 9/12 | 1 y 2/3 | 1 y 1/3
+2/3 + 2/3 = ? (escríbelo como número mixto) | 1 y 1/3 | 4/6 | 1 y 2/3 | 1
+7/8 + 3/8 = ? (escríbelo como número mixto) | 1 y 1/4 | 10/16 | 1 y 3/8 | 1 y 1/8
+3/4 + 3/4 = ? (escríbelo como número mixto) | 1 y 1/2 | 6/8 | 1 y 3/4 | 1 y 1/4
+Resuelve 3/4 + 1/2 | 1 y 1/4 | 4/6 | 1 y 1/2 | 1
+Resuelve 2/3 + 5/6 | 1 y 1/2 | 7/9 | 1 y 2/3 | 1 y 1/3
+¿Cuánto es 4/5 + 3/10? | 1 y 1/10 | 7/15 | 1 y 1/5 | 1
+¿Cuál es el resultado de 5/8 + 3/4? | 1 y 3/8 | 8/12 | 1 y 1/2 | 1 y 1/4
+¿Qué fracción está coloreada? | 3/8 | 5/8 | 3/5 | 4/8 | fr-c-3-8
+Mira el dibujo. ¿Qué parte está coloreada? | 1/2 | 1/1 | 2/2 | 2/1 | fr-b-1-2
+¿Qué fracción del dibujo está pintada? | 1/3 | 2/3 | 1/2 | 3/1 | fr-c-1-3
+¿Qué fracción del dibujo está pintada? | 8/10 | 2/10 | 8/2 | 9/10 | fr-b-8-10
+¿Qué fracción del dibujo está pintada? | 4/10 | 6/10 | 4/6 | 5/10 | fr-b-4-10
+Mira el dibujo. ¿Qué parte está coloreada? | 2/3 | 1/3 | 2/1 | 3/3 | fr-c-2-3
+¿Qué fracción del dibujo está pintada? | 5/10 | 5/5 | 6/10 | 10/5 | fr-b-5-10
+Mira el dibujo. ¿Qué parte está coloreada? | 1/4 | 3/4 | 1/3 | 2/4 | fr-b-1-4
+¿Qué fracción del dibujo está pintada? | 6/12 | 6/6 | 7/12 | 12/6 | fr-c-6-12
+¿Qué fracción del dibujo está pintada? | 1/2 | 1/1 | 2/2 | 2/1 | fr-c-1-2
+¿Qué fracción está coloreada? | 6/8 | 2/8 | 6/2 | 7/8 | fr-b-6-8
+¿Qué fracción está coloreada? | 8/10 | 2/10 | 8/2 | 9/10 | fr-c-8-10
+¿Qué fracción está coloreada? | 2/4 | 2/2 | 3/4 | 4/2 | fr-b-2-4
+¿Qué fracción del dibujo está pintada? | 3/4 | 1/4 | 3/1 | 4/4 | fr-c-3-4
+¿Qué fracción está coloreada? | 1/4 | 3/4 | 1/3 | 2/4 | fr-c-1-4
+¿Qué fracción del dibujo está SIN colorear? | 5/6 | 1/6 | 5/1 | 6/5 | fr-c-1-6
+¿Qué fracción del dibujo está SIN colorear? | 3/8 | 5/8 | 3/5 | 8/3 | fr-c-5-8
+¿Qué fracción del dibujo está SIN colorear? | 2/4 | 2/2 | 4/2 | 3/4 | fr-c-2-4
+¿Qué fracción del dibujo está SIN colorear? | 1/6 | 5/6 | 1/5 | 6/1 | fr-b-5-6
+¿Qué fracción del dibujo está SIN colorear? | 5/8 | 3/8 | 5/3 | 8/5 | fr-b-3-8
+¿Qué fracción del dibujo está SIN colorear? | 3/4 | 1/4 | 3/1 | 4/3 | fr-b-1-4
+¿Qué suma representa el dibujo? | 1/4 + 2/4 = 3/4 | 1/4 + 2/4 = 3/8 | 1/4 + 2/4 = 4/4 | 1/4 + 3/4 = 2/4 | fr-add-1-2-4
+¿Qué suma representa el dibujo? | 2/6 + 3/6 = 5/6 | 2/6 + 3/6 = 5/12 | 2/6 + 3/6 = 6/6 | 2/6 + 5/6 = 3/6 | fr-add-2-3-6
+¿Qué suma representa el dibujo? | 3/5 + 1/5 = 4/5 | 3/5 + 1/5 = 4/10 | 3/5 + 1/5 = 5/5 | 3/5 + 4/5 = 1/5 | fr-add-3-1-5
+¿Qué suma representa el dibujo? | 2/8 + 4/8 = 6/8 | 2/8 + 4/8 = 6/16 | 2/8 + 4/8 = 7/8 | 2/8 + 6/8 = 4/8 | fr-add-2-4-8
+¿Qué suma representa el dibujo? | 1/3 + 1/3 = 2/3 | 1/3 + 1/3 = 2/6 | 1/3 + 1/3 = 3/3 | 1/3 + 2/3 = 1/3 | fr-add-1-1-3
+¿Qué suma representa el dibujo? | 3/10 + 4/10 = 7/10 | 3/10 + 4/10 = 7/20 | 3/10 + 4/10 = 8/10 | 3/10 + 7/10 = 4/10 | fr-add-3-4-10
+¿Qué suma representa el dibujo? | 4/8 + 3/8 = 7/8 | 4/8 + 3/8 = 7/16 | 4/8 + 3/8 = 8/8 | 4/8 + 7/8 = 3/8 | fr-add-4-3-8
+¿Qué suma representa el dibujo? | 2/12 + 5/12 = 7/12 | 2/12 + 5/12 = 7/24 | 2/12 + 5/12 = 8/12 | 2/12 + 7/12 = 5/12 | fr-add-2-5-12
+El dibujo muestra una resta: las partes tachadas se quitan. ¿Cuál es? | 5/6 − 2/6 = 3/6 | 5/6 + 2/6 = 7/6 | 5/6 − 2/6 = 3/12 | 2/6 − 3/6 = 5/6 | fr-sub-5-2-6
+El dibujo muestra una resta: las partes tachadas se quitan. ¿Cuál es? | 3/4 − 1/4 = 2/4 | 3/4 + 1/4 = 4/4 | 3/4 − 1/4 = 2/8 | 1/4 − 2/4 = 3/4 | fr-sub-3-1-4
+El dibujo muestra una resta: las partes tachadas se quitan. ¿Cuál es? | 7/8 − 4/8 = 3/8 | 7/8 + 4/8 = 11/8 | 7/8 − 4/8 = 3/16 | 4/8 − 3/8 = 7/8 | fr-sub-7-4-8
+El dibujo muestra una resta: las partes tachadas se quitan. ¿Cuál es? | 4/5 − 2/5 = 2/5 | 4/5 + 2/5 = 6/5 | 4/5 − 2/5 = 2/10 | 2/5 − 2/5 = 4/5 | fr-sub-4-2-5
+El dibujo muestra una resta: las partes tachadas se quitan. ¿Cuál es? | 9/10 − 3/10 = 6/10 | 9/10 + 3/10 = 12/10 | 9/10 − 3/10 = 6/20 | 3/10 − 6/10 = 9/10 | fr-sub-9-3-10
+Ana come 4/6 de una pizza y Leo 1/6. ¿Cuánta pizza han comido entre los dos? | 5/6 | 5/12 | 3/6 | 6/6 | fr-pza-4-1-6
+Había 10/12 de una tarta. Marta se come 4/12. ¿Cuánta tarta queda? | 6/12 | 6/24 | 14/12 | 7/12 | fr-pz-10-12
+Lucas pinta 2/8 de la valla por la mañana y 5/8 por la tarde. ¿Qué parte ha pintado? | 7/8 | 7/16 | 3/8 | 8/8 | fr-add-2-5-8
+Una botella tiene 3/6 de zumo. Te bebes 2/6. ¿Cuánto zumo queda? | 1/6 | 1/12 | 5/6 | 2/6 | fr-b-3-6
+Sofía corre 4/12 de kilómetro y luego camina 7/12. ¿Qué distancia recorre en total? | 11/12 | 11/24 | 3/12 | 12/12 | fr-add-4-7-12
+Del huerto, 3/6 son tomates y 2/6 son lechugas. ¿Qué parte del huerto ocupan entre los dos? | 5/6 | 5/12 | 1/6 | 6/6 | fr-add-3-2-6
+Ana come 3/10 de una pizza y Leo 2/10. ¿Cuánta pizza han comido entre los dos? | 5/10 | 5/20 | 1/10 | 6/10 | fr-pza-3-2-10
+Había 2/4 de una tarta. Marta se come 1/4. ¿Cuánta tarta queda? | 1/4 | 1/8 | 3/4 | 2/4 | fr-pz-2-4
+Lucas pinta 2/12 de la valla por la mañana y 2/12 por la tarde. ¿Qué parte ha pintado? | 4/12 | 4/24 | 5/12 | 3/12 | fr-add-2-2-12
+Una botella tiene 2/4 de zumo. Te bebes 1/4. ¿Cuánto zumo queda? | 1/4 | 1/8 | 3/4 | 2/4 | fr-b-2-4
+Sofía corre 5/10 de kilómetro y luego camina 4/10. ¿Qué distancia recorre en total? | 9/10 | 9/20 | 1/10 | 10/10 | fr-add-5-4-10
+Del huerto, 2/8 son tomates y 5/8 son lechugas. ¿Qué parte del huerto ocupan entre los dos? | 7/8 | 7/16 | 3/8 | 8/8 | fr-add-2-5-8
+Usa el dibujo: primero busca partes del mismo tamaño. ¿Cuánto es 1/2 + 1/4? | 3/4 | 2/6 | 2/4 | 4/4 | fr-op-1-2-p-1-4
+Usa el dibujo: primero busca partes del mismo tamaño. ¿Cuánto es 1/3 + 1/6? | 3/6 | 2/9 | 2/6 | 4/6 | fr-op-1-3-p-1-6
+Usa el dibujo: primero busca partes del mismo tamaño. ¿Cuánto es 3/4 − 1/2? | 1/4 | 2/6 | 2/4 | 1/8 | fr-op-3-4-m-1-2
+Usa el dibujo: primero busca partes del mismo tamaño. ¿Cuánto es 1/2 + 3/8? | 7/8 | 4/10 | 4/8 | 8/8 | fr-op-1-2-p-3-8
+Usa el dibujo: primero busca partes del mismo tamaño. ¿Cuánto es 5/6 − 1/3? | 3/6 | 4/9 | 4/6 | 3/12 | fr-op-5-6-m-1-3
+Usa el dibujo: primero busca partes del mismo tamaño. ¿Cuánto es 2/5 + 3/10? | 7/10 | 5/15 | 5/10 | 8/10 | fr-op-2-5-p-3-10
+Usa el dibujo: primero busca partes del mismo tamaño. ¿Cuánto es 7/8 − 1/4? | 5/8 | 6/12 | 6/8 | 5/16 | fr-op-7-8-m-1-4
+Usa el dibujo: primero busca partes del mismo tamaño. ¿Cuánto es 1/4 + 3/8? | 5/8 | 4/12 | 4/8 | 6/8 | fr-op-1-4-p-3-8`},
  {subj:'cultura',title:'Países y capitales hispanohablantes',std:'Cultura · Países',text:`¿Cuál es la capital de España? | Madrid | Barcelona | Sevilla | Valencia | madrid
 ¿Cuál es la capital de México? | Ciudad de México | Guadalajara | Cancún | Monterrey | cdmx
 ¿Cuál es la capital de Argentina? | Buenos Aires | Córdoba | Rosario | Mendoza | buenosaires
