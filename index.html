@@ -1019,6 +1019,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
 #galFin .gfBoss{display:flex;gap:2vw;align-items:flex-end;justify-content:center}
 #galFin .gfBoss .gfAv{width:min(15vh,12vw);animation:gfLaugh .35s ease-in-out infinite alternate}
 #galFin .gfBoss .raft{font-size:min(7vh,6vw);margin-top:-4vh}
+#galFin .gfBoss .ha span{display:inline-block;animation:gfHa 1s ease-in-out infinite}
 #galFin .gfBoss .ha{font-size:min(5vh,4vw);color:#ff6b6b;font-weight:900;animation:gfHa 1s ease-in-out infinite}
 #galFin .gfBurst{position:fixed;width:2vh;height:2vh;border-radius:50%;pointer-events:none;z-index:3;animation:gfBurst 1.1s ease-out forwards}
 @keyframes gfRain{to{transform:translateY(20%)}}
@@ -1063,7 +1064,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
       <button class="btn big" onclick="goTeacher()">Soy el maestro</button>
     </div>
   </div>
-  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 78 · 01/12/2026 · Rumbo a Siritinga: finales con tormenta o fiesta y el personaje del alumno camina por la tabla</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
+  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 79 · 01/12/2026 · La risa del saboteador: ¡ja, je, ji, jo, ju!</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
 </section>
 
 <!-- CRÉDITOS -->
@@ -4866,7 +4867,7 @@ function galFinal(win,done){
     flash();later(flash,1700);later(flash,3300);
     galTo(GAL.N-1,90);
     later(()=>{$('gfTit').textContent='🏴‍☠️ ¡Gana el saboteador!';$('gfTxt').textContent='El galeón se ha hundido. La tripulación flota con sus salvavidas…';smSnd('laugh');
-      $('gfRow').innerHTML=`<div class="gfBoss">${sabs.map(p=>`<div>${av(p)}<div class="raft">🛶🏴‍☠️</div></div>`).join('')}<div class="ha">¡JA, JA, JA!</div></div>`;},Math.max(3000,(GAL.N-1-GAL.cur)*90+400));
+      $('gfRow').innerHTML=`<div class="gfBoss">${sabs.map(p=>`<div>${av(p)}<div class="raft">🛶🏴‍☠️</div></div>`).join('')}<div class="ha">¡${['JA','JE','JI','JO','JU'].map((j,i)=>`<span style="animation-delay:${i*.2}s">${j}</span>`).join(', ')}!</div></div>`;},Math.max(3000,(GAL.N-1-GAL.cur)*90+400));
     later(()=>{$('gfRow').insertAdjacentHTML('beforeend','<div class="gfRow" style="min-height:0">'+tri.map(p=>av(p,'swim')).join('')+'</div>');smSnd('boo');},Math.max(4600,(GAL.N-1-GAL.cur)*90+2000));
   }
   const total=crew?8600:Math.max(8600,(GAL.N-1-GAL.cur)*90+5600);
@@ -4953,7 +4954,7 @@ function smSnd(k){const A=smAudio();if(!A)return;try{if(A.state==='suspended')A.
   else if(k==='shrug'){tone(330,0,.25,.14,'triangle');tone(262,.28,.5,.14,'triangle');}
   else if(k==='thunder'){noise(0,2.6,.9,'lowpass',260,(p)=>Math.pow(1-p,1.6)*(0.6+0.4*Math.sin(p*40)));noise(0,.25,.5,'lowpass',1200);}
   else if(k==='cheer'){noise(0,2.4,.35,'bandpass',1400,(p)=>Math.sin(Math.PI*p)*(0.7+0.3*Math.random()));}
-  else if(k==='laugh'){[0,.22,.44,.66,.88].forEach((a,i)=>tone(220-i*12,a,.18,.2,'sawtooth',150-i*10));}
+  else if(k==='laugh'){[[196,700],[220,1800],[247,2300],[208,800],[185,600]].forEach(([f,fo],i)=>{tone(f,i*.24,.2,.2,'sawtooth',f*.8);tone(fo,i*.24,.16,.05,'sine');});}
   else if(k==='pop'){tone(600+Math.random()*500,0,.25,.12,'triangle',200);noise(0,.15,.2,'highpass',2500);}
   else if(k==='step'){tone(140,0,.06,.18,'sine',90);}
 }catch(e){}}
