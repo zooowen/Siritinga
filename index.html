@@ -957,7 +957,8 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
 @media (prefers-reduced-motion:reduce){#sabMeet *{animation-duration:.01s!important}}
 
 /* rumbo a Siritinga: el galeón que se hunde según el agua */
-.galScene{position:relative;width:100%;max-width:820px;margin:8px auto 10px;aspect-ratio:576/418;border-radius:18px;overflow:hidden;background:#2fb0cc url(img/sab/galeon_hundimiento.webp) 0 0/700% 700% no-repeat;box-shadow:0 6px 18px rgba(0,40,60,.25)}
+.galScene{position:relative;width:100%;max-width:820px;margin:8px auto 10px;aspect-ratio:576/418;border-radius:18px;overflow:hidden;background:#2fb0cc url(img/sab/galeon.webp) center/cover no-repeat;box-shadow:0 6px 18px rgba(0,40,60,.25)}
+.galScene .galAnim{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .galScene .galTag{position:absolute;left:12px;top:10px;background:rgba(255,255,255,.88);color:#0b4f5c;font-weight:800;border-radius:999px;padding:4px 12px;font-size:clamp(12px,1.6vw,18px)}
 .galScene .galIsle{position:absolute;right:12px;top:10px;background:rgba(255,255,255,.88);color:#1f7a3f;font-weight:800;border-radius:999px;padding:4px 12px;font-size:clamp(12px,1.6vw,18px)}
 .galWrap{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(220px,1fr);gap:12px;align-items:stretch;margin:8px 0 10px}
@@ -1064,7 +1065,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
       <button class="btn big" onclick="goTeacher()">Soy el maestro</button>
     </div>
   </div>
-  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 80 · 01/12/2026 · La fiesta sale en todas las pantallas menos en la de quien la monta</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
+  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 81 · 01/12/2026 · Rumbo a Siritinga: el galeón flota toda la partida y solo se hunde (con el GIF entero) si gana el saboteador</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
 </section>
 
 <!-- CRÉDITOS -->
@@ -4763,7 +4764,7 @@ function startGame(){
   $('lobbyErr').textContent='';
   H.state='playing';H.endsAt=Date.now()+H.dur;
   if(H.mode==='saboteador'){
-    H.prog=0;H.water=0;H.nextMeeting=Date.now()+80000;GAL.cur=0;GAL.target=0;clearInterval(GAL.iv);H.galEnd=0;H.glog=[];if($('galSab'))$('modePanel').innerHTML='';
+    H.prog=0;H.water=0;H.nextMeeting=Date.now()+80000;GAL.cur=0;GAL.target=0;clearInterval(GAL.iv);H.galEnd=0;galPreload();H.glog=[];if($('galSab'))$('modePanel').innerHTML='';
     let k=H.sabN==='auto'?(ps.length>=9?2:1):+H.sabN;k=Math.max(1,Math.min(k,ps.length-3));shuffle(ps).forEach((p,i)=>p.role=i<k?'sab':'crew');
     allP().forEach(p=>{if(!p.role)p.role='crew';});
     $('meetBtn').style.display='';
@@ -4840,12 +4841,13 @@ function renderBoardNow(){
 /* ===== rumbo a Siritinga: galeón que se hunde (49 fotogramas, 7×7) ===== */
 const GAL={N:49,cur:0,target:0,iv:0};
 function galPos(f){f=Math.max(0,Math.min(GAL.N-1,Math.round(f)));return `${(f%7)/6*100}% ${Math.floor(f/7)/6*100}%`;}
-function galDraw(){document.querySelectorAll('.galScene').forEach(e=>e.style.backgroundPosition=galPos(GAL.cur));}
+function galDraw(){}
 function galTo(f,ms,done){GAL.target=Math.max(0,Math.min(GAL.N-1,Math.round(f)));clearInterval(GAL.iv);
   if(GAL.cur===GAL.target){galDraw();done&&done();return;}
   GAL.iv=setInterval(()=>{GAL.cur+=GAL.cur<GAL.target?1:-1;galDraw();if(GAL.cur===GAL.target){clearInterval(GAL.iv);done&&done();}},ms||110);}
 /* el agua decide cuánto se hunde: 0 % flota · 100 % hundido del todo (el último tramo se guarda para el final) */
-function galWater(w){galTo(Math.pow(Math.min(w,99)/100,1.3)*(GAL.N-8));}
+function galWater(w){/* durante la partida el galeón flota; el hundimiento solo se ve al final si gana el saboteador */}
+function galPreload(){if(!GAL.pre){GAL.pre=new Image();GAL.pre.src='img/sab/galeon_hundimiento_anim.webp';}}
 function galFinal(win,done){
   const el=document.createElement('div');el.id='galFin';const crew=win==='crew';
   const ps=allP(),sabs=ps.filter(p=>p.role==='sab'),tri=ps.filter(p=>p.role!=='sab').slice(0,14);
@@ -4857,20 +4859,21 @@ function galFinal(win,done){
   document.body.appendChild(el);galDraw();
   const T=[],later=(f,ms)=>T.push(setTimeout(f,ms));
   if(crew){
-    galTo(0,60);smSnd('open');later(()=>{const i=$('gfIsle');if(i)i.classList.add('in');},300);
+    smSnd('open');later(()=>{const i=$('gfIsle');if(i)i.classList.add('in');},300);
     later(()=>{$('gfTit').textContent='🎉 ¡Gana la tripulación!';$('gfTxt').textContent='Habéis llegado sanos y salvos a Siritinga. ¡El saboteador, a la jaula!';smSnd('yay');smSnd('cheer');
       $('gfRow').innerHTML=tri.map(p=>av(p)).join('')+(sabs.length?`<div class="gfCage"><small>⛓️ ¡Capturado!</small>${sabs.map(p=>av(p)).join('')}</div>`:'');},2600);
     for(let k=0;k<14;k++)later(()=>{const b=document.createElement('div');b.className='gfBurst';b.style.left=(8+Math.random()*84)+'vw';b.style.top=(6+Math.random()*40)+'vh';b.style.color=pick(['#ffd65a','#ff6b6b','#7ee2a8','#7fd3ff','#ff9de2']);el.appendChild(b);smSnd('pop');setTimeout(()=>b.remove(),1200);},2700+k*380);
     for(let j=0;j<46;j++)later(()=>{const c=document.createElement('div');c.className='smConf';c.style.cssText='position:fixed;top:-6vh;font-size:4.5vh;z-index:4;left:'+(Math.random()*100)+'vw;animation:smFall '+(2.4+Math.random()*2)+'s linear forwards';c.textContent=pick(['🪙','🎉','⭐','🎊','💰']);el.appendChild(c);},2600+Math.random()*3500);
   }else{
     const flash=()=>{const f=$('gfFlash'),b=$('gfBolt');if(f){f.classList.remove('on');void f.offsetWidth;f.classList.add('on');}if(b){b.style.left=(10+Math.random()*70)+'%';b.classList.remove('on');void b.offsetWidth;b.classList.add('on');}smSnd('thunder');};
-    flash();later(flash,1700);later(flash,3300);
-    galTo(GAL.N-1,90);
+    flash();later(flash,1700);later(flash,3600);later(flash,6200);later(flash,8800);
+    // el GIF del hundimiento, entero y una sola vez
+    const sc=el.querySelector('.galScene');if(sc)sc.insertAdjacentHTML('afterbegin',`<img class="galAnim" alt="" src="img/sab/galeon_hundimiento_anim.webp?t=${Date.now()}">`);
     later(()=>{$('gfTit').textContent='🏴‍☠️ ¡Gana el saboteador!';$('gfTxt').textContent='El galeón se ha hundido. La tripulación flota con sus salvavidas…';smSnd('laugh');
-      $('gfRow').innerHTML=`<div class="gfBoss">${sabs.map(p=>`<div>${av(p)}<div class="raft">🛶🏴‍☠️</div></div>`).join('')}<div class="ha">¡${['JA','JE','JI','JO','JU'].map((j,i)=>`<span style="animation-delay:${i*.2}s">${j}</span>`).join(', ')}!</div></div>`;},Math.max(3000,(GAL.N-1-GAL.cur)*90+400));
-    later(()=>{$('gfRow').insertAdjacentHTML('beforeend','<div class="gfRow" style="min-height:0">'+tri.map(p=>av(p,'swim')).join('')+'</div>');smSnd('boo');},Math.max(4600,(GAL.N-1-GAL.cur)*90+2000));
+      $('gfRow').innerHTML=`<div class="gfBoss">${sabs.map(p=>`<div>${av(p)}<div class="raft">🛶🏴‍☠️</div></div>`).join('')}<div class="ha">¡${['JA','JE','JI','JO','JU'].map((j,i)=>`<span style="animation-delay:${i*.2}s">${j}</span>`).join(', ')}!</div></div>`;},10600);
+    later(()=>{$('gfRow').insertAdjacentHTML('beforeend','<div class="gfRow" style="min-height:0">'+tri.map(p=>av(p,'swim')).join('')+'</div>');smSnd('boo');},11800);
   }
-  const total=crew?8600:Math.max(8600,(GAL.N-1-GAL.cur)*90+5600);
+  const total=crew?8600:15500;
   later(()=>{el.style.transition='opacity .6s';el.style.opacity='0';setTimeout(()=>{el.remove();done&&done();},600);},total);
 }
 /* cuaderno de bitácora: lo que hacen los navegantes (al lado del galeón) */
