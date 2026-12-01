@@ -988,7 +988,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
       <button class="btn big" onclick="goTeacher()">Soy el maestro</button>
     </div>
   </div>
-  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 74 · 01/12/2026 · Nueva actividad de mates: sumar y restar fracciones, con tartas, barras y pizzas</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
+  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 75 · 01/12/2026 · Nueva actividad de mates: números romanos, con relojes</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
 </section>
 
 <!-- CRÉDITOS -->
@@ -1999,7 +1999,18 @@ function fracPic(key){
   if(t==='pza'){const [a,b,D]=n;return svg(420,320,`<circle cx="210" cy="160" r="146" fill="#ffffff" stroke="#c9d6e2" stroke-width="6"/>`+pie(210,160,128,D,i=>i<a?'#ffb15c':i<a+b?'#8fd0ff':null,true));}
   return '';
 }
+/* números romanos: reloj (rom-clk-H-M) */
+function romPic(key){
+  const m=key.match(/^rom-clk-(\d+)-(\d+)$/);if(!m)return '';const h=+m[1],mi=+m[2];
+  const R=['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];let o='';
+  for(let i=0;i<60;i++){const a=i*Math.PI/30,r1=i%5?176:168;o+=`<line x1="${(200+r1*Math.sin(a)).toFixed(1)}" y1="${(200-r1*Math.cos(a)).toFixed(1)}" x2="${(200+184*Math.sin(a)).toFixed(1)}" y2="${(200-184*Math.cos(a)).toFixed(1)}" stroke="#5a3212" stroke-width="${i%5?2:5}"/>`;}
+  R.forEach((t,i)=>{const a=i*Math.PI/6;o+=`<text x="${(200+138*Math.sin(a)).toFixed(1)}" y="${(200-138*Math.cos(a)+11).toFixed(1)}" text-anchor="middle" font-size="${t.length>3?26:32}" font-weight="800" font-family="Georgia,serif" fill="#3b2208">${t}</text>`;});
+  const ah=((h%12)+mi/60)*Math.PI/6,am=mi*Math.PI/30;
+  const hand=(a,len,w,c)=>`<line x1="200" y1="200" x2="${(200+len*Math.sin(a)).toFixed(1)}" y2="${(200-len*Math.cos(a)).toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+  return `<svg class="fracpic" viewBox="0 0 400 400" role="img" aria-label="Reloj con números romanos"><circle cx="200" cy="200" r="196" fill="#c98a3c"/><circle cx="200" cy="200" r="186" fill="#fff8e7"/>${o}${hand(ah,72,14,'#3b2208')}${hand(am,112,8,'#c0392b')}<circle cx="200" cy="200" r="12" fill="#3b2208"/></svg>`;
+}
 picSVG=function(key){
+  if(/^rom-/.test(key))return romPic(key);
   if(/^fr-/.test(key))return fracPic(key);
   if(/^usa-/.test(key))return usaMap(key);
   if(typeof QIMG!=='undefined'&&QIMG[key])return `<img class="qimg" src="${QIMG[key]}" alt="${(QIMG_NAMES[key]||'').replace(/"/g,'&quot;')}">`;
@@ -2305,7 +2316,7 @@ function parseBank(txt){
     const p=line.split('|').map(s=>s.trim());
     if(p.length<3||!p[0]||!p[1])return;
     let pic='';const last=p[p.length-1];
-    if(p.length>=4&&(PICS[last]||PHOTOS[last]||(typeof QIMG!=='undefined'&&QIMG[last])||/^usa-(?:[A-Z]{2}(?:-c)?|c-[A-Z]{2})$/.test(last)||/^fr-[a-z]+(?:-(?:\d+|[pm]))+$/.test(last)||/^https?:\/\//i.test(last))){pic=last;p.pop();}
+    if(p.length>=4&&(PICS[last]||PHOTOS[last]||(typeof QIMG!=='undefined'&&QIMG[last])||/^usa-(?:[A-Z]{2}(?:-c)?|c-[A-Z]{2})$/.test(last)||/^fr-[a-z]+(?:-(?:\d+|[pm]))+$/.test(last)||/^rom-clk-\d+-\d+$/.test(last)||/^https?:\/\//i.test(last))){pic=last;p.pop();}
     const w=p.slice(2,5).filter(Boolean);
     if(w.length)qs.push({q:p[0],a:p[1],w,pic});
   });
@@ -2880,6 +2891,214 @@ Usa el dibujo: primero busca partes del mismo tamaño. ¿Cuánto es 5/6 − 1/3?
 Usa el dibujo: primero busca partes del mismo tamaño. ¿Cuánto es 2/5 + 3/10? | 7/10 | 5/15 | 5/10 | 8/10 | fr-op-2-5-p-3-10
 Usa el dibujo: primero busca partes del mismo tamaño. ¿Cuánto es 7/8 − 1/4? | 5/8 | 6/12 | 6/8 | 5/16 | fr-op-7-8-m-1-4
 Usa el dibujo: primero busca partes del mismo tamaño. ¿Cuánto es 1/4 + 3/8? | 5/8 | 4/12 | 4/8 | 6/8 | fr-op-1-4-p-3-8`},
+ {k:'romanos',subj:'mates',title:'Números romanos',std:'Numeración romana: leer, escribir y reglas',text:`¿Qué valor tiene la letra romana I? | 1 | 500 | 5 | 1000
+¿Qué valor tiene la letra romana V? | 5 | 50 | 100 | 10
+¿Qué valor tiene la letra romana X? | 10 | 50 | 1000 | 100
+¿Qué valor tiene la letra romana L? | 50 | 10 | 1000 | 500
+¿Qué valor tiene la letra romana C? | 100 | 5 | 10 | 50
+¿Qué valor tiene la letra romana D? | 500 | 5 | 10 | 1
+¿Qué valor tiene la letra romana M? | 1000 | 500 | 10 | 50
+¿Qué letra romana vale 5? | V | C | M | L
+¿Qué letra romana vale 10? | X | M | C | L
+¿Qué letra romana vale 50? | L | V | C | M
+¿Qué letra romana vale 100? | C | I | M | X
+¿Qué letra romana vale 500? | D | I | M | V
+¿Qué letra romana vale 1000? | M | X | L | I
+Escribe en cifras: I | 1 | 2 | 11 | 6
+¿Cuánto vale II? | 2 | 3 | 1 | 12
+¿Qué número es III? | 3 | 4 | 2 | 13
+¿Cuánto vale IV? | 4 | 6 | 5 | 3
+¿Cuánto vale V? | 5 | 6 | 4 | 15
+¿Qué número es VI? | 6 | 7 | 5 | 16
+Escribe en cifras: VII | 7 | 8 | 6 | 17
+¿Qué número es VIII? | 8 | 9 | 7 | 18
+¿Cuánto vale IX? | 9 | 11 | 10 | 8
+¿Qué número es X? | 10 | 11 | 9 | 20
+¿Qué número es XI? | 11 | 12 | 10 | 21
+¿Cuánto vale XII? | 12 | 13 | 11 | 22
+¿Qué número es XIII? | 13 | 14 | 12 | 23
+Escribe en cifras: XIV | 14 | 16 | 15 | 13
+¿Qué número es XV? | 15 | 16 | 14 | 25
+¿Cuánto vale XVI? | 16 | 17 | 15 | 26
+¿Cuánto vale XVII? | 17 | 18 | 16 | 27
+¿Cuánto vale XVIII? | 18 | 19 | 17 | 28
+¿Qué número es XIX? | 19 | 21 | 20 | 18
+¿Qué número es XX? | 20 | 21 | 19 | 30
+¿Cuánto vale LXXXVIII? | 88 | 89 | 87 | 98
+¿Cuánto vale LXXXIV? | 84 | 86 | 85 | 83
+Escribe en cifras: LXIV | 64 | 66 | 65 | 63
+¿Cuánto vale LXXVIII? | 78 | 79 | 77 | 88
+¿Qué número es LVII? | 57 | 58 | 56 | 67
+¿Cuánto vale XXX? | 30 | 31 | 29 | 40
+Escribe en cifras: XXXVI | 36 | 37 | 35 | 46
+¿Cuánto vale LXXXVI? | 86 | 87 | 85 | 96
+Escribe en cifras: LXXIV | 74 | 76 | 75 | 73
+¿Cuánto vale XLII? | 42 | 62 | 43 | 41
+¿Cuánto vale XCVII? | 97 | 117 | 98 | 96
+Escribe en cifras: XL | 40 | 60 | 41 | 39
+¿Cuánto vale LXXXIII? | 83 | 84 | 82 | 93
+¿Qué número es XCI? | 91 | 111 | 92 | 90
+¿Qué número es XXVI? | 26 | 27 | 25 | 36
+¿Qué número es XCIV? | 94 | 116 | 95 | 93
+¿Qué número es LXIX? | 69 | 71 | 70 | 68
+¿Qué número es LVI? | 56 | 57 | 55 | 66
+¿Qué número es XCV? | 95 | 115 | 96 | 94
+Escribe en cifras: LXXI | 71 | 72 | 70 | 81
+¿Qué número es LXXVII? | 77 | 78 | 76 | 87
+¿Qué número es LXXIII? | 73 | 74 | 72 | 83
+¿Cuánto vale CDXXI? | 421 | 621 | 422 | 420
+Escribe en cifras: CDXLVIII | 448 | 668 | 449 | 447
+¿Qué número es DCCCXI? | 811 | 812 | 810 | 821
+¿Cuánto vale CDLVIII? | 458 | 658 | 459 | 457
+¿Cuánto vale DCCVIII? | 708 | 709 | 707 | 718
+¿Qué número es DCVIII? | 608 | 609 | 607 | 618
+¿Qué número es DCXCIII? | 693 | 713 | 694 | 692
+¿Cuánto vale CMXVI? | 916 | 1116 | 917 | 915
+Escribe en cifras: DLXVII | 567 | 568 | 566 | 577
+¿Cuánto vale CLXX? | 170 | 171 | 169 | 180
+Escribe en cifras: CMLX | 960 | 1160 | 961 | 959
+Escribe en cifras: CXCV | 195 | 215 | 196 | 194
+¿Cuánto vale CCCLXXVI? | 376 | 377 | 375 | 386
+¿Qué número es DLXXXV? | 585 | 586 | 584 | 595
+Escribe en cifras: MCXXXIII | 1133 | 1134 | 1132 | 1143
+Escribe en cifras: MCXXIV | 1124 | 1126 | 1125 | 1123
+Escribe en cifras: MDCXXXIV | 1634 | 1636 | 1635 | 1633
+Escribe en cifras: MCMXII | 1912 | 2112 | 1913 | 1911
+Escribe en cifras: MDLXXXII | 1582 | 1583 | 1581 | 1592
+Escribe en cifras: MDCCXC | 1790 | 1810 | 1791 | 1789
+1 en números romanos es… | I | II | XI | VI
+Escribe 3 con números romanos | III | IV | II | XIII
+Escribe 5 con números romanos | V | VI | IV | XV
+7 en números romanos es… | VII | VIII | VI | XVII
+Escribe 9 con números romanos | IX | XI | VIIII | X
+Escribe 11 con números romanos | XI | XII | X | XXI
+¿Cómo se escribe 13 en números romanos? | XIII | XIV | XII | XXIII
+¿Cómo se escribe 15 en números romanos? | XV | XVI | XIV | XXV
+Escribe 17 con números romanos | XVII | XVIII | XVI | XXVII
+Escribe 19 con números romanos | XIX | XXI | XVIIII | XX
+Escribe 27 con números romanos | XXVII | XXVIII | XXVI | XXXVII
+Escribe 79 con números romanos | LXXIX | LXXXI | LXXVIIII | LXXX
+Escribe 92 con números romanos | XCII | CXII | LXXXXII | XCIII
+¿Cómo se escribe 71 en números romanos? | LXXI | LXXII | LXX | LXXXI
+¿Cómo se escribe 96 en números romanos? | XCVI | CXVI | LXXXXVI | XCVII
+¿Cómo se escribe 72 en números romanos? | LXXII | LXXIII | LXXI | LXXXII
+95 en números romanos es… | XCV | CXV | LXXXXV | XCVI
+Escribe 34 con números romanos | XXXIV | XXXVI | XXXIIII | XXXV
+82 en números romanos es… | LXXXII | LXXXIII | LXXXI | XCII
+Escribe 94 con números romanos | XCIV | XCVI | LXXXXIIII | XCV
+Escribe 28 con números romanos | XXVIII | XXIX | XXVII | XXXVIII
+45 en números romanos es… | XLV | LXV | XXXXV | XLVI
+¿Cómo se escribe 29 en números romanos? | XXIX | XXXI | XXVIIII | XXX
+47 en números romanos es… | XLVII | LXVII | XXXXVII | XLVIII
+¿Cómo se escribe 77 en números romanos? | LXXVII | LXXVIII | LXXVI | LXXXVII
+¿Cómo se escribe 41 en números romanos? | XLI | LXI | XXXXI | XLII
+89 en números romanos es… | LXXXIX | LXXXXI | LXXXVIIII | XC
+Escribe 42 con números romanos | XLII | LXII | XXXXII | XLIII
+¿Cómo se escribe 59 en números romanos? | LIX | LXI | LVIIII | LX
+24 en números romanos es… | XXIV | XXVI | XXIIII | XXV
+99 en números romanos es… | XCIX | XCXI | LXXXXVIIII | C
+¿Cómo se escribe 21 en números romanos? | XXI | XXII | XX | XXXI
+680 en números romanos es… | DCLXXX | DCLXXXI | DCLXXIX | DCXC
+Escribe 254 con números romanos | CCLIV | CCLVI | CCLIIII | CCLV
+649 en números romanos es… | DCXLIX | DCXLXI | DCXXXXVIIII | DCL
+¿Cómo se escribe 203 en números romanos? | CCIII | CCIV | CCII | CCXIII
+472 en números romanos es… | CDLXXII | DCLXXII | CCCCLXXII | CDLXXIII
+Escribe 728 con números romanos | DCCXXVIII | DCCXXIX | DCCXXVII | DCCXXXVIII
+126 en números romanos es… | CXXVI | CXXVII | CXXV | CXXXVI
+Escribe 172 con números romanos | CLXXII | CLXXIII | CLXXI | CLXXXII
+¿Cómo se escribe 995 en números romanos? | CMXCV | CMCXV | DCCCCLXXXXV | CMXCVI
+Escribe 312 con números romanos | CCCXII | CCCXIII | CCCXI | CCCXXII
+¿Cómo se escribe 485 en números romanos? | CDLXXXV | DCLXXXV | CCCCLXXXV | CDLXXXVI
+252 en números romanos es… | CCLII | CCLIII | CCLI | CCLXII
+2026 en números romanos es… | MMXXVI | MMXXVII | MMXXV | MMXXXVI
+1492 en números romanos es… | MCDXCII | MCDCXII | MCCCCLXXXXII | MCDXCIII
+Escribe 1999 con números romanos | MCMXCIX | MCMXCXI | MDCCCCLXXXXVIIII | MM
+2000 en números romanos es… | MM | MMI | MCMXCIX | MMX
+¿Cómo se escribe 3000 en números romanos? | MMM | MMMI | MMCMXCIX | MMMX
+¿Cuál es la forma correcta de escribir 4? | IV | IIII | VI | IIV
+¿Cuál es la forma correcta de escribir 9? | IX | VIIII | XI | IXXXX
+¿Cuál es la forma correcta de escribir 14? | XIV | XIIII | XVI | IXV
+¿Cuál es la forma correcta de escribir 19? | XIX | XVIIII | XXI | IXX
+¿Cuál es la forma correcta de escribir 40? | XL | XXXX | LX | XLI
+¿Cuál es la forma correcta de escribir 44? | XLIV | XXXXIIII | XLVI | IXLV
+¿Cuál es la forma correcta de escribir 49? | XLIX | XXXXVIIII | XLXI | IL
+¿Cuál es la forma correcta de escribir 90? | XC | LXXXX | CX | XCI
+¿Cuál es la forma correcta de escribir 94? | XCIV | LXXXXIIII | XCVI | IXCV
+¿Cuál es la forma correcta de escribir 99? | XCIX | LXXXXVIIII | XCXI | IC
+¿Cuál es la forma correcta de escribir 400? | CD | CCCC | DC | CDI
+¿Cuál es la forma correcta de escribir 900? | CM | DCCCC | MC | CMI
+¿Cuál es la forma correcta de escribir 24? | XXIV | XXIIII | XXVI | IXXV
+¿Cuál es la forma correcta de escribir 39? | XXXIX | XXXVIIII | XXXXI | IXL
+¿Cuál es la forma correcta de escribir 29? | XXIX | XXVIIII | XXXI | IXXX
+¿Cuántas veces seguidas se puede repetir la letra I? | 3 veces | 2 veces | 4 veces | ninguna
+¿Qué letras romanas NUNCA se repiten? | V, L y D | I, X y C | I, V y X | C, D y M
+Si una letra menor va DELANTE de una mayor, ¿qué se hace? | se resta | se suma | se multiplica | se divide
+Si una letra menor va DETRÁS de una mayor, ¿qué se hace? | se suma | se resta | se multiplica | no se puede
+¿Cuál de estas letras se puede poner delante de X para restar? | I | V | L | D
+¿Cuál de estas letras se puede poner delante de C para restar? | X | V | L | I
+¿Cuál de estas letras se puede poner delante de M para restar? | C | D | L | X
+¿Por qué IIII no es correcto? | porque la I no se repite más de 3 veces | porque la I no existe | porque vale 5 | porque se escribe al revés
+¿Qué número es mayor? | XC | LXXX | LXV | XLIX
+¿Qué número es mayor? | CD | CCCXC | CCCLX | CCLXXX
+¿Qué número es menor? | XIV | XVI | XIX | XXI
+¿Qué número es menor? | XLIX | LI | LIX | XCI
+Los romanos no tenían símbolo para este número. ¿Cuál es? | el cero | el uno | el cien | el mil
+¿Cuál es el número romano más grande que se escribe con las letras de siempre? | MMMCMXCIX (3999) | MMMM (4000) | MCM (1900) | MM (2000)
+Calcula y responde en números romanos: XLI + XIV | LV | LVI | LIV | LXV
+Calcula y responde en números romanos: LIV + XXVII | LXXXI | LXXXII | LXXX | XCI
+Calcula y responde en números romanos: XL − XIV | XXVI | XXVII | XXV | XXXVI
+Calcula y responde en números romanos: XXIV + III | XXVII | XXVIII | XXVI | XXXVII
+Calcula y responde en números romanos: LII − XIX | XXXIII | XXXIV | XXXII | XLIII
+Calcula y responde en números romanos: XVIII − XIV | IV | V | III | XIV
+Calcula y responde en números romanos: XXX − XXIV | VI | VII | V | XVI
+Calcula y responde en números romanos: VII + XVI | XXIII | XXIV | XXII | XXXIII
+Calcula y responde en números romanos: XVI + XXXII | XLVIII | XLIX | XLVII | LVIII
+Calcula y responde en números romanos: XXIII − XV | VIII | IX | VII | XVIII
+Calcula y responde en números romanos: XLI − II | XXXIX | XL | XXXVIII | XLIX
+Calcula y responde en números romanos: LX + XXIV | LXXXIV | LXXXV | LXXXIII | XCIV
+Calcula y responde en números romanos: LV − IX | XLVI | XLVII | XLV | LVI
+Calcula y responde en números romanos: LII − XIV | XXXVIII | XXXIX | XXXVII | XLVIII
+Calcula y responde en números romanos: LVIII − XIII | XLV | XLVI | XLIV | LV
+Calcula y responde en números romanos: LII + XXIII | LXXV | LXXVI | LXXIV | LXXXV
+¿Cuánto es VIII × IX? (en cifras) | 72 | 73 | 71 | 82
+¿Cuánto es VIII × III? (en cifras) | 24 | 25 | 23 | 34
+¿Cuánto es IV × IV? (en cifras) | 16 | 17 | 15 | 26
+¿Cuánto es IV × II? (en cifras) | 8 | 9 | 7 | 18
+¿Cuánto es IV × IX? (en cifras) | 36 | 37 | 35 | 46
+¿Cuánto es XII × IV? (en cifras) | 48 | 49 | 47 | 58
+¿Cuánto es XI × IX? (en cifras) | 99 | 100 | 98 | 109
+¿Cuánto es XII × VII? (en cifras) | 84 | 85 | 83 | 94
+Colón llegó a América en el siglo XV. Y el siglo XV, ¿qué número es? | siglo 15 | siglo 16 | siglo 14 | siglo 5
+«Siglo XIX» quiere decir… | siglo 19 | siglo 20 | siglo 18 | siglo 9
+«Siglo XXI» quiere decir… | siglo 21 | siglo 22 | siglo 20 | siglo 11
+«Siglo XVI» quiere decir… | siglo 16 | siglo 17 | siglo 15 | siglo 6
+«Siglo XII» quiere decir… | siglo 12 | siglo 13 | siglo 11 | siglo 2
+«Siglo XVIII» quiere decir… | siglo 18 | siglo 19 | siglo 17 | siglo 8
+«Siglo IX» quiere decir… | siglo 9 | siglo 10 | siglo 8 | siglo 19
+«Siglo XIV» quiere decir… | siglo 14 | siglo 15 | siglo 13 | siglo 4
+Estamos en el año 2026. ¿En qué siglo vivimos? | XXI | XX | XIX | XXII
+El rey Felipe VI. ¿Qué número lleva? | 6 | 4 | 5 | 11
+El papa León XIV. ¿Qué número lleva? | 14 | 16 | 9 | 19
+Alfonso X el Sabio. ¿Qué número es X? | 10 | 5 | 100 | 20
+En un libro pone «Capítulo XII». ¿Qué capítulo es? | 12 | 11 | 7 | 21
+En un reloj con números romanos, ¿qué número hay en lugar del 9? | IX | XI | VIIII | VIX
+En un reloj con números romanos, ¿qué número hay arriba del todo? | XII | XI | X | VI
+Mira el reloj con números romanos. ¿Qué hora marca? | 3:00 | 4:00 | 2:00 | 3:30 | rom-clk-3-0
+Mira el reloj con números romanos. ¿Qué hora marca? | 6:00 | 7:00 | 5:00 | 6:30 | rom-clk-6-0
+Mira el reloj con números romanos. ¿Qué hora marca? | 9:00 | 10:00 | 8:00 | 9:30 | rom-clk-9-0
+Mira el reloj con números romanos. ¿Qué hora marca? | 12:00 | 1:00 | 12:30 | 6:00 | rom-clk-12-0
+Mira el reloj con números romanos. ¿Qué hora marca? | 4:00 | 5:00 | 3:00 | 4:30 | rom-clk-4-0
+Mira el reloj con números romanos. ¿Qué hora marca? | 7:30 | 8:30 | 6:30 | 7:00 | rom-clk-7-30
+Mira el reloj con números romanos. ¿Qué hora marca? | 11:00 | 12:00 | 10:00 | 11:30 | rom-clk-11-0
+Mira el reloj con números romanos. ¿Qué hora marca? | 2:30 | 3:30 | 1:30 | 2:00 | rom-clk-2-30
+Mira el reloj con números romanos. ¿Qué hora marca? | 8:00 | 9:00 | 7:00 | 8:30 | rom-clk-8-0
+Mira el reloj con números romanos. ¿Qué hora marca? | 10:30 | 11:30 | 9:30 | 10:00 | rom-clk-10-30
+¿Qué número romano señala la aguja corta (la de las horas)? | V | VI | IV | VII | rom-clk-5-0
+¿Qué número romano señala la aguja corta (la de las horas)? | VIII | IX | VII | X | rom-clk-8-0
+¿Qué número romano señala la aguja corta (la de las horas)? | X | XI | IX | XII | rom-clk-10-0
+¿Qué número romano señala la aguja corta (la de las horas)? | I | II | XII | III | rom-clk-1-0
+¿Qué número romano señala la aguja corta (la de las horas)? | VII | VIII | VI | IX | rom-clk-7-0
+¿Qué número romano señala la aguja corta (la de las horas)? | XI | XII | X | XIII | rom-clk-11-0`},
  {subj:'cultura',title:'Países y capitales hispanohablantes',std:'Cultura · Países',text:`¿Cuál es la capital de España? | Madrid | Barcelona | Sevilla | Valencia | madrid
 ¿Cuál es la capital de México? | Ciudad de México | Guadalajara | Cancún | Monterrey | cdmx
 ¿Cuál es la capital de Argentina? | Buenos Aires | Córdoba | Rosario | Mendoza | buenosaires
