@@ -1064,7 +1064,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
       <button class="btn big" onclick="goTeacher()">Soy el maestro</button>
     </div>
   </div>
-  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 79 · 01/12/2026 · La risa del saboteador: ¡ja, je, ji, jo, ju!</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
+  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 80 · 01/12/2026 · La fiesta sale en todas las pantallas menos en la de quien la monta</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
 </section>
 
 <!-- CRÉDITOS -->
@@ -3335,7 +3335,7 @@ $('playModeSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>setPlayMode
    TRUCOS: se compran con doblones durante una partida en vivo
    ===================================================== */
 const TRICKS={
-  fiesta:{n:'Momento de fiesta',i:'🎉',price:80,d:'Cambia la ambientación y empieza una fiesta para todos durante 15 segundos.'},
+  fiesta:{n:'Momento de fiesta',i:'🎉',price:80,d:'Monta una fiesta de 15 segundos en las pantallas de los demás (y en la del maestro). Tú sigues jugando sin distracciones.'},
   fantasma:{n:'Fantasmas',i:'👻',price:60,d:'Unos fantasmas tapan la pantalla de quien tú elijas durante 10 segundos.',one:true},
   turbo:{n:'Turbo doble',i:'⚡',price:60,d:'Durante 10 segundos las preguntas van más rápido y ganas el doble.'},
   terremoto:{n:'Terremoto',i:'🫨',price:70,d:'Las pantallas de los demás vibran durante 10 segundos.'},
@@ -3369,7 +3369,7 @@ function onTrick(p,d){
   const fx=(list,k,extra)=>list.forEach(x=>hsend(x,{t:'fx',k,secs:FX_SECS[k],from:p.name,...(extra||{})}));
   let msg='';
   switch(d.k){
-    case 'fiesta':fx(allP(),'fiesta');applyFx('fiesta',FX_SECS.fiesta,p.name);msg='¡Fiesta para todos!';break;
+    case 'fiesta':fx(others(p),'fiesta');applyFx('fiesta',FX_SECS.fiesta,p.name);msg='¡Has montado una fiesta para los demás! Tú sigues contestando tranquilamente.';break;
     case 'fantasma':fx([v],'fantasma');msg='Has enviado fantasmas a '+v.name;break;
     case 'turbo':p.turboUntil=now+FX_SECS.turbo*1000;fx([p],'turbo');msg='¡Turbo! 10 segundos ganando el doble';break;
     case 'terremoto':case 'giro':case 'reves':fx(others(p),d.k);msg=t.n+' para los demás';break;
