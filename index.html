@@ -972,10 +972,64 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
 .galLog li:nth-child(n+6){opacity:.75}.galLog li:nth-child(n+9){opacity:.5}
 @keyframes glIn{from{transform:translateX(30px);opacity:0;background:#ffe08a}to{transform:none;opacity:1}}
 @media (max-width:900px){.galWrap{grid-template-columns:1fr}.galLog{max-height:260px}}
-#galFin{position:fixed;inset:0;z-index:960;background:radial-gradient(ellipse at center,#16798f,#063845);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;animation:smIn .5s ease-out}
-#galFin .galScene{width:min(94vw,calc(74vh*576/418));max-width:none;margin:0;border:.6vh solid #fff3d0;box-shadow:0 2vh 5vh rgba(0,0,0,.45)}
+#galFin{position:fixed;inset:0;z-index:960;overflow:hidden;background:radial-gradient(ellipse at center,#16798f,#063845);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2vh;animation:smIn .5s ease-out}
+#galFin .galScene{width:min(90vw,calc(50vh*576/418));max-width:none;margin:0;border:.6vh solid #fff3d0;box-shadow:0 2vh 5vh rgba(0,0,0,.45)}
 #galFin h2{margin:0;font-size:clamp(28px,7vh,84px);color:#fff;text-shadow:0 .7vh 0 #08343c,0 0 3vh rgba(0,0,0,.4);text-align:center;animation:smPopIn .7s cubic-bezier(.2,1.6,.4,1) both}
 #galFin p{margin:0;font-size:clamp(16px,3.4vh,38px);color:#e9fbff;font-weight:700;text-align:center}
+
+/* tabla con el personaje del alumno */
+.pkStage{position:relative;width:min(94vw,calc(74vh*4/3));aspect-ratio:4/3;border-radius:2.4vh;overflow:hidden;border:.6vh solid #fff3d0;box-shadow:0 2vh 5vh rgba(0,0,0,.45);background:#2bb3c0 url(img/sab/tabla_fondo.webp) center/cover}
+.pkWho{position:absolute;width:17%;aspect-ratio:1;left:32.5%;top:28.8%;z-index:3}
+.pkWho .pkIn{width:100%;height:100%;animation:pkBob .32s ease-in-out infinite alternate;transform-origin:50% 95%}
+.pkWho.stop .pkIn{animation:pkWob .5s ease-in-out infinite alternate}
+.pkWho.fall .pkIn{animation:none}
+.pkWho svg{width:100%;height:100%;overflow:visible}
+.pkSay{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);background:#fff;border-radius:14px;padding:.4vh .9vw;font-weight:800;font-size:clamp(12px,2.4vh,26px);white-space:nowrap;box-shadow:0 .4vh 0 rgba(0,0,0,.2);opacity:0;transition:opacity .3s}
+.pkWho.stop .pkSay{opacity:1}
+.pkSplash{position:absolute;left:84%;top:74%;width:0;height:0;z-index:4}
+.pkSplash i{position:absolute;width:1.6vh;height:2.4vh;background:#e9fbff;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;animation:pkDrop 1s cubic-bezier(.2,.7,.4,1) forwards}
+.pkSplash b{position:absolute;left:-6vh;top:-1.5vh;width:12vh;height:3vh;border:.5vh solid #fff;border-radius:50%;opacity:0;animation:pkRing 1.6s ease-out forwards}
+.pkSplash b+b{animation-delay:.35s}
+@keyframes pkBob{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-6%) rotate(3deg)}}
+@keyframes pkWob{from{transform:rotate(-10deg)}to{transform:rotate(10deg)}}
+@keyframes pkDrop{0%{transform:translate(0,0) scale(.6);opacity:1}60%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1);opacity:0}}
+@keyframes pkRing{0%{transform:scale(.2);opacity:1}100%{transform:scale(2.4);opacity:0}}
+/* finales del galeón */
+#galFin .gfStage{position:relative}
+#galFin .gfFx{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:2vh}
+#galFin.storm{background:radial-gradient(ellipse at center,#1b2b3a,#05080d)}
+#galFin.storm .gfFx{background:linear-gradient(180deg,rgba(10,15,30,.55),rgba(10,15,30,.15))}
+#galFin.storm .gfFx::before{content:'';position:absolute;inset:-20% 0 0;background:repeating-linear-gradient(105deg,transparent 0 18px,rgba(200,225,255,.35) 18px 20px);animation:gfRain .35s linear infinite}
+#galFin .gfFlash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:2}
+#galFin .gfFlash.on{animation:gfFlash .6s ease-out}
+#galFin .gfBolt{position:absolute;top:0;width:12%;height:55%;opacity:0}
+#galFin .gfBolt.on{animation:gfBolt .5s ease-out}
+#galFin .gfIsle{position:absolute;right:-30%;top:22%;font-size:min(16vh,12vw);transition:right 3s ease-out;filter:drop-shadow(0 1vh 1vh rgba(0,0,0,.3))}
+#galFin .gfIsle.in{right:3%}
+#galFin .gfRays{position:fixed;left:50%;top:40%;width:160vmax;height:160vmax;margin:-80vmax 0 0 -80vmax;background:repeating-conic-gradient(rgba(255,240,180,.16) 0 8deg,transparent 8deg 18deg);animation:gfSpin 18s linear infinite;z-index:-1}
+#galFin .gfRow{display:flex;gap:1.2vw;justify-content:center;align-items:flex-end;flex-wrap:wrap;max-width:94vw;min-height:13vh}
+#galFin .gfAv{width:min(10vh,8vw);text-align:center;color:#fff;font-weight:800;font-size:clamp(11px,1.8vh,20px);text-shadow:0 2px 0 rgba(0,0,0,.4);animation:gfJump .6s ease-in-out infinite alternate}
+#galFin .gfAv svg{width:100%;height:auto;overflow:visible}
+#galFin .gfAv.swim{width:min(7.5vh,6vw);animation:gfSwim 1.4s ease-in-out infinite alternate}
+#galFin .gfAv.swim{position:relative}#galFin .gfAv.swim::before{content:'🛟';position:absolute;left:50%;top:38%;transform:translateX(-50%);font-size:min(5.5vh,4.5vw);z-index:2}
+#galFin .gfCage{position:relative;display:flex;gap:.6vw;padding:1vh 1.2vw;border-radius:1.6vh;background:rgba(0,0,0,.35)}
+#galFin .gfCage::after{content:'';position:absolute;inset:0;border-radius:1.6vh;background:repeating-linear-gradient(90deg,transparent 0 2.2vh,#4a3a2a 2.2vh 2.9vh);border:.5vh solid #4a3a2a}
+#galFin .gfCage .gfAv{animation:none;filter:grayscale(.4)}
+#galFin .gfCage small{position:absolute;top:-3.2vh;left:0;right:0;text-align:center;color:#ffd65a;font-weight:900;font-size:2.4vh;z-index:3}
+#galFin .gfBoss{display:flex;gap:2vw;align-items:flex-end;justify-content:center}
+#galFin .gfBoss .gfAv{width:min(15vh,12vw);animation:gfLaugh .35s ease-in-out infinite alternate}
+#galFin .gfBoss .raft{font-size:min(7vh,6vw);margin-top:-4vh}
+#galFin .gfBoss .ha{font-size:min(5vh,4vw);color:#ff6b6b;font-weight:900;animation:gfHa 1s ease-in-out infinite}
+#galFin .gfBurst{position:fixed;width:2vh;height:2vh;border-radius:50%;pointer-events:none;z-index:3;animation:gfBurst 1.1s ease-out forwards}
+@keyframes gfRain{to{transform:translateY(20%)}}
+@keyframes gfFlash{0%{opacity:.9}100%{opacity:0}}
+@keyframes gfBolt{0%,100%{opacity:0}10%,50%{opacity:1}}
+@keyframes gfSpin{to{transform:rotate(360deg)}}
+@keyframes gfJump{from{transform:translateY(0)}to{transform:translateY(-22%)}}
+@keyframes gfSwim{from{transform:translateY(0) rotate(-6deg)}to{transform:translateY(-10%) rotate(6deg)}}
+@keyframes gfLaugh{from{transform:translateY(0) rotate(-4deg) scale(1)}to{transform:translateY(-6%) rotate(4deg) scale(1.05)}}
+@keyframes gfHa{50%{transform:scale(1.25) rotate(-8deg)}}
+@keyframes gfBurst{0%{transform:scale(.2);opacity:1;box-shadow:0 0 0 0 currentColor}100%{transform:scale(1);opacity:0;box-shadow:0 -14vh 0 -.6vh currentColor,10vh -10vh 0 -.6vh currentColor,14vh 0 0 -.6vh currentColor,10vh 10vh 0 -.6vh currentColor,0 14vh 0 -.6vh currentColor,-10vh 10vh 0 -.6vh currentColor,-14vh 0 0 -.6vh currentColor,-10vh -10vh 0 -.6vh currentColor}}
 </style>
 </head>
 <body>
@@ -1009,7 +1063,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
       <button class="btn big" onclick="goTeacher()">Soy el maestro</button>
     </div>
   </div>
-  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 77 · 01/12/2026 · Rumbo a Siritinga: cuaderno de bitácora junto al galeón con lo que hace cada navegante</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
+  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 78 · 01/12/2026 · Rumbo a Siritinga: finales con tormenta o fiesta y el personaje del alumno camina por la tabla</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
 </section>
 
 <!-- CRÉDITOS -->
@@ -4792,12 +4846,31 @@ function galTo(f,ms,done){GAL.target=Math.max(0,Math.min(GAL.N-1,Math.round(f)))
 /* el agua decide cuánto se hunde: 0 % flota · 100 % hundido del todo (el último tramo se guarda para el final) */
 function galWater(w){galTo(Math.pow(Math.min(w,99)/100,1.3)*(GAL.N-8));}
 function galFinal(win,done){
-  const el=document.createElement('div');el.id='galFin';
-  const crew=win==='crew';
-  el.innerHTML=`<h2>${crew?'⛵ ¡Tierra a la vista!':'🌊 ¡El galeón se hunde!'}</h2><div class="galScene"></div><p>${crew?'La tripulación saca el agua a cubos y llega sana y salva a Siritinga.':'El saboteador se ha salido con la suya… ¡todos al bote salvavidas!'}</p>`;
+  const el=document.createElement('div');el.id='galFin';const crew=win==='crew';
+  const ps=allP(),sabs=ps.filter(p=>p.role==='sab'),tri=ps.filter(p=>p.role!=='sab').slice(0,14);
+  const av=(p,cls)=>`<div class="gfAv ${cls||''}" style="animation-delay:-${(Math.random()).toFixed(2)}s">${avatarBare(p.av,110)}<div>${esc(p.name)}</div></div>`;
+  if(!crew)el.classList.add('storm');
+  el.innerHTML=`${crew?'<div class="gfRays"></div>':'<div class="gfFlash" id="gfFlash"></div>'}<h2 id="gfTit">${crew?'⛵ ¡Tierra a la vista!':'⛈️ ¡Tormenta en alta mar!'}</h2>
+    <div class="gfStage"><div class="galScene"></div><div class="gfFx">${crew?'<div class="gfIsle" id="gfIsle">🏝️</div>':'<svg class="gfBolt" id="gfBolt" style="left:30%" viewBox="0 0 40 120"><path d="M24 0 6 62h14L10 120 36 46H22Z" fill="#fff6a8" stroke="#ffe14d" stroke-width="2"/></svg>'}</div></div>
+    <p id="gfTxt">${crew?'La tripulación achica el agua a cubos… ¡y ya se ve Siritinga!':'Las olas golpean el casco y el agua no deja de entrar…'}</p><div class="gfRow" id="gfRow"></div>`;
   document.body.appendChild(el);galDraw();
-  if(crew)galTo(0,70);else galTo(GAL.N-1,95);
-  setTimeout(()=>{el.style.transition='opacity .5s';el.style.opacity='0';setTimeout(()=>{el.remove();done&&done();},500);},crew?Math.max(3200,GAL.cur*70+1800):Math.max(3600,(GAL.N-1-GAL.cur)*95+1800));
+  const T=[],later=(f,ms)=>T.push(setTimeout(f,ms));
+  if(crew){
+    galTo(0,60);smSnd('open');later(()=>{const i=$('gfIsle');if(i)i.classList.add('in');},300);
+    later(()=>{$('gfTit').textContent='🎉 ¡Gana la tripulación!';$('gfTxt').textContent='Habéis llegado sanos y salvos a Siritinga. ¡El saboteador, a la jaula!';smSnd('yay');smSnd('cheer');
+      $('gfRow').innerHTML=tri.map(p=>av(p)).join('')+(sabs.length?`<div class="gfCage"><small>⛓️ ¡Capturado!</small>${sabs.map(p=>av(p)).join('')}</div>`:'');},2600);
+    for(let k=0;k<14;k++)later(()=>{const b=document.createElement('div');b.className='gfBurst';b.style.left=(8+Math.random()*84)+'vw';b.style.top=(6+Math.random()*40)+'vh';b.style.color=pick(['#ffd65a','#ff6b6b','#7ee2a8','#7fd3ff','#ff9de2']);el.appendChild(b);smSnd('pop');setTimeout(()=>b.remove(),1200);},2700+k*380);
+    for(let j=0;j<46;j++)later(()=>{const c=document.createElement('div');c.className='smConf';c.style.cssText='position:fixed;top:-6vh;font-size:4.5vh;z-index:4;left:'+(Math.random()*100)+'vw;animation:smFall '+(2.4+Math.random()*2)+'s linear forwards';c.textContent=pick(['🪙','🎉','⭐','🎊','💰']);el.appendChild(c);},2600+Math.random()*3500);
+  }else{
+    const flash=()=>{const f=$('gfFlash'),b=$('gfBolt');if(f){f.classList.remove('on');void f.offsetWidth;f.classList.add('on');}if(b){b.style.left=(10+Math.random()*70)+'%';b.classList.remove('on');void b.offsetWidth;b.classList.add('on');}smSnd('thunder');};
+    flash();later(flash,1700);later(flash,3300);
+    galTo(GAL.N-1,90);
+    later(()=>{$('gfTit').textContent='🏴‍☠️ ¡Gana el saboteador!';$('gfTxt').textContent='El galeón se ha hundido. La tripulación flota con sus salvavidas…';smSnd('laugh');
+      $('gfRow').innerHTML=`<div class="gfBoss">${sabs.map(p=>`<div>${av(p)}<div class="raft">🛶🏴‍☠️</div></div>`).join('')}<div class="ha">¡JA, JA, JA!</div></div>`;},Math.max(3000,(GAL.N-1-GAL.cur)*90+400));
+    later(()=>{$('gfRow').insertAdjacentHTML('beforeend','<div class="gfRow" style="min-height:0">'+tri.map(p=>av(p,'swim')).join('')+'</div>');smSnd('boo');},Math.max(4600,(GAL.N-1-GAL.cur)*90+2000));
+  }
+  const total=crew?8600:Math.max(8600,(GAL.N-1-GAL.cur)*90+5600);
+  later(()=>{el.style.transition='opacity .6s';el.style.opacity='0';setTimeout(()=>{el.remove();done&&done();},600);},total);
 }
 /* cuaderno de bitácora: lo que hacen los navegantes (al lado del galeón) */
 function galLog(ic,html){if(!H||H.local||H.mode!=='saboteador')return;(H.glog=H.glog||[]).unshift({ic,html});H.glog=H.glog.slice(0,12);galLogDraw(true);}
@@ -4878,7 +4951,13 @@ function smSnd(k){const A=smAudio();if(!A)return;try{if(A.state==='suspended')A.
   else if(k==='yay'){[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.12,.35,.16,'triangle'));tone(1319,.75,1.1,.12,'triangle');}
   else if(k==='boo'){[392,370,349,294].forEach((f,i)=>tone(f,i*.32,i===3?1.1:.3,.16,'sawtooth',i===3?220:0));}
   else if(k==='shrug'){tone(330,0,.25,.14,'triangle');tone(262,.28,.5,.14,'triangle');}
+  else if(k==='thunder'){noise(0,2.6,.9,'lowpass',260,(p)=>Math.pow(1-p,1.6)*(0.6+0.4*Math.sin(p*40)));noise(0,.25,.5,'lowpass',1200);}
+  else if(k==='cheer'){noise(0,2.4,.35,'bandpass',1400,(p)=>Math.sin(Math.PI*p)*(0.7+0.3*Math.random()));}
+  else if(k==='laugh'){[0,.22,.44,.66,.88].forEach((a,i)=>tone(220-i*12,a,.18,.2,'sawtooth',150-i*10));}
+  else if(k==='pop'){tone(600+Math.random()*500,0,.25,.12,'triangle',200);noise(0,.15,.2,'highpass',2500);}
+  else if(k==='step'){tone(140,0,.06,.18,'sine',90);}
 }catch(e){}}
+function avatarBare(av,size){return avatarSVG(av,size||120).replace(/<rect x="0" y="0" width="120" height="120" rx="28"[^>]*\/>/,'').replace(/<rect x="2" y="2"[^>]*\/>/g,'');}
 function smLater(fn,ms){SM.T.push(setTimeout(fn,ms));}
 function smClose(fast){clearInterval(SM.iv);SM.T.forEach(clearTimeout);SM.T=[];const el=$('sabMeet');if(!el)return;if(fast){el.remove();return;}el.classList.add('out');setTimeout(()=>el.remove(),520);}
 function smGirl(av){const k=(av&&av.kind)||'';if(/a$/.test(k))return true;if(/o$/.test(k))return false;SM.alt=!SM.alt;return SM.alt;}
@@ -4924,12 +5003,19 @@ function smDecide(r){
     head.innerHTML='🏴‍☠️ '+esc(r.v.name)+'<small>¡Va a caminar por la tabla!</small>';
   },D1);
   if(!r.v){smLater(()=>smClose(),D1+3800);return D1+4300;}
-  const D2=D1+2300,girl=smGirl(r.v.av),k=girl?'chica':'chico';
+  const D2=D1+2300;
   smLater(()=>{
-    el.insertAdjacentHTML('beforeend',`<div class="smPlank"><div class="smBan">¡<b>${esc(r.v.name)}</b>, por la borda!</div><img alt="" src="img/sab/tabla_${k}.webp?t=${Date.now()}"></div>`);
-    smLater(()=>smSnd('splash'),2850);
+    el.insertAdjacentHTML('beforeend',`<div class="smPlank"><div class="smBan">¡<b>${esc(r.v.name)}</b>, por la borda!</div><div class="pkStage"><div class="pkWho" id="pkWho"><div class="pkIn">${avatarBare(r.v.av,160)}</div><span class="pkSay">${pick(['¡Socorrooo!','¡Yo no he sido!','¡Glup!','¡Que no sé nadar!','¡Esperad, esperad!'])}</span></div><div class="pkSplash" id="pkSplash"></div></div></div>`);
+    const w=$('pkWho');if(!w||!w.animate)return;
+    // camina por la tabla (pasitos), se para en la punta, tambalea y cae al agua
+    const walk=w.animate([{left:'32.5%'},{left:'61.5%'}],{duration:2600,easing:'linear',fill:'forwards'});
+    for(let i=0;i<8;i++)smLater(()=>smSnd('step'),i*320);
+    smLater(()=>w.classList.add('stop'),2600);
+    smLater(()=>{w.classList.remove('stop');w.classList.add('fall');
+      w.animate([{left:'61.5%',top:'28.8%',transform:'rotate(0)'},{left:'68%',top:'22%',transform:'rotate(40deg)',offset:.3},{left:'75.5%',top:'68%',transform:'rotate(190deg)',opacity:1,offset:.92},{left:'76%',top:'74%',transform:'rotate(200deg)',opacity:0}],{duration:900,easing:'ease-in',fill:'forwards'});},3400);
+    smLater(()=>{smSnd('splash');const sp=$('pkSplash');if(!sp)return;let h='<b></b><b></b>';for(let i=0;i<14;i++){const a=-Math.PI*(.1+.8*i/13);h+=`<i style="--dx:${(Math.cos(a)*9).toFixed(1)}vh;--dy:${(Math.sin(a)*12).toFixed(1)}vh;animation-delay:${(Math.random()*.12).toFixed(2)}s"></i>`;}sp.innerHTML=h;},4250);
   },D2);
-  const D3=D2+4300;
+  const D3=D2+5600;
   smLater(()=>{
     const sab=r.v.role==='sab';
     el.insertAdjacentHTML('beforeend',`<div class="smRes" style="--rc:${sab?'#1f9d5c':'#c0392b'}"><div><h3>${sab?'¡Era el saboteador! 🎉':'¡Era inocente! 😬'}</h3><p>${sab?esc(r.v.name)+' nadará hasta el bote salvavidas.':esc(r.v.name)+' no era el saboteador. ¡Entra más agua en la bodega!'}${r.extra?'<br><b style="color:#a3221a">'+r.extra+'</b>':''}</p></div></div>`);
@@ -4985,7 +5071,7 @@ function endMeeting(){
     }
     else{title='¡Oh, no!';text=v.name+' no era el saboteador. Ha caído por la borda, pero desde el bote puede seguir remando. ¡Entra más agua!';H.water=Math.min(100,H.water+8);addFeed('😬 <b>'+esc(v.name)+'</b> era inocente');}
   }
-  const D=smDecide({v:victim,extra})||0,RV=victim?7300:2700;
+  const D=smDecide({v:victim,extra})||0,RV=victim?10600:2700;
   if(D){H.smBusy=true;H.endsAt+=D;allP().forEach(p=>hsend(p,{t:'msg',title:'La tripulación está decidiendo…',text:'🥁 ¡Mirad la pantalla grande!'}));}
   const tell=()=>allP().forEach(p=>{let tt=title,tx=text;
     if(p===victim){tt=victim.role==='sab'?'¡Te han pillado!':'¡Te han tirado por la borda!';tx=victim.role==='sab'?'La tripulación ha descubierto que eras el saboteador. Te toca nadar hasta el bote salvavidas.':'La tripulación se ha equivocado contigo. Desde el bote salvavidas puedes seguir remando.';}
