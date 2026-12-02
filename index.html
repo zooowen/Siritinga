@@ -1065,7 +1065,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
       <button class="btn big" onclick="goTeacher()">Soy el maestro</button>
     </div>
   </div>
-  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 82 · 02/12/2026 · Rumbo a Siritinga: el galeón ya no cambia de tamaño cuando se llena el cuaderno de bitácora</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
+  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 83 · 02/12/2026 · Reunión en cubierta sin los dos marineros de la esquina</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
 </section>
 
 <!-- CRÉDITOS -->
@@ -4971,8 +4971,7 @@ function smOpen(){
   const el=document.createElement('div');el.id='sabMeet';
   el.innerHTML=`<div class="smHead">📣 ¡Reunión en cubierta!<small>¿Quién es el saboteador? Votad en vuestra pantalla</small></div>
   <div class="smParch"><div class="smList${cols>2?' noav':''}" style="--cols:repeat(${cols},minmax(0,1fr));--fs:${fs}vh">${cand.map(p=>`<div class="smRow" data-k="${esc(p.key)}"><span class="av">${avatarSVG(p.av,40)}</span><span class="nm">${esc(p.name)}</span><span class="tl"></span></div>`).join('')}<div class="smRow" data-k="_skip"><span class="av" style="display:flex;align-items:center;justify-content:center;font-size:1.2em">🤷</span><span class="nm">Saltar</span><span class="tl"></span></div></div><div class="smLine"></div></div>
-  <div class="smSide"><div class="smTime" id="smTime">30</div><div class="smCount" id="smCount">0 de ${H.meeting?H.meeting.voters:0} votos</div><div class="smPops" id="smPops"></div></div>
-  <div class="smSailors"><img src="img/sab/marinera.webp" alt=""><img src="img/sab/marinero.webp" alt=""></div>`;
+  <div class="smSide"><div class="smTime" id="smTime">30</div><div class="smCount" id="smCount">0 de ${H.meeting?H.meeting.voters:0} votos</div><div class="smPops" id="smPops"></div></div>`;
   document.body.appendChild(el);smSnd('open');
   let last=-1;SM.iv=setInterval(()=>{const m=H&&H.meeting;if(!m)return;const s=Math.max(0,Math.ceil((m.until-Date.now())/1000)),t=$('smTime');if(!t)return;t.textContent=s;t.classList.toggle('urg',s<=10);if(s!==last&&s<=10&&s>0)smSnd('tick');last=s;},200);
   // precarga de las animaciones de la tabla
