@@ -1035,6 +1035,22 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
 @keyframes gfBurst{0%{transform:scale(.2);opacity:1;box-shadow:0 0 0 0 currentColor}100%{transform:scale(1);opacity:0;box-shadow:0 -14vh 0 -.6vh currentColor,10vh -10vh 0 -.6vh currentColor,14vh 0 0 -.6vh currentColor,10vh 10vh 0 -.6vh currentColor,0 14vh 0 -.6vh currentColor,-10vh 10vh 0 -.6vh currentColor,-14vh 0 0 -.6vh currentColor,-10vh -10vh 0 -.6vh currentColor}}
 
 /* ===== La noche de Reyes ===== */
+.arbWrap{position:relative;width:100%;max-width:900px;margin:8px auto 0;aspect-ratio:1000/640;border-radius:18px;overflow:hidden;box-shadow:0 8px 24px rgba(10,20,50,.35)}
+.arbWrap>svg{position:absolute;inset:0;width:100%;height:100%}
+.arbWrap.snow::after{content:'';position:absolute;inset:-50% 0 0;pointer-events:none;background-image:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(2.5px 2.5px at 80px 120px,#fff,transparent),radial-gradient(1.5px 1.5px at 150px 60px,#fff,transparent),radial-gradient(2px 2px at 220px 160px,#fff,transparent),radial-gradient(3px 3px at 300px 90px,#fff,transparent),radial-gradient(1.5px 1.5px at 360px 200px,#fff,transparent);background-size:400px 240px;animation:navSnow 9s linear infinite;opacity:.9}
+.arbO.new{animation:arbDrop .9s cubic-bezier(.3,1.6,.5,1)}
+@keyframes arbDrop{0%{transform:translateY(-120px) scale(.4);opacity:0}100%{transform:none;opacity:1}}
+.arbL{animation:arbTw 1.4s ease-in-out infinite alternate}
+@keyframes arbTw{from{opacity:.35}to{opacity:1}}
+.arbStar.on{animation:arbSt 1.2s ease-in-out infinite alternate;transform-origin:500px 100px}
+@keyframes arbSt{from{transform:scale(1)}to{transform:scale(1.12)}}
+.arbElf{position:absolute;bottom:6%;left:-12%;font-size:min(9vw,70px);animation:arbRun 2.6s linear forwards;z-index:3}
+.arbElf span{font-size:.5em;vertical-align:top}
+@keyframes arbRun{to{left:110%}}
+.arbWin{position:absolute;left:0;right:0;top:40%;text-align:center;font-size:clamp(28px,6vw,72px);font-weight:900;color:#fff;text-shadow:0 4px 0 #8f1d1d,0 0 24px rgba(255,230,120,.9);animation:smPopIn .8s cubic-bezier(.2,1.6,.4,1) both}
+.arbBar{position:relative;max-width:900px;margin:8px auto 0;height:28px;border-radius:999px;background:#f3e3d3;overflow:hidden;border:2px solid #e8c9a8}
+.arbBar div{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#1f7a3f,#2fb35a);transition:width .6s}
+.arbBar span{position:relative;display:block;text-align:center;line-height:24px;font-weight:800;color:#3a1f0a}
 .navBoard{position:relative;width:100%;aspect-ratio:1000/600;border-radius:18px;overflow:hidden;box-shadow:0 8px 24px rgba(10,20,50,.35);margin-top:8px}
 .navBoard>svg{position:absolute;inset:0;width:100%;height:100%}
 .navBoard::after{content:'';position:absolute;inset:-50% 0 0;pointer-events:none;background-image:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(2.5px 2.5px at 80px 120px,#fff,transparent),radial-gradient(1.5px 1.5px at 150px 60px,#fff,transparent),radial-gradient(2px 2px at 220px 160px,#fff,transparent),radial-gradient(3px 3px at 300px 90px,#fff,transparent),radial-gradient(1.5px 1.5px at 360px 200px,#fff,transparent);background-size:400px 240px;animation:navSnow 9s linear infinite;opacity:.85}
@@ -1077,7 +1093,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
       <button class="btn big" onclick="goTeacher()">Soy el maestro</button>
     </div>
   </div>
-  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 87 · 02/12/2026 · Navidad menos religiosa: sin belén en las preguntas y el juego termina en el gran árbol de la plaza</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
+  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 88 · 02/12/2026 · Navidad: nuevo juego cooperativo «El árbol de la clase»</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
 </section>
 
 <!-- CRÉDITOS -->
@@ -3618,57 +3634,33 @@ function ocaMove(p){
   }
   return msg;
 }
-/* ===== La noche de Reyes: tablero navideño (40 casillas hasta el gran árbol de la plaza) ===== */
-const NAV=(()=>{const n=40,sp={};
-  [4,11,18,25,32].forEach(i=>sp[i]=['⭐','Estrella','estrella']);
-  [2,6,12,15,24,28,35].forEach(i=>sp[i]=['🎁','Casa con regalo','regalo']);
-  [7,22].forEach(i=>sp[i]=['🔔','Campanas','campana']);
-  [9,27].forEach(i=>sp[i]=['🐫','Camello veloz','camello']);
-  [14,34].forEach(i=>sp[i]=['❄️','Ventisca','ventisca']);
-  [16,30,38].forEach(i=>sp[i]=['🪨','Carbón','carbon']);
-  [20,37].forEach(i=>sp[i]=['👑','Roscón de Reyes','roscon']);
-  sp[40]=['🎄','Gran árbol de la plaza','meta'];
-  // posiciones: cuatro filas en zigzag por un paisaje nevado (viewBox 1000×600)
-  const pos=[[60,560]];
-  for(let i=1;i<=n;i++){const r=Math.floor((i-1)/10),c=(i-1)%10,col=r%2?9-c:c;const x=150+col*80,y=[540,400,262,128][r]+Math.sin(col*1.1+r)*14;pos.push([x,y]);}
-  return {n,sp,pos};})();
-function navSvg(){
-  const P=NAV.pos;let path='M'+P[0].join(',');for(let i=1;i<=NAV.n;i++)path+=' L'+P[i].join(',');
-  let stars='';for(let k=0;k<60;k++){const x=(k*137)%1000,y=(k*61)%250;stars+=`<circle cx="${x}" cy="${y}" r="${k%5?1.2:2}" fill="#fff" opacity="${.4+(k%4)*.15}"/>`;}
-  let houses='';[[90,470],[930,470],[90,330],[930,330],[930,190]].forEach(([x,y],k)=>{const c=['#c0392b','#2e86c1','#d68910','#27ae60','#8e44ad','#c0392b'][k];
-    houses+=`<g transform="translate(${x},${y})"><rect x="-28" y="-22" width="56" height="40" fill="${c}" stroke="#3b2208" stroke-width="2"/><path d="M-34,-20 L0,-48 L34,-20Z" fill="#fff" stroke="#c9d6e2" stroke-width="2"/><rect x="-10" y="-8" width="20" height="16" fill="#ffd966"/><rect x="14" y="-44" width="8" height="16" fill="#7a4a2a"/></g>`;});
-  let cells='';for(let i=1;i<=NAV.n;i++){const [x,y]=P[i],s=NAV.sp[i];const fill=s?({estrella:'#fff3b0',regalo:'#ffd6d6',campana:'#fde7a7',camello:'#f1dcc0',ventisca:'#dff1ff',carbon:'#bdbdbd',roscon:'#ffe1a8',meta:'#ffe066'})[s[2]]:'#ffffff';
-    cells+=`<g><circle cx="${x}" cy="${y}" r="${i===40?34:27}" fill="${fill}" stroke="${i%2?'#c0392b':'#1f7a3f'}" stroke-width="5"/>${s?`<text x="${x}" y="${y+9}" font-size="${i===40?34:24}" text-anchor="middle">${s[0]}</text>`:''}<text x="${x}" y="${y-(s?16:-6)}" font-size="${s?11:17}" font-weight="800" text-anchor="middle" fill="#5a2a12">${i}</text></g>`;}
-  const [bx,by]=P[40];
-  return `<svg viewBox="0 0 1000 600" preserveAspectRatio="none"><defs><linearGradient id="navSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1a3f"/><stop offset=".55" stop-color="#1d3b74"/><stop offset="1" stop-color="#3a5f9e"/></linearGradient><radialGradient id="navStar"><stop offset="0" stop-color="#fff9c4"/><stop offset="1" stop-color="#fff9c4" stop-opacity="0"/></radialGradient></defs>
-  <rect width="1000" height="600" fill="url(#navSky)"/>${stars}
-  <circle cx="${bx-88}" cy="${by-50}" r="70" fill="url(#navStar)"/><text x="${bx-88}" y="${by-40}" font-size="34" text-anchor="middle">🌟</text>
-  <path d="M0,600 L0,500 Q250,440 500,480 T1000,470 L1000,600Z" fill="#eef6ff"/><path d="M0,600 L0,330 Q200,300 420,340 T1000,320 L1000,600Z" fill="#f6fbff" opacity=".55"/>
-  ${houses}<text x="${bx-88}" y="${by+28}" font-size="84" text-anchor="middle">🎄</text>
-  <path d="${path}" fill="none" stroke="#fffaf0" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/><path d="${path}" fill="none" stroke="#e3c08a" stroke-width="4" stroke-dasharray="2 14" stroke-linecap="round"/>
-  <g><circle cx="${P[0][0]}" cy="${P[0][1]}" r="30" fill="#1f7a3f" stroke="#fff" stroke-width="4"/><text x="${P[0][0]}" y="${P[0][1]+6}" font-size="15" font-weight="800" text-anchor="middle" fill="#fff">SALIDA</text></g>
-  ${cells}</svg>`;}
-function navMove(p){
-  let msg='',rolls=0;
-  if(p.skip>0){p.skip--;return '❄️ Esta vez no tiras: sigues atrapado en la ventisca.';}
-  while(rolls<3){
-    rolls++;const d=d6();let pos=p.bpos+d;if(pos>40)pos=40-(pos-40);
-    msg+=(msg?'<br>':'')+'🎲 Has sacado un <b>'+d+'</b> '+DICE[d]+' → casilla <b>'+pos+'</b>.';p.bpos=pos;
-    if(pos===40){lapDone(p,40,'el gran árbol de la plaza');p.regalos=(p.regalos||0)+3;msg+='<br>🎄 <b>¡Has llegado al gran árbol de la plaza!</b> '+pm(100)+' y 3 regalos. Empiezas otra vuelta.';break;}
-    const s=NAV.sp[pos];if(!s)break;const k=s[2];
-    if(k==='estrella'){const st=[4,11,18,25,32],j=st.indexOf(pos),to=j<st.length-1?st[j+1]:40;p.bpos=to;msg+='<br>⭐ <b>De estrella a estrella y tiro porque me guía la estrella.</b> Saltas a la '+to+'.';
-      if(to===40){lapDone(p,40,'el gran árbol de la plaza');p.regalos=(p.regalos||0)+3;msg+='<br>🎄 <b>¡Has llegado al gran árbol de la plaza!</b> '+pm(100)+'. Empiezas otra vuelta.';break;}continue;}
-    if(k==='regalo'){p.regalos=(p.regalos||0)+1;p.gold+=15;msg+='<br>🎁 <b>Dejas un regalo en esta casa.</b> '+pm(15)+' (llevas '+p.regalos+(p.regalos===1?' regalo repartido).':' regalos repartidos).');break;}
-    if(k==='campana'){msg+='<br>🔔 <b>¡Suenan las campanas!</b> Vuelves a tirar.';continue;}
-    if(k==='camello'){p.bpos=Math.min(39,pos+3);msg+='<br>🐫 <b>Camello veloz:</b> avanzas 3 casillas, hasta la '+p.bpos+'.';break;}
-    if(k==='ventisca'){p.skip=1;msg+='<br>❄️ <b>Ventisca:</b> te quedas parado un turno.';break;}
-    if(k==='carbon'){const l=Math.min(p.gold,20);p.gold-=l;msg+='<br>🪨 <b>¡Carbón!</b> '+pmL(l)+'. ¡A portarse mejor!';addFeed('🪨 A <b>'+esc(p.name)+'</b> le ha tocado carbón');break;}
-    if(k==='roscon'){if(Math.random()<.6){p.gold+=40;msg+='<br>👑 <b>Roscón de Reyes: ¡te ha tocado la figurita!</b> Eres el rey o la reina: '+pm(40)+'.';addFeed('👑 <b>'+esc(p.name)+'</b> encuentra la figurita del roscón');}
-      else{const l=Math.min(p.gold,10);p.gold-=l;msg+='<br>🫘 <b>Roscón de Reyes: ¡te ha tocado el haba!</b> Te toca pagar el roscón: '+pmL(l)+'.';}break;}
-    break;
-  }
-  return msg;
-}
+/* ===== El árbol de la clase (cooperativo) ===== */
+const ARB=(()=>{let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;const slots=[];
+  // huecos dentro de la silueta del árbol (viewBox 1000×640): cuatro pisos
+  const tiers=[[120,250,150],[220,350,230],[320,460,310],[420,560,390]];
+  let guard=0;while(slots.length<130&&guard<20000){guard++;const t=tiers[Math.floor(rnd()*4)],y=t[0]+30+rnd()*(t[1]-t[0]-40),half=t[2]*(y-t[0]+40)/(t[1]-t[0]+40)*.82,x=500+(rnd()*2-1)*half;
+    if(slots.every(([a,b])=>(a-x)**2+(b-y)**2>31*31))slots.push([Math.round(x),Math.round(y)]);}
+  for(let i=slots.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[slots[i],slots[j]]=[slots[j],slots[i]];}// repartidos por todo el árbol
+  return {slots,kinds:[['#e74c3c','bola roja','una'],['#f1c40f','bola dorada','una'],['#3498db','bola azul','una'],['#9b59b6','bola morada','una'],['#ecf0f1','bola plateada','una'],['🎀','lazo','un'],['🔔','campanita','una'],['🍭','bastón de caramelo','un'],['⭐','estrellita','una'],['🍪','galleta','una']]};})();
+function arbGoal(){return Math.max(20,Math.min(ARB.slots.length,allP().length*5));}
+function arbSvg(){const B=H.bg,G=B.goal,n=B.orn.length,pct=n/G,lit=B.done;
+  let o='';B.orn.forEach((x,i)=>{const [cx,cy]=ARB.slots[i%ARB.slots.length],k=ARB.kinds[x.k],nw=Date.now()-x.t<1600;
+    o+=`<g class="arbO${nw?' new':''}" style="transform-origin:${cx}px ${cy}px">${k[0][0]==='#'?`<line x1="${cx}" y1="${cy-26}" x2="${cx}" y2="${cy-14}" stroke="#c9a227" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="15" fill="${k[0]}" stroke="rgba(0,0,0,.25)" stroke-width="2"/><circle cx="${cx-5}" cy="${cy-5}" r="4" fill="#fff" opacity=".7"/>`:`<text x="${cx}" y="${cy+10}" font-size="28" text-anchor="middle">${k[0]}</text>`}</g>`;});
+  let lights='';if(pct>=.25){for(let i=0;i<26;i++){const t=i/25,y=150+t*400,half=60+t*320,x=500+Math.sin(t*9)*half*.85;lights+=`<circle class="arbL" style="animation-delay:${(i%5)*.3}s" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="6" fill="${['#ffef7a','#ff7a7a','#7affc1','#7ac8ff'][i%4]}"/>`;}}
+  let gifts='';if(pct>=.75)gifts=['🎁','🎁','🎁','🧸','🎁','🚂'].map((e,i)=>`<text x="${300+i*80}" y="${618-(i%2)*8}" font-size="${44+(i%3)*8}" text-anchor="middle">${e}</text>`).join('');
+  const star=`<g class="arbStar${lit?' on':''}"><circle cx="500" cy="100" r="${lit?95:0}" fill="url(#arbGlow)"/><path d="M500,52 L513,88 L551,89 L521,112 L532,149 L500,127 L468,149 L479,112 L449,89 L487,88Z" fill="${lit?'#ffe14d':'#9a8a55'}" stroke="#b8860b" stroke-width="4"/></g>`;
+  return `<svg viewBox="0 0 1000 640"><defs><linearGradient id="arbSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1f45"/><stop offset="1" stop-color="#2d5291"/></linearGradient><radialGradient id="arbGlow"><stop offset="0" stop-color="#fff6b0" stop-opacity=".95"/><stop offset="1" stop-color="#fff6b0" stop-opacity="0"/></radialGradient></defs>
+  <rect width="1000" height="640" fill="url(#arbSky)"/>${[...Array(50)].map((_,k)=>`<circle cx="${(k*173)%1000}" cy="${(k*71)%300}" r="${k%6?1.2:2.2}" fill="#fff" opacity=".7"/>`).join('')}
+  <path d="M0,640 L0,575 Q500,540 1000,575 L1000,640Z" fill="#f2f8ff"/>
+  <rect x="470" y="555" width="60" height="55" fill="#7a4a24"/>
+  <path d="M500,120 L650,250 L590,250 L730,350 L660,350 L810,460 L740,460 L890,560 L110,560 L260,460 L190,460 L340,350 L270,350 L410,250 L350,250Z" fill="#1f7a3f" stroke="#145a2c" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M500,120 L560,250 L500,240 L440,250Z M500,250 L600,350 L500,338 L400,350Z M500,350 L640,460 L500,446 L360,460Z" fill="#2a9150" opacity=".55"/>
+  ${lights}${o}${gifts}${star}</svg>`;}
+function arbHang(p){const B=H.bg;if(B.done)return null;const k=Math.floor(Math.random()*ARB.kinds.length);B.orn.push({k,by:p.key,t:Date.now()});p.adornos=(p.adornos||0)+1;
+  const n=B.orn.length,G=B.goal;[[.25,'💡 ¡Se encienden las luces del árbol!'],[.5,'❄️ ¡Empieza a nevar!'],[.75,'🎁 ¡Aparecen regalos debajo del árbol!']].forEach(([f,t])=>{if(n===Math.ceil(G*f))addFeed(t);});
+  if(n>=G){B.done=true;addFeed('🌟 <b>¡El árbol está terminado! ¡Se enciende la estrella!</b>');setTimeout(()=>{if(H&&H.state==='playing')endGame();},6500);}
+  return ARB.kinds[k];}
+function arbElf(){const B=H.bg;if(B.done||!B.orn.length)return false;B.orn.pop();B.elfAt=Date.now();addFeed('🧝 ¡El duende travieso se ha llevado un adorno!');return true;}
 const SNK={n:50,up:{3:14,8:19,17:29,24:36,33:44},down:{22:5,31:12,39:27,46:30,49:35}};
 function snkMove(p){
   const d=d6();let pos=p.bpos+d;if(pos>50)pos=50-(pos-50);
@@ -3876,16 +3868,22 @@ function vikStep(p){const n=Math.max(1,allP().filter(x=>x.team===p.team).length)
 
 const BG={
   navidad:{
-    init(){H.bg={fin:0};allP().forEach(p=>{p.bpos=0;p.skip=0;p.regalos=0;});},
-    late(p){p.bpos=0;p.skip=0;p.regalos=0;},
-    answer(p,ok,right){p.phase='done';if(!ok){hsend(p,{t:'result',ok,right});return;}
-      p.gold+=gain(p,10);const msg=navMove(p);hsend(p,{t:'result',ok,right,msg,gold:p.gold});renderBoard();},
-    rank:raceRank,
-    panel(){const by={};allP().forEach(p=>(by[p.bpos||0]=by[p.bpos||0]||[]).push(p));
-      let h=`<div class="row" style="justify-content:space-between"><h2>🎄 La noche de Reyes</h2><span class="hint">Cada acierto tira el dado. ⭐ de estrella a estrella · 🎁 reparte un regalo · 🔔 tira otra vez · 🐫 avanza 3 · ❄️ un turno quieto · 🪨 carbón · 👑 roscón</span></div><div class="navBoard">${navSvg()}`;
-      Object.entries(by).forEach(([i,l])=>{const [x,y]=NAV.pos[+i];h+=`<div class="navTok" style="left:${x/10}%;top:${y/6}%">${avStack(l,26)}</div>`;});
-      const r=raceRank().slice(0,6);h+='</div><div class="navRank"><b>🏆 Clasificación</b>'+r.map((p,i)=>`<div>${i+1}. ${esc(p.name)} · casilla ${p.bpos||0} · ${p.regalos||0} 🎁${p.laps?' · 🌟 '+p.laps:''}</div>`).join('')+'</div>';return h;},
-    end(){const w=raceRank()[0];return {title:w&&w.laps?'¡<span>'+esc(w.name)+'</span> llega el primero al gran árbol!':'¡Fin de <span>la noche de Reyes</span>!',sub:H.bg.fin+' de '+allP().length+' han llegado al gran árbol de la plaza',per:p=>({title:(p.laps?'¡Has llegado al gran árbol'+(p.laps>1?' '+p.laps+' veces':'')+'!':'Has llegado a la casilla '+(p.bpos||0))+' · 🎁 '+(p.regalos||0)+' regalos repartidos'})};}
+    init(){H.bg={orn:[],goal:arbGoal(),miss:0,done:false,elfAt:0};allP().forEach(p=>{p.adornos=0;});},
+    late(p){p.adornos=0;H.bg.goal=Math.max(H.bg.goal,arbGoal());},
+    answer(p,ok,right){p.phase='done';const B=H.bg;
+      if(!ok){B.miss++;let msg='';if(B.miss>=3){B.miss=0;if(arbElf())msg='🧝 ¡Ups! Con tantos fallos, el duende travieso se ha llevado un adorno del árbol.';}
+        hsend(p,{t:'result',ok,right,msg});renderBoard();return;}
+      p.gold+=gain(p,10);const k=arbHang(p),n=B.orn.length,G=B.goal;
+      const msg=k?`🎄 Has colgado ${k[2]} <b>${k[1]}</b> en el árbol. ${pm(10)}<br>La clase lleva <b>${n} de ${G}</b> adornos (${Math.round(n/G*100)} %).${B.done?'<br>🌟 <b>¡Habéis terminado el árbol! ¡Se enciende la estrella!</b>':''}`:'🌟 ¡El árbol ya está terminado! '+pm(10);
+      hsend(p,{t:'result',ok,right,msg,gold:p.gold});renderBoard();},
+    rank:()=>allP().sort((a,b)=>(b.adornos||0)-(a.adornos||0)||b.gold-a.gold),
+    panel(){const B=H.bg,n=B.orn.length,G=B.goal,pct=Math.min(100,Math.round(n/G*100));
+      const top=BG.navidad.rank().slice(0,5);
+      return `<div class="row" style="justify-content:space-between"><h2>🎄 El árbol de la clase</h2><span class="hint">Cada acierto cuelga un adorno. Cada 3 fallos, el duende travieso 🧝 se lleva uno.</span></div>
+      <div class="arbWrap${pct>=50?' snow':''}${B.done?' done':''}">${arbSvg()}${Date.now()-B.elfAt<2600?'<div class="arbElf">🧝<span>🎄</span></div>':''}${B.done?'<div class="arbWin">¡Feliz Navidad! 🎉</div>':''}</div>
+      <div class="arbBar"><div style="width:${pct}%"></div><span>${n} de ${G} adornos · ${pct} %</span></div>
+      <div class="navRank"><b>🏆 Quién ha colgado más</b>${top.map((p,i)=>`<div>${i+1}. ${esc(p.name)} · ${p.adornos||0} 🎄</div>`).join('')}</div>`;},
+    end(){const B=H.bg,n=B.orn.length;return {title:B.done?'¡El árbol está <span>terminado</span>! ¡Feliz Navidad!':'¡Habéis colgado <span>'+n+' de '+B.goal+'</span> adornos!',sub:B.done?'Toda la clase ha encendido la estrella':'¡Casi! La próxima vez encenderéis la estrella',per:p=>({title:'Has colgado '+(p.adornos||0)+' adornos en el árbol 🎄'})};}
   },
   oca:{
     init(){H.bg={fin:0};allP().forEach(p=>{p.bpos=0;p.skip=0;});},
@@ -4569,7 +4567,7 @@ const MODES={
   bandera:{icon:'🚩',name:'Captura la bandera',desc:'Dos tripulaciones. Avanza, dispara cañonazos y roba la bandera rival.',hw:false,min:2},
   vikingos:{icon:'🛶',name:'Carrera vikinga',desc:'¡A toda remada! De 2 a 6 drakares: cada acierto hace remar al tuyo. ¡El primero que cruce la meta gana!',hw:false,min:2},
   ciclope:{icon:'👁️',name:'¡Que viene el cíclope!',desc:'Toda la clase huye junta del cíclope por un laberinto griego. Quien falla o tarda se queda atrás, y si el cíclope alcanza al último, volvéis a la entrada.',hw:true,min:1},
-  navidad:{icon:'🎄',name:'La noche de Reyes',desc:'Ayuda a los Reyes Magos a repartir regalos casa por casa. Cada acierto tira el dado: ¡llega hasta el gran árbol de la plaza!',hw:true,min:1,board:true},
+  navidad:{icon:'🎄',name:'El árbol de la clase',desc:'Juego cooperativo: cada acierto cuelga un adorno en el gran árbol. ¡Llegad a la meta y encended la estrella! Cuidado con el duende travieso, que se lleva adornos cuando falláis.',hw:true,min:1,board:true},
   oca:{icon:'🦢',name:'La oca pirata',desc:'Cada acierto tira el dado. De remolino a remolino… ¡hasta Siritinga!',hw:true,min:1,board:true},
   escaleras:{icon:'🐍',name:'Serpientes marinas y cuerdas',desc:'Tira el dado al acertar. Las cuerdas te suben y la serpiente marina te baja.',hw:true,min:1,board:true},
   mercaderes:{icon:'🏝️',name:'Mercaderes de Siritinga',desc:'Recorre el tablero, compra islas y cobra a quien pase por ellas.',hw:true,min:1,board:true},
