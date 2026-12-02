@@ -3635,7 +3635,7 @@ const NAV=(()=>{const n=40,sp={};
 function navSvg(){
   const P=NAV.pos;let path='M'+P[0].join(',');for(let i=1;i<=NAV.n;i++)path+=' L'+P[i].join(',');
   let stars='';for(let k=0;k<60;k++){const x=(k*137)%1000,y=(k*61)%250;stars+=`<circle cx="${x}" cy="${y}" r="${k%5?1.2:2}" fill="#fff" opacity="${.4+(k%4)*.15}"/>`;}
-  let houses='';[[90,470],[930,470],[90,330],[930,330],[90,190],[930,190]].forEach(([x,y],k)=>{const c=['#c0392b','#2e86c1','#d68910','#27ae60','#8e44ad','#c0392b'][k];
+  let houses='';[[90,470],[930,470],[90,330],[930,330],[930,190]].forEach(([x,y],k)=>{const c=['#c0392b','#2e86c1','#d68910','#27ae60','#8e44ad','#c0392b'][k];
     houses+=`<g transform="translate(${x},${y})"><rect x="-28" y="-22" width="56" height="40" fill="${c}" stroke="#3b2208" stroke-width="2"/><path d="M-34,-20 L0,-48 L34,-20Z" fill="#fff" stroke="#c9d6e2" stroke-width="2"/><rect x="-10" y="-8" width="20" height="16" fill="#ffd966"/><rect x="14" y="-44" width="8" height="16" fill="#7a4a2a"/></g>`;});
   let cells='';for(let i=1;i<=NAV.n;i++){const [x,y]=P[i],s=NAV.sp[i];const fill=s?({estrella:'#fff3b0',regalo:'#ffd6d6',campana:'#fde7a7',camello:'#f1dcc0',ventisca:'#dff1ff',carbon:'#bdbdbd',roscon:'#ffe1a8',meta:'#ffe066'})[s[2]]:'#ffffff';
     cells+=`<g><circle cx="${x}" cy="${y}" r="${i===40?34:27}" fill="${fill}" stroke="${i%2?'#c0392b':'#1f7a3f'}" stroke-width="5"/>${s?`<text x="${x}" y="${y+9}" font-size="${i===40?34:24}" text-anchor="middle">${s[0]}</text>`:''}<text x="${x}" y="${y-(s?16:-6)}" font-size="${s?11:17}" font-weight="800" text-anchor="middle" fill="#5a2a12">${i}</text></g>`;}
