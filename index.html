@@ -3603,10 +3603,10 @@ function ocaMove(p){
   while(rolls<3){
     rolls++;const d=d6();let pos=p.bpos+d;if(pos>63)pos=63-(pos-63);
     msg+=(msg?'<br>':'')+'🎲 Has sacado un <b>'+d+'</b> '+DICE[d]+' → casilla <b>'+pos+'</b>.';p.bpos=pos;
-    if(pos===63){lapDone(p,63,'Siritinga');msg+='<br>🏝️ <b>¡Has llegado a Siritinga!</b> +'+pm(100)+'. Empiezas otra vuelta desde la salida.';break;}
+    if(pos===63){lapDone(p,63,'Siritinga');msg+='<br>🏝️ <b>¡Has llegado a Siritinga!</b>'+pm(100)+'. Empiezas otra vuelta desde la salida.';break;}
     const ri=OCA.rem.indexOf(pos);
     if(ri>=0){const to=ri<OCA.rem.length-1?OCA.rem[ri+1]:63;p.bpos=to;msg+='<br>🌊 <b>De remolino a remolino y tiro porque me lleva la corriente.</b> Saltas a la '+to+'.';
-      if(to===63){lapDone(p,63,'Siritinga');msg+='<br>🏝️ <b>¡Has llegado a Siritinga!</b> +'+pm(100)+'. Empiezas otra vuelta.';break;}continue;}
+      if(to===63){lapDone(p,63,'Siritinga');msg+='<br>🏝️ <b>¡Has llegado a Siritinga!</b>'+pm(100)+'. Empiezas otra vuelta.';break;}continue;}
     if(pos===6){p.bpos=12;msg+='<br>🌉 <b>De puente a puente y tiro porque me lleva la corriente.</b>';continue;}
     if(pos===26||pos===53){p.bpos=pos===26?53:26;msg+='<br>🎲 <b>De dados a dados.</b> Vas a la '+p.bpos+'.';break;}
     if(pos===19){p.skip=1;p.skipWhy='en la taberna';msg+='<br>🍺 <b>Taberna del puerto:</b> descansas un turno.';break;}
@@ -3642,9 +3642,9 @@ function navSvg(){
   const [bx,by]=P[40];
   return `<svg viewBox="0 0 1000 600" preserveAspectRatio="none"><defs><linearGradient id="navSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1a3f"/><stop offset=".55" stop-color="#1d3b74"/><stop offset="1" stop-color="#3a5f9e"/></linearGradient><radialGradient id="navStar"><stop offset="0" stop-color="#fff9c4"/><stop offset="1" stop-color="#fff9c4" stop-opacity="0"/></radialGradient></defs>
   <rect width="1000" height="600" fill="url(#navSky)"/>${stars}
-  <circle cx="${bx}" cy="${by-70}" r="90" fill="url(#navStar)"/><text x="${bx}" y="${by-58}" font-size="46" text-anchor="middle">🌟</text>
+  <circle cx="${bx-88}" cy="${by-50}" r="70" fill="url(#navStar)"/><text x="${bx-88}" y="${by-40}" font-size="34" text-anchor="middle">🌟</text>
   <path d="M0,600 L0,500 Q250,440 500,480 T1000,470 L1000,600Z" fill="#eef6ff"/><path d="M0,600 L0,330 Q200,300 420,340 T1000,320 L1000,600Z" fill="#f6fbff" opacity=".55"/>
-  ${houses}<text x="${bx+78}" y="${by+40}" font-size="92" text-anchor="middle">🎄</text><text x="${bx+78}" y="${by-38}" font-size="30" text-anchor="middle">⭐</text>
+  ${houses}<text x="${bx-88}" y="${by+28}" font-size="84" text-anchor="middle">🎄</text>
   <path d="${path}" fill="none" stroke="#fffaf0" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/><path d="${path}" fill="none" stroke="#e3c08a" stroke-width="4" stroke-dasharray="2 14" stroke-linecap="round"/>
   <g><circle cx="${P[0][0]}" cy="${P[0][1]}" r="30" fill="#1f7a3f" stroke="#fff" stroke-width="4"/><text x="${P[0][0]}" y="${P[0][1]+6}" font-size="15" font-weight="800" text-anchor="middle" fill="#fff">SALIDA</text></g>
   ${cells}</svg>`;}
@@ -3654,16 +3654,16 @@ function navMove(p){
   while(rolls<3){
     rolls++;const d=d6();let pos=p.bpos+d;if(pos>40)pos=40-(pos-40);
     msg+=(msg?'<br>':'')+'🎲 Has sacado un <b>'+d+'</b> '+DICE[d]+' → casilla <b>'+pos+'</b>.';p.bpos=pos;
-    if(pos===40){lapDone(p,40,'el gran árbol de la plaza');p.regalos=(p.regalos||0)+3;msg+='<br>🎄 <b>¡Has llegado al gran árbol de la plaza!</b> +'+pm(100)+' y 3 regalos. Empiezas otra vuelta.';break;}
+    if(pos===40){lapDone(p,40,'el gran árbol de la plaza');p.regalos=(p.regalos||0)+3;msg+='<br>🎄 <b>¡Has llegado al gran árbol de la plaza!</b>'+pm(100)+' y 3 regalos. Empiezas otra vuelta.';break;}
     const s=NAV.sp[pos];if(!s)break;const k=s[2];
     if(k==='estrella'){const st=[4,11,18,25,32],j=st.indexOf(pos),to=j<st.length-1?st[j+1]:40;p.bpos=to;msg+='<br>⭐ <b>De estrella a estrella y tiro porque me guía la estrella.</b> Saltas a la '+to+'.';
-      if(to===40){lapDone(p,40,'el gran árbol de la plaza');p.regalos=(p.regalos||0)+3;msg+='<br>🎄 <b>¡Has llegado al gran árbol de la plaza!</b> +'+pm(100)+'. Empiezas otra vuelta.';break;}continue;}
-    if(k==='regalo'){p.regalos=(p.regalos||0)+1;p.gold+=15;msg+='<br>🎁 <b>Dejas un regalo en esta casa.</b> +'+pm(15)+' (llevas '+p.regalos+' regalos repartidos).';break;}
+      if(to===40){lapDone(p,40,'el gran árbol de la plaza');p.regalos=(p.regalos||0)+3;msg+='<br>🎄 <b>¡Has llegado al gran árbol de la plaza!</b>'+pm(100)+'. Empiezas otra vuelta.';break;}continue;}
+    if(k==='regalo'){p.regalos=(p.regalos||0)+1;p.gold+=15;msg+='<br>🎁 <b>Dejas un regalo en esta casa.</b>'+pm(15)+' (llevas '+p.regalos+(p.regalos===1?' regalo repartido)':' regalos repartidos)')).';break;}
     if(k==='campana'){msg+='<br>🔔 <b>¡Suenan las campanas!</b> Vuelves a tirar.';continue;}
     if(k==='camello'){p.bpos=Math.min(39,pos+3);msg+='<br>🐫 <b>Camello veloz:</b> avanzas 3 casillas, hasta la '+p.bpos+'.';break;}
     if(k==='ventisca'){p.skip=1;msg+='<br>❄️ <b>Ventisca:</b> te quedas parado un turno.';break;}
     if(k==='carbon'){const l=Math.min(p.gold,20);p.gold-=l;msg+='<br>🪨 <b>¡Carbón!</b> '+pmL(l)+'. ¡A portarse mejor!';addFeed('🪨 A <b>'+esc(p.name)+'</b> le ha tocado carbón');break;}
-    if(k==='roscon'){if(Math.random()<.6){p.gold+=40;msg+='<br>👑 <b>Roscón de Reyes: ¡te ha tocado la figurita!</b> Eres el rey o la reina: +'+pm(40)+'.';addFeed('👑 <b>'+esc(p.name)+'</b> encuentra la figurita del roscón');}
+    if(k==='roscon'){if(Math.random()<.6){p.gold+=40;msg+='<br>👑 <b>Roscón de Reyes: ¡te ha tocado la figurita!</b> Eres el rey o la reina:'+pm(40)+'.';addFeed('👑 <b>'+esc(p.name)+'</b> encuentra la figurita del roscón');}
       else{const l=Math.min(p.gold,10);p.gold-=l;msg+='<br>🫘 <b>Roscón de Reyes: ¡te ha tocado el haba!</b> Te toca pagar el roscón: '+pmL(l)+'.';}break;}
     break;
   }
@@ -3676,7 +3676,7 @@ function snkMove(p){
   if(SNK.up[pos]){msg+='<br>🪢 <b>¡Una cuerda!</b> Subes a la '+SNK.up[pos]+'.';pos=SNK.up[pos];}
   else if(SNK.down[pos]){msg+='<br>🐍 <b>¡La serpiente marina!</b> Bajas a la '+SNK.down[pos]+'.';addFeed('🐍 La serpiente marina atrapa a <b>'+esc(p.name)+'</b>');pos=SNK.down[pos];}
   p.bpos=pos;
-  if(pos===50){lapDone(p,50,'el final');msg+='<br>🏝️ <b>¡Has llegado al final!</b> +'+pm(100)+'. Empiezas otra vuelta.';}
+  if(pos===50){lapDone(p,50,'el final');msg+='<br>🏝️ <b>¡Has llegado al final!</b>'+pm(100)+'. Empiezas otra vuelta.';}
   return msg;
 }
 function lapDone(p,n,where){p.laps=(p.laps||0)+1;p.gold+=100;p.bpos=0;if(p.laps===1){p.finish=++H.bg.fin;}addFeed('🏝️ <b>'+esc(p.name)+'</b> llega a '+where+(p.laps>1?' por '+p.laps+'.ª vez':''));}
