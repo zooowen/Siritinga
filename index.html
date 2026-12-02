@@ -530,6 +530,7 @@ body[data-g=damas]{--parch:#f7efe2;--parch2:#e3cfae;--gold-d:#a8743a;--wood:#5e2
 body[data-g=bingo]{--parch:#fff0f6;--parch2:#ffd1e5;--gold-d:#e0609b;--wood:#8a2558;--wood2:#4e0f30;--b1:#ff7eb6;--b2:#ef4f97;--b3:#d23a7e;--b4:#8e1f50}
 body[data-g=domino]{--parch:#fff4e0;--parch2:#ffdcae;--gold-d:#e08a2e;--wood:#8f3c14;--wood2:#4f1d06;--b1:#ffa55a;--b2:#f07c22;--b3:#d26414;--b4:#8c3c06}
 body[data-g=oca]{--parch:#f3fae4;--parch2:#d9ecb3;--gold-d:#8bb33f;--wood:#45601a;--wood2:#24340a;--b1:#8bd65a;--b2:#5cb82d;--b3:#489c20;--b4:#2c6810}
+body[data-g=navidad]{--parch:#fff7ee;--parch2:#f6d9c4;--gold-d:#c8962a;--wood:#8f1d1d;--wood2:#4a0d0d;--b1:#e85a5a;--b2:#d23b3b;--b3:#b32b2b;--b4:#1f6b3a}
 body[data-g=escaleras]{--parch:#eefae6;--parch2:#cbeebd;--gold-d:#5fae4f;--wood:#255d22;--wood2:#123510;--b1:#5fd07a;--b2:#2fb553;--b3:#239843;--b4:#146428}
 body[data-g=mercaderes]{--parch:#fff7e6;--parch2:#f7dcac;--gold-d:#d9a02f;--wood:#6b4a17;--wood2:#3b2606;--b1:#3fc9c0;--b2:#19a89f;--b3:#138a82;--b4:#0b5a55}
 body[data-g] .card{background:radial-gradient(120% 90% at 15% 0%,#fff 0%,var(--parch) 55%,var(--parch2) 100%);box-shadow:0 0 0 4px var(--wood),0 14px 0 rgba(0,0,0,.28),inset 0 0 40px rgba(0,0,0,.06)}
@@ -1032,6 +1033,17 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
 @keyframes gfLaugh{from{transform:translateY(0) rotate(-4deg) scale(1)}to{transform:translateY(-6%) rotate(4deg) scale(1.05)}}
 @keyframes gfHa{50%{transform:scale(1.25) rotate(-8deg)}}
 @keyframes gfBurst{0%{transform:scale(.2);opacity:1;box-shadow:0 0 0 0 currentColor}100%{transform:scale(1);opacity:0;box-shadow:0 -14vh 0 -.6vh currentColor,10vh -10vh 0 -.6vh currentColor,14vh 0 0 -.6vh currentColor,10vh 10vh 0 -.6vh currentColor,0 14vh 0 -.6vh currentColor,-10vh 10vh 0 -.6vh currentColor,-14vh 0 0 -.6vh currentColor,-10vh -10vh 0 -.6vh currentColor}}
+
+/* ===== La noche de Reyes ===== */
+.navBoard{position:relative;width:100%;aspect-ratio:1000/600;border-radius:18px;overflow:hidden;box-shadow:0 8px 24px rgba(10,20,50,.35);margin-top:8px}
+.navBoard>svg{position:absolute;inset:0;width:100%;height:100%}
+.navBoard::after{content:'';position:absolute;inset:-50% 0 0;pointer-events:none;background-image:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(2.5px 2.5px at 80px 120px,#fff,transparent),radial-gradient(1.5px 1.5px at 150px 60px,#fff,transparent),radial-gradient(2px 2px at 220px 160px,#fff,transparent),radial-gradient(3px 3px at 300px 90px,#fff,transparent),radial-gradient(1.5px 1.5px at 360px 200px,#fff,transparent);background-size:400px 240px;animation:navSnow 9s linear infinite;opacity:.85}
+@keyframes navSnow{to{transform:translateY(33.3%)}}
+.navTok{position:absolute;transform:translate(-50%,-92%);z-index:3;pointer-events:none}
+.navTok .avs{justify-content:center;filter:drop-shadow(0 3px 3px rgba(0,0,0,.6))}
+.navRank{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:8px;background:#fff6ec;border:2px solid #e8c9a8;border-radius:12px;padding:8px 12px;font-size:clamp(12px,1.2vw,16px)}
+.navRank b{color:#8f1d1d}
+.navRank div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -1065,7 +1077,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
       <button class="btn big" onclick="goTeacher()">Soy el maestro</button>
     </div>
   </div>
-  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 84 · 02/12/2026 · Rumbo a Siritinga: más reuniones cuantos más saboteadores haya a bordo</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
+  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 85 · 02/12/2026 · Navidad: nuevo juego «La noche de Reyes» y preguntas sobre la Navidad en España e Hispanoamérica</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
 </section>
 
 <!-- CRÉDITOS -->
@@ -1750,7 +1762,7 @@ const MUSIC_THEMES={
   miedo:{n:'Halloween (un poco de miedo)',q:['Kevin MacLeod spooky','Kevin MacLeod halloween','Kevin MacLeod creepy']},
   gen:{n:'Música electrónica sencilla (creada por Siritinga, sin internet)'}
 };
-const MODE_MUSIC={tesoro:'pirata',vikingos:'vikinga',oca:'pirata',mercaderes:'pirata',escaleras:'selva',fiesta:'miedo',saboteador:'misterio',bandera:'epica',flota:'epica',conecta:'fiesta',ciclope:'epica',damas:'medieval',bingo:'fiesta',domino:'fiesta',tarea:'calma'};
+const MODE_MUSIC={navidad:'fiesta',tesoro:'pirata',vikingos:'vikinga',oca:'pirata',mercaderes:'pirata',escaleras:'selva',fiesta:'miedo',saboteador:'misterio',bandera:'epica',flota:'epica',conecta:'fiesta',ciclope:'epica',damas:'medieval',bingo:'fiesta',domino:'fiesta',tarea:'calma'};
 const MUSIC_CACHE={};
 async function commonsTracks(theme){
   if(MUSIC_CACHE[theme])return MUSIC_CACHE[theme];
@@ -2268,7 +2280,7 @@ function COLS_AV(){return COLORS;}
 /* ---------- utilidades ---------- */
 const $ = id => document.getElementById(id);
 /* Fondos de juego (ilustraciones de Óscar): cada modo tiene sus escenarios y van rotando por pregunta */
-const SCENES={oca:['granja','plaza'],escaleras:['marino','sabana'],mercaderes:['ciudad','plaza'],flota:['marino','palacio'],conecta:['futurista','espacio'],damas:['castillo','plaza'],bingo:['ciudad','granja'],domino:['desierto','sabana'],tesoro:['marino','palacio'],saboteador:['marino','bandmar'],bandera:['bandmar'],vikingos:['vikmar'],ciclope:['sabana','desierto'],fiesta:['plaza'],tarea:['granja','ciudad','marino','castillo','espacio','desierto','sabana','futurista','palacio','plaza']};
+const SCENES={navidad:['castillo','plaza'],oca:['granja','plaza'],escaleras:['marino','sabana'],mercaderes:['ciudad','plaza'],flota:['marino','palacio'],conecta:['futurista','espacio'],damas:['castillo','plaza'],bingo:['ciudad','granja'],domino:['desierto','sabana'],tesoro:['marino','palacio'],saboteador:['marino','bandmar'],bandera:['bandmar'],vikingos:['vikmar'],ciclope:['sabana','desierto'],fiesta:['plaza'],tarea:['granja','ciudad','marino','castillo','espacio','desierto','sabana','futurista','palacio','plaza']};
 const GAME_SCREENS=['s-act','s-bingo','s-domino','s-hgame','s-role','s-q','s-fb','s-chests','s-target','s-cards','s-vote','s-mini','s-msg','s-ready'];
 let sceneN=0,sceneCur='';
 function sceneMode(){try{if(P&&P.hw)return 'tarea';if(P&&P.mode)return P.mode;if(H&&H.mode)return H.tarea?'tarea':H.mode;}catch(e){}return 'tesoro';}
@@ -3176,6 +3188,121 @@ Mira el reloj con números romanos. ¿Qué hora marca? | 10:30 | 11:30 | 9:30 | 
 ¿Qué número romano señala la aguja corta (la de las horas)? | I | II | XII | III | rom-clk-1-0
 ¿Qué número romano señala la aguja corta (la de las horas)? | VII | VIII | VI | IX | rom-clk-7-0
 ¿Qué número romano señala la aguja corta (la de las horas)? | XI | XII | X | XIII | rom-clk-11-0`},
+ {k:'navidad',subj:'cultura',title:'La Navidad en España e Hispanoamérica',std:'Cultura · vocabulario · tradiciones navideñas',text:`¿Qué día se celebra la Nochebuena? | El 24 de diciembre | El 25 de diciembre | El 31 de diciembre | El 6 de enero
+¿Qué se celebra el 25 de diciembre? | La Navidad | El Día de Reyes | La Nochevieja | El Día de los Santos Inocentes
+¿Qué día llegan los Reyes Magos en España? | La noche del 5 al 6 de enero | La noche del 24 de diciembre | El 1 de enero | El 28 de diciembre
+¿Cómo se llama la última noche del año? | Nochevieja | Nochebuena | Noche de Reyes | Noche de San Juan
+¿Qué día es el Día de los Santos Inocentes, en el que se gastan bromas? | El 28 de diciembre | El 1 de abril | El 6 de enero | El 24 de diciembre
+¿Cómo se llaman los tres Reyes Magos? | Melchor, Gaspar y Baltasar | Melchor, Pedro y Pablo | Gaspar, José y Manuel | Baltasar, Nicolás y Juan
+¿Qué regalos llevaron los Reyes Magos al Niño Jesús? | Oro, incienso y mirra | Oro, plata y bronce | Juguetes, ropa y comida | Turrón, mazapán y polvorones
+¿En qué animales viajan los Reyes Magos? | En camellos | En renos | En caballos | En burros
+¿Qué siguieron los Reyes Magos para llegar a Belén? | Una estrella | Un mapa | Un río | Un faro
+¿Qué dejan los niños españoles en la ventana o el balcón la noche de Reyes? | Sus zapatos | Un calcetín | Una vela | Una piñata
+¿Qué traen los Reyes Magos a los niños que se han portado mal, según la tradición? | Carbón | Turrón | Monedas | Flores
+¿Qué suelen dejar los niños a los camellos de los Reyes? | Agua y algo de comida | Leche y galletas | Zanahorias | Caramelos
+¿Cómo se llama el desfile del 5 de enero en el que los Reyes recorren las calles? | La cabalgata | La procesión | La posada | La parranda
+En la cabalgata de Reyes, ¿qué tiran desde las carrozas? | Caramelos | Uvas | Turrón | Monedas de oro
+¿Cuál es el dulce típico del Día de Reyes, con forma de anillo? | El roscón de Reyes | El turrón | El polvorón | El mazapán
+En el roscón de Reyes se esconden dos cosas. ¿Cuáles? | Una figurita y un haba | Una moneda y una llave | Un anillo y una estrella | Un caramelo y una nuez
+Si te toca el haba en el roscón de Reyes, ¿qué tienes que hacer? | Pagar el roscón | Ser el rey | Cantar un villancico | Lavar los platos
+En México, ¿cómo se llama el pan con forma de corona que se come el 6 de enero? | Rosca de Reyes | Pan de muerto | Pan dulce de maíz | Concha
+¿Qué se comen en España con las doce campanadas de Nochevieja? | Doce uvas | Doce turrones | Doce nueces | Doce caramelos
+¿Desde qué reloj famoso se retransmiten las campanadas de Nochevieja en España? | El de la Puerta del Sol de Madrid | El Big Ben de Londres | El de la catedral de Sevilla | El de la Sagrada Familia
+¿Cuántas uvas se comen en Nochevieja en España? | 12 | 10 | 7 | 24
+¿Qué dulce navideño español se hace con almendras y miel? | El turrón | El churro | La magdalena | El flan
+¿Qué dulce navideño es muy blando y se deshace en la boca? | El polvorón | El turrón duro | El roscón | El caramelo
+¿Cuál de estos es un dulce típico de la Navidad en España? | El mazapán | La tarta de calabaza | El pastel de chocolate | El helado
+¿Cómo se llama la lotería que se sortea el 22 de diciembre en España? | El Gordo de Navidad | La Primitiva | El Niño | La Bonoloto
+¿Qué niños cantan los números del sorteo del Gordo de Navidad? | Los niños del colegio de San Ildefonso | Los niños del coro de Viena | Los pajes de los Reyes | Los niños de la cabalgata
+¿Cómo se llama el sorteo de lotería del 6 de enero en España? | El Niño | El Gordo | La Grossa | El Rey
+¿Qué es un «belén»? | Una representación del nacimiento de Jesús con figuritas | Un árbol de Navidad | Un dulce navideño | Una canción de Navidad
+En América Latina, ¿cómo se llama muchas veces el belén? | El nacimiento o pesebre | La posada | La piñata | El aguinaldo
+¿Qué figuras no pueden faltar en un belén? | La Virgen María, San José y el Niño Jesús | Papá Noel y sus renos | Un muñeco de nieve | Los elfos
+En el belén, ¿qué animales suelen estar junto al Niño Jesús? | Un buey y una mula | Un león y un tigre | Un perro y un gato | Un pato y una oca
+¿En qué ciudad nació Jesús, según la tradición? | Belén | Roma | Madrid | Jerusalén
+¿Cómo se llama la misa de la medianoche del 24 de diciembre? | La misa del gallo | La misa del sol | La misa de la luna | La misa del búho
+¿Qué es un villancico? | Una canción de Navidad | Un dulce de almendra | Un adorno del árbol | Un regalo de Reyes
+¿Cuál de estos es un villancico muy conocido en español? | Los peces en el río | Cumpleaños feliz | La cucaracha | Cielito lindo
+¿Qué villancico habla de un burrito que va camino de Belén? | Mi burrito sabanero | Campana sobre campana | Noche de paz | Ande, ande, ande
+¿Qué instrumento típico de los villancicos españoles es una botella de cristal que se rasca? | La botella de anís | El violín | La trompeta | El piano
+¿Qué instrumento de los villancicos tiene un palo que se frota y hace «rum, rum»? | La zambomba | La pandereta | La guitarra | La flauta
+¿Qué instrumento de los villancicos tiene chapas que suenan al agitarlo? | La pandereta | La zambomba | El tambor | El arpa
+En México, ¿cómo se llaman las fiestas del 16 al 24 de diciembre que recuerdan cómo María y José buscaban alojamiento? | Las posadas | Las parrandas | Las cabalgatas | Las fallas
+En las posadas mexicanas, ¿qué se rompe con un palo? | Una piñata | Un roscón | Un plato | Un huevo
+¿Qué forma tiene la piñata tradicional mexicana de Navidad? | Una estrella de siete picos | Un corazón | Una luna | Un barco
+¿Qué bebida caliente de frutas se toma en las posadas de México? | El ponche | La horchata | El mate | El café con hielo
+¿Qué comida se envuelve en hojas de maíz y se come mucho en Navidad en México? | Los tamales | Las tortillas | Los churros | Las empanadas
+En Venezuela, ¿cuál es la comida típica de Navidad envuelta en hojas de plátano? | La hallaca | El taco | La paella | El ceviche
+¿Qué pan navideño venezolano va relleno de jamón, aceitunas y pasas? | El pan de jamón | El pan de muerto | El roscón | El panetón
+¿Qué música alegre se canta en Venezuela en Navidad? | Las gaitas | El tango | El flamenco | La cumbia
+En Colombia, ¿qué se celebra la noche del 7 de diciembre? | El Día de las Velitas | El Día de Reyes | La Nochebuena | El Día de los Inocentes
+En Colombia, ¿cómo se llaman las nueve noches de oración antes de Navidad? | La novena de aguinaldos | Las posadas | Las parrandas | La cabalgata
+¿Qué dulce de leche y maicena se come en Colombia en Navidad? | La natilla | El turrón | El flan de huevo | El arroz con leche
+¿Qué bolitas fritas de queso acompañan la natilla en Colombia? | Los buñuelos | Los churros | Las croquetas | Las arepas
+En Puerto Rico, ¿cómo se llaman los grupos que van de casa en casa cantando por la noche? | Las parrandas | Las posadas | Las cabalgatas | Las fallas
+¿Qué bebida de coco se toma en Navidad en Puerto Rico? | El coquito | El ponche | La horchata | El mate
+En Chile, ¿cómo llaman a Papá Noel? | El Viejito Pascuero | El Olentzero | El Tió | El Niño Dios
+¿Qué pan dulce con frutas se come en Chile en Navidad? | El pan de pascua | El roscón | La hallaca | La natilla
+¿Qué bebida con café, leche y aguardiente se toma en Chile en Navidad? | La cola de mono | El coquito | El ponche | El mate
+En Perú y otros países, ¿qué pan dulce italiano con frutas se come en Navidad? | El panetón | El polvorón | La concha | El bolillo
+En Argentina, ¿en qué estación del año cae la Navidad? | En verano | En invierno | En otoño | En primavera
+¿Por qué en Argentina y Chile la Navidad es en verano? | Porque están en el hemisferio sur | Porque están cerca del polo norte | Porque allí la Navidad es en julio | Porque no tienen invierno
+En el País Vasco, ¿qué personaje trae regalos en Navidad? | El Olentzero | El Tió | El Viejito Pascuero | La Befana
+¿A qué se dedicaba el Olentzero, según la leyenda vasca? | Era carbonero | Era pescador | Era panadero | Era pastor de camellos
+En Cataluña, ¿cómo se llama el tronco al que los niños dan golpes para que «suelte» regalos? | El Tió o Caga Tió | El Olentzero | El belén | El pesebre
+¿Qué ponen los niños catalanes encima del Tió para que no pase frío? | Una manta | Un gorro de Papá Noel | Una bufanda roja | Una corona
+¿Qué flor roja es típica de la Navidad y es originaria de México? | La flor de Pascua (o de Nochebuena) | La rosa | El tulipán | El girasol
+¿Qué se pone en lo alto del árbol de Navidad? | Una estrella | Un zapato | Una piñata | Una campana grande
+¿Qué personaje vestido de rojo trae regalos la noche del 24 en muchos países? | Papá Noel | El Olentzero | Melchor | El Tió
+¿En qué tira Papá Noel su trineo? | Lo tiran renos | Lo tiran camellos | Lo tiran caballos | Lo tiran perros
+¿Por dónde entra Papá Noel a las casas, según la tradición? | Por la chimenea | Por la ventana | Por el garaje | Por el tejado de cristal
+¿Qué palabra significa «felicitación o regalo de Navidad» en muchos países? | Aguinaldo | Belén | Turrón | Posada
+¿Cómo se dice «Merry Christmas» en español? | ¡Feliz Navidad! | ¡Feliz cumpleaños! | ¡Buen provecho! | ¡Buenas noches!
+¿Cómo se dice «Happy New Year» en español? | ¡Feliz Año Nuevo! | ¡Feliz Navidad! | ¡Felices fiestas de verano! | ¡Feliz semana!
+¿Qué significa «¡Felices fiestas!»? | Que te deseamos unos días de fiesta muy alegres | Que la fiesta ha terminado | Que hay que limpiar la casa | Que es tu cumpleaños
+¿Qué es el «muérdago»? | Una planta que se cuelga en Navidad | Un dulce de almendra | Un tipo de villancico | Un juguete de madera
+¿Qué es un «calcetín de Navidad»? | Un calcetín grande que se cuelga para recibir regalos | Un calcetín para la nieve | Un dulce con forma de pie | Una canción infantil
+¿Qué se hace con un «muñeco de nieve»? | Se construye con bolas de nieve | Se come en Nochebuena | Se cuelga del árbol | Se rompe con un palo
+¿Cuál de estas palabras NO es de la Navidad? | Bañador | Villancico | Turrón | Belén
+¿Cuál de estas palabras está escrita correctamente? | Navidad | Nabidad | Navidaz | Nabidaz
+¿Cuál de estas palabras está escrita correctamente? | Villancico | Viyancico | Villansico | Biyancico
+¿Cuál de estas palabras está escrita correctamente? | Reyes Magos | Rellez Magos | Reyez Majos | Reies Magos
+¿Cuál de estas palabras está escrita correctamente? | Polvorón | Polborón | Polvoron | Polvorrón
+¿Cuál es el plural de «turrón»? | Turrones | Turróns | Turrónes | Turrons
+¿Cuál es el plural de «belén»? | Belenes | Beléns | Belénes | Belens
+¿Cuál es el plural de «rey»? | Reyes | Reys | Reis | Reies
+¿Cuántas sílabas tiene «villancico»? | 4 | 3 | 5 | 2
+¿Cuántas sílabas tiene «Navidad»? | 3 | 2 | 4 | 5
+¿Qué palabra es aguda (lleva la fuerza al final)? | Turrón | Árbol | Estrella | Regalo
+¿Qué palabra es esdrújula? | Pájaro | Navidad | Camello | Regalo
+Completa: «Los Reyes Magos ____ regalos a los niños». | traen | trae | traemos | traigo
+Completa: «En Nochevieja, yo ____ doce uvas». | como | comes | come | comen
+Completa: «Ayer nosotros ____ el árbol de Navidad». | decoramos | decoró | decoras | decoran
+Completa: «Mañana mi familia ____ al pueblo para Navidad». | irá | fue | iba | fuimos
+Completa: «¡Ojalá los Reyes me ____ una bici!» | traigan | traen | traerán | trajeron
+Completa: «Si me porto bien, los Reyes me ____ regalos». | traerán | trajeron | traían | traigan
+¿Qué palabra es un sinónimo de «regalo»? | Obsequio | Castigo | Deber | Juguete roto
+¿Qué palabra es lo contrario de «alegre»? | Triste | Contento | Feliz | Animado
+¿Qué es un «paje» en la cabalgata de Reyes? | Un ayudante de los Reyes Magos | Un dulce de chocolate | Un tipo de camello | Un villancico
+¿Qué es una «carroza»? | Un vehículo decorado de la cabalgata | Un dulce de Reyes | Un adorno del árbol | Un instrumento musical
+¿Qué es el «espumillón»? | Un adorno brillante para el árbol | Una bebida caliente | Un dulce navideño | Una canción
+¿Qué son las «guirnaldas»? | Tiras de adorno que se cuelgan | Dulces de almendra | Animales del belén | Instrumentos de villancicos
+¿Qué es la «Cena de Nochebuena»? | La cena en familia del 24 de diciembre | La comida del 6 de enero | El desayuno de Año Nuevo | La merienda del 28 de diciembre
+¿Qué es «la Epifanía»? | El nombre religioso del Día de Reyes, el 6 de enero | Un villancico | Un dulce navideño | La noche del 31 de diciembre
+¿Qué palabra usamos para el día 1 de enero? | Año Nuevo | Nochebuena | Reyes | Nochevieja
+¿Qué hacen muchas familias el 6 de enero por la mañana? | Abrir los regalos de los Reyes | Comer las uvas | Ir a la misa del gallo | Romper la piñata de las posadas
+¿Qué estación del año empieza en diciembre en España? | El invierno | La primavera | El verano | El otoño
+¿Qué es una «zambomba»? | Un instrumento de los villancicos | Un dulce de chocolate | Un adorno de cristal | Un juguete de cuerda
+Ana pone 3 bolas rojas y 5 doradas en el árbol. ¿Cuántas bolas pone? | 8 | 7 | 15 | 2
+Los Reyes dejan 4 regalos en cada casa. ¿Cuántos dejan en 6 casas? | 24 | 10 | 20 | 28
+Hay 12 uvas para cada persona. ¿Cuántas uvas hacen falta para 4 personas? | 48 | 16 | 36 | 44
+Un turrón cuesta 3 dólares. ¿Cuánto cuestan 7 turrones? | 21 dólares | 10 dólares | 24 dólares | 18 dólares
+Faltan 9 días para Navidad. Hoy es 16 de diciembre. ¿Es correcto? | Sí, el 25 es dentro de 9 días | No, faltan 10 días | No, faltan 8 días | No, faltan 7 días
+Si la cabalgata empieza a las 6 de la tarde y dura 2 horas y media, ¿a qué hora termina? | A las 8 y media | A las 8 | A las 9 | A las 7 y media
+Un roscón se corta en 8 trozos iguales y nos comemos 3. ¿Qué fracción queda? | 5/8 | 3/8 | 3/5 | 8/5
+Un villancico dura 3 minutos. ¿Cuánto duran 5 villancicos seguidos? | 15 minutos | 8 minutos | 12 minutos | 18 minutos
+Melchor tiene 36 caramelos y los reparte entre 4 pajes por igual. ¿Cuántos recibe cada uno? | 9 | 8 | 12 | 40
+En una caja hay 48 polvorones en 6 filas iguales. ¿Cuántos hay en cada fila? | 8 | 6 | 7 | 42`},
  {subj:'cultura',title:'Países y capitales hispanohablantes',std:'Cultura · Países',text:`¿Cuál es la capital de España? | Madrid | Barcelona | Sevilla | Valencia | madrid
 ¿Cuál es la capital de México? | Ciudad de México | Guadalajara | Cancún | Monterrey | cdmx
 ¿Cuál es la capital de Argentina? | Buenos Aires | Córdoba | Rosario | Mendoza | buenosaires
@@ -3494,6 +3621,57 @@ function ocaMove(p){
   }
   return msg;
 }
+/* ===== La noche de Reyes: tablero navideño (40 casillas hasta Belén) ===== */
+const NAV=(()=>{const n=40,sp={};
+  [4,11,18,25,32].forEach(i=>sp[i]=['⭐','Estrella','estrella']);
+  [2,6,12,15,24,28,35].forEach(i=>sp[i]=['🎁','Casa con regalo','regalo']);
+  [7,22].forEach(i=>sp[i]=['🔔','Campanas','campana']);
+  [9,27].forEach(i=>sp[i]=['🐫','Camello veloz','camello']);
+  [14,34].forEach(i=>sp[i]=['❄️','Ventisca','ventisca']);
+  [16,30,38].forEach(i=>sp[i]=['🪨','Carbón','carbon']);
+  [20,37].forEach(i=>sp[i]=['👑','Roscón de Reyes','roscon']);
+  sp[40]=['🌟','Belén','meta'];
+  // posiciones: cuatro filas en zigzag por un paisaje nevado (viewBox 1000×600)
+  const pos=[[60,560]];
+  for(let i=1;i<=n;i++){const r=Math.floor((i-1)/10),c=(i-1)%10,col=r%2?9-c:c;const x=150+col*80,y=[540,400,262,128][r]+Math.sin(col*1.1+r)*14;pos.push([x,y]);}
+  return {n,sp,pos};})();
+function navSvg(){
+  const P=NAV.pos;let path='M'+P[0].join(',');for(let i=1;i<=NAV.n;i++)path+=' L'+P[i].join(',');
+  let stars='';for(let k=0;k<60;k++){const x=(k*137)%1000,y=(k*61)%250;stars+=`<circle cx="${x}" cy="${y}" r="${k%5?1.2:2}" fill="#fff" opacity="${.4+(k%4)*.15}"/>`;}
+  let houses='';[[90,470],[930,470],[90,330],[930,330],[90,190],[930,190]].forEach(([x,y],k)=>{const c=['#c0392b','#2e86c1','#d68910','#27ae60','#8e44ad','#c0392b'][k];
+    houses+=`<g transform="translate(${x},${y})"><rect x="-28" y="-22" width="56" height="40" fill="${c}" stroke="#3b2208" stroke-width="2"/><path d="M-34,-20 L0,-48 L34,-20Z" fill="#fff" stroke="#c9d6e2" stroke-width="2"/><rect x="-10" y="-8" width="20" height="16" fill="#ffd966"/><rect x="14" y="-44" width="8" height="16" fill="#7a4a2a"/></g>`;});
+  let cells='';for(let i=1;i<=NAV.n;i++){const [x,y]=P[i],s=NAV.sp[i];const fill=s?({estrella:'#fff3b0',regalo:'#ffd6d6',campana:'#fde7a7',camello:'#f1dcc0',ventisca:'#dff1ff',carbon:'#bdbdbd',roscon:'#ffe1a8',meta:'#ffe066'})[s[2]]:'#ffffff';
+    cells+=`<g><circle cx="${x}" cy="${y}" r="${i===40?34:27}" fill="${fill}" stroke="${i%2?'#c0392b':'#1f7a3f'}" stroke-width="5"/>${s?`<text x="${x}" y="${y+9}" font-size="${i===40?34:24}" text-anchor="middle">${s[0]}</text>`:''}<text x="${x}" y="${y-(s?16:-6)}" font-size="${s?11:17}" font-weight="800" text-anchor="middle" fill="#5a2a12">${i}</text></g>`;}
+  const [bx,by]=P[40];
+  return `<svg viewBox="0 0 1000 600" preserveAspectRatio="none"><defs><linearGradient id="navSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1a3f"/><stop offset=".55" stop-color="#1d3b74"/><stop offset="1" stop-color="#3a5f9e"/></linearGradient><radialGradient id="navStar"><stop offset="0" stop-color="#fff9c4"/><stop offset="1" stop-color="#fff9c4" stop-opacity="0"/></radialGradient></defs>
+  <rect width="1000" height="600" fill="url(#navSky)"/>${stars}
+  <circle cx="${bx}" cy="${by-70}" r="90" fill="url(#navStar)"/><text x="${bx}" y="${by-58}" font-size="46" text-anchor="middle">🌟</text>
+  <path d="M0,600 L0,500 Q250,440 500,480 T1000,470 L1000,600Z" fill="#eef6ff"/><path d="M0,600 L0,330 Q200,300 420,340 T1000,320 L1000,600Z" fill="#f6fbff" opacity=".55"/>
+  ${houses}<g transform="translate(${bx+70},${by+6})"><path d="M-44,10 L0,-30 L44,10Z" fill="#8b5a2b"/><rect x="-38" y="10" width="76" height="34" fill="#a0703f"/><text x="0" y="40" font-size="26" text-anchor="middle">👶</text></g>
+  <path d="${path}" fill="none" stroke="#fffaf0" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/><path d="${path}" fill="none" stroke="#e3c08a" stroke-width="4" stroke-dasharray="2 14" stroke-linecap="round"/>
+  <g><circle cx="${P[0][0]}" cy="${P[0][1]}" r="30" fill="#1f7a3f" stroke="#fff" stroke-width="4"/><text x="${P[0][0]}" y="${P[0][1]+6}" font-size="15" font-weight="800" text-anchor="middle" fill="#fff">SALIDA</text></g>
+  ${cells}</svg>`;}
+function navMove(p){
+  let msg='',rolls=0;
+  if(p.skip>0){p.skip--;return '❄️ Esta vez no tiras: sigues atrapado en la ventisca.';}
+  while(rolls<3){
+    rolls++;const d=d6();let pos=p.bpos+d;if(pos>40)pos=40-(pos-40);
+    msg+=(msg?'<br>':'')+'🎲 Has sacado un <b>'+d+'</b> '+DICE[d]+' → casilla <b>'+pos+'</b>.';p.bpos=pos;
+    if(pos===40){lapDone(p,40,'Belén');p.regalos=(p.regalos||0)+3;msg+='<br>🌟 <b>¡Has llegado a Belén siguiendo la estrella!</b> +'+pm(100)+' y 3 regalos. Empiezas otra vuelta.';break;}
+    const s=NAV.sp[pos];if(!s)break;const k=s[2];
+    if(k==='estrella'){const st=[4,11,18,25,32],j=st.indexOf(pos),to=j<st.length-1?st[j+1]:40;p.bpos=to;msg+='<br>⭐ <b>De estrella a estrella y tiro porque me guía la estrella.</b> Saltas a la '+to+'.';
+      if(to===40){lapDone(p,40,'Belén');p.regalos=(p.regalos||0)+3;msg+='<br>🌟 <b>¡Has llegado a Belén!</b> +'+pm(100)+'. Empiezas otra vuelta.';break;}continue;}
+    if(k==='regalo'){p.regalos=(p.regalos||0)+1;p.gold+=15;msg+='<br>🎁 <b>Dejas un regalo en esta casa.</b> +'+pm(15)+' (llevas '+p.regalos+' regalos repartidos).';break;}
+    if(k==='campana'){msg+='<br>🔔 <b>¡Suenan las campanas!</b> Vuelves a tirar.';continue;}
+    if(k==='camello'){p.bpos=Math.min(39,pos+3);msg+='<br>🐫 <b>Camello veloz:</b> avanzas 3 casillas, hasta la '+p.bpos+'.';break;}
+    if(k==='ventisca'){p.skip=1;msg+='<br>❄️ <b>Ventisca:</b> te quedas parado un turno.';break;}
+    if(k==='carbon'){const l=Math.min(p.gold,20);p.gold-=l;msg+='<br>🪨 <b>¡Carbón!</b> '+pmL(l)+'. ¡A portarse mejor!';addFeed('🪨 A <b>'+esc(p.name)+'</b> le ha tocado carbón');break;}
+    if(k==='roscon'){if(Math.random()<.6){p.gold+=40;msg+='<br>👑 <b>Roscón de Reyes: ¡te ha tocado la figurita!</b> Eres el rey o la reina: +'+pm(40)+'.';addFeed('👑 <b>'+esc(p.name)+'</b> encuentra la figurita del roscón');}
+      else{const l=Math.min(p.gold,10);p.gold-=l;msg+='<br>🫘 <b>Roscón de Reyes: ¡te ha tocado el haba!</b> Te toca pagar el roscón: '+pmL(l)+'.';}break;}
+    break;
+  }
+  return msg;
+}
 const SNK={n:50,up:{3:14,8:19,17:29,24:36,33:44},down:{22:5,31:12,39:27,46:30,49:35}};
 function snkMove(p){
   const d=d6();let pos=p.bpos+d;if(pos>50)pos=50-(pos-50);
@@ -3700,6 +3878,18 @@ function vikBoat(k,cls=''){const im=IMG['drakar_'+k];if(im)return `<img class="v
 function vikStep(p){const n=Math.max(1,allP().filter(x=>x.team===p.team).length);const aciertos=Math.max(6,(H.dur||180000)/1000/13*0.7);return 100/(n*aciertos);}  // la carrera dura todo el tiempo de la partida
 
 const BG={
+  navidad:{
+    init(){H.bg={fin:0};allP().forEach(p=>{p.bpos=0;p.skip=0;p.regalos=0;});},
+    late(p){p.bpos=0;p.skip=0;p.regalos=0;},
+    answer(p,ok,right){p.phase='done';if(!ok){hsend(p,{t:'result',ok,right});return;}
+      p.gold+=gain(p,10);const msg=navMove(p);hsend(p,{t:'result',ok,right,msg,gold:p.gold});renderBoard();},
+    rank:raceRank,
+    panel(){const by={};allP().forEach(p=>(by[p.bpos||0]=by[p.bpos||0]||[]).push(p));
+      let h=`<div class="row" style="justify-content:space-between"><h2>🎄 La noche de Reyes</h2><span class="hint">Cada acierto tira el dado. ⭐ de estrella a estrella · 🎁 reparte un regalo · 🔔 tira otra vez · 🐫 avanza 3 · ❄️ un turno quieto · 🪨 carbón · 👑 roscón</span></div><div class="navBoard">${navSvg()}`;
+      Object.entries(by).forEach(([i,l])=>{const [x,y]=NAV.pos[+i];h+=`<div class="navTok" style="left:${x/10}%;top:${y/6}%">${avStack(l,26)}</div>`;});
+      const r=raceRank().slice(0,6);h+='</div><div class="navRank"><b>🏆 Clasificación</b>'+r.map((p,i)=>`<div>${i+1}. ${esc(p.name)} · casilla ${p.bpos||0} · ${p.regalos||0} 🎁${p.laps?' · 🌟 '+p.laps:''}</div>`).join('')+'</div>';return h;},
+    end(){const w=raceRank()[0];return {title:w&&w.laps?'¡<span>'+esc(w.name)+'</span> llega el primero a Belén!':'¡Fin de <span>la noche de Reyes</span>!',sub:H.bg.fin+' de '+allP().length+' han llegado a Belén',per:p=>({title:(p.laps?'¡Has llegado a Belén'+(p.laps>1?' '+p.laps+' veces':'')+'!':'Has llegado a la casilla '+(p.bpos||0))+' · 🎁 '+(p.regalos||0)+' regalos repartidos'})};}
+  },
   oca:{
     init(){H.bg={fin:0};allP().forEach(p=>{p.bpos=0;p.skip=0;});},
     late(p){p.bpos=0;p.skip=0;},
@@ -4382,6 +4572,7 @@ const MODES={
   bandera:{icon:'🚩',name:'Captura la bandera',desc:'Dos tripulaciones. Avanza, dispara cañonazos y roba la bandera rival.',hw:false,min:2},
   vikingos:{icon:'🛶',name:'Carrera vikinga',desc:'¡A toda remada! De 2 a 6 drakares: cada acierto hace remar al tuyo. ¡El primero que cruce la meta gana!',hw:false,min:2},
   ciclope:{icon:'👁️',name:'¡Que viene el cíclope!',desc:'Toda la clase huye junta del cíclope por un laberinto griego. Quien falla o tarda se queda atrás, y si el cíclope alcanza al último, volvéis a la entrada.',hw:true,min:1},
+  navidad:{icon:'🎄',name:'La noche de Reyes',desc:'Ayuda a los Reyes Magos a repartir regalos casa por casa. Cada acierto tira el dado: ¡sigue la estrella hasta Belén!',hw:true,min:1,board:true},
   oca:{icon:'🦢',name:'La oca pirata',desc:'Cada acierto tira el dado. De remolino a remolino… ¡hasta Siritinga!',hw:true,min:1,board:true},
   escaleras:{icon:'🐍',name:'Serpientes marinas y cuerdas',desc:'Tira el dado al acertar. Las cuerdas te suben y la serpiente marina te baja.',hw:true,min:1,board:true},
   mercaderes:{icon:'🏝️',name:'Mercaderes de Siritinga',desc:'Recorre el tablero, compra islas y cobra a quien pase por ellas.',hw:true,min:1,board:true},
