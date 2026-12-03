@@ -1163,7 +1163,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
       <button class="btn big" onclick="goTeacher()">Soy el maestro</button>
     </div>
   </div>
-  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 98 · 03/12/2026 · El saboteador: «¡Saboteador descubierto!» al pillar a uno y «¡Gana la tripulación!» en el final</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
+  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 99 · 03/12/2026 · Comprobar resultados de tareas: vuelve a reconocer las líneas con «puntos»</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
 </section>
 
 <!-- CRÉDITOS -->
@@ -6033,7 +6033,7 @@ function openCheck(){
 }
 function checkResult(){
   const line=$('chkLine').value.trim();
-  const m=line.match(/^(.+?)\s*·\s*(\d+)\s*de\s*(\d+)\s*·\s*(\d+)\s*(?:de\s*)?(?:oro|caramelos)\s*·\s*Tarea\s*([A-Z0-9]+)\s*·\s*C[oó]digo\s*([A-Z0-9]+)/i);
+  const m=line.match(/^(.+?)\s*·\s*(\d+)\s*de\s*(\d+)\s*·\s*(\d+)\s*(?:de\s*)?(?:puntos|oro|caramelos|doblones)\s*·\s*Tarea\s*([A-Z0-9]+)\s*·\s*C[oó]digo\s*([A-Z0-9]+)/i);
   const out=$('chkOut');
   if(!m){out.style.color='var(--bad)';out.textContent='No entiendo esa línea. Cópiala completa, tal y como la ve el alumno.';return;}
   const [,name,c,n,g,id,code]=m;
