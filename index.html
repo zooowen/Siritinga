@@ -1095,6 +1095,33 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
 @keyframes mfWave{from{transform:skewY(-4deg)}to{transform:skewY(4deg)}}
 @keyframes mfBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-22vh)}}
 @keyframes mfZzz{0%{transform:translate(0,0);opacity:0}30%{opacity:1}100%{transform:translate(6vh,-14vh);opacity:0}}
+
+/* ===== apertura de pergaminos (con sello, suspense y rareza) ===== */
+.przStage{position:relative;display:flex;flex-direction:column;align-items:center;gap:18px}
+.przRays{position:fixed;left:50%;top:45%;width:180vmax;height:180vmax;margin:-90vmax 0 0 -90vmax;background:repeating-conic-gradient(var(--rc) 0 7deg,transparent 7deg 18deg);opacity:0;animation:gfSpin 14s linear infinite;pointer-events:none;z-index:-1;transition:opacity .6s}
+.przRays.on{opacity:.28}
+.przGlow{position:absolute;left:50%;top:44%;width:420px;height:420px;margin:-210px 0 0 -210px;border-radius:50%;background:radial-gradient(circle,var(--rc),transparent 65%);opacity:0;pointer-events:none;transition:opacity 1.6s}
+.przGlow.on{opacity:.85}
+.sealed{position:relative;display:flex;flex-direction:column;align-items:center;cursor:pointer;animation:przIdle 1.6s ease-in-out infinite}
+.sealed .rod{width:min(300px,76vw);height:24px;border-radius:12px;background:linear-gradient(#c98a4b,#6b3f17)}
+.sealed .tube{width:min(260px,66vw);height:120px;background:linear-gradient(90deg,rgba(0,0,0,.14),transparent 25%,transparent 75%,rgba(0,0,0,.14)),var(--sc);border-left:3px solid rgba(0,0,0,.12);border-right:3px solid rgba(0,0,0,.12)}
+.sealed .seal{position:absolute;left:50%;top:50%;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff6b6b,#a3161b 70%);box-shadow:0 0 0 6px rgba(120,10,15,.35),0 6px 10px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font-size:44px;color:#ffd9b0}
+.sealed.shake{animation:przShake .09s linear infinite}
+.sealed.crack .seal{animation:przCrack .45s ease-in forwards}
+.przHint{color:#fff;font-weight:800;font-size:20px;text-shadow:0 2px 0 rgba(0,0,0,.4);animation:przHint 1.2s ease-in-out infinite}
+.przRar{font-family:"Lilita One",sans-serif;font-size:clamp(28px,6vw,46px);letter-spacing:2px;color:#fff;-webkit-text-stroke:3px rgba(0,0,0,.35);paint-order:stroke fill;text-shadow:0 0 24px var(--rc);animation:przin .7s cubic-bezier(.2,1.6,.4,1) both}
+.przRar.mit{background:linear-gradient(90deg,#ff5f6d,#ffc371,#47e891,#3fb8ff,#b86bff,#ff5f6d);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:przin .7s cubic-bezier(.2,1.6,.4,1) both,przRain 2s linear infinite}
+.przNew{display:inline-block;background:#ff4d6d;color:#fff;font-weight:900;border-radius:999px;padding:2px 12px;font-size:15px;transform:rotate(-6deg);box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.przCount{color:#fff;font-weight:700;font-size:15px;opacity:.9}
+.przBtns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.prize.boom{animation:przBoom .5s}
+.przSpark{position:fixed;pointer-events:none;z-index:45;font-size:28px;animation:mfUp 1.4s cubic-bezier(.2,.8,.4,1) forwards}
+@keyframes przIdle{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
+@keyframes przShake{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(-5px,2px) rotate(-3deg)}75%{transform:translate(5px,-2px) rotate(3deg)}}
+@keyframes przCrack{0%{transform:scale(1)}40%{transform:scale(1.25) rotate(8deg)}100%{transform:scale(0) rotate(90deg);opacity:0}}
+@keyframes przHint{50%{opacity:.55}}
+@keyframes przRain{to{background-position:200% 0}}
+@keyframes przBoom{0%,100%{transform:none}20%{transform:translate(-10px,6px)}40%{transform:translate(10px,-6px)}60%{transform:translate(-6px,4px)}80%{transform:translate(6px,-3px)}}
 </style>
 </head>
 <body>
@@ -1128,7 +1155,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
       <button class="btn big" onclick="goTeacher()">Soy el maestro</button>
     </div>
   </div>
-  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 92 · 03/12/2026 · Rumbo a Siritinga: galeón nuevo navegando, hundimiento propio y llegada al puerto de Siritinga</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
+  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 93 · 03/12/2026 · Pergaminos: apertura con sello, suspense, rarezas y «abrir otro»</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
 </section>
 
 <!-- CRÉDITOS -->
@@ -1539,7 +1566,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
   <div class="big-msg" id="pendPlace"></div>
   <p class="sub" style="font-size:26px" id="pendGold"></p>
   <div class="card" id="pendBox" style="display:none;max-width:620px;text-align:center"></div>
-  <button class="btn gold" id="pendShop" onclick="openPirate('end')">Mejorar mi pirata</button>
+  <button class="btn gold" id="pendShop" onclick="openPirate('end');pirZone('scroll')">📜 Abrir pergaminos</button>
 </section>
 
 <script>
@@ -4669,10 +4696,36 @@ function renderScrolls(){
     return `<button class="scroll" data-t="${s.t}" style="--sc:${s.c}" ${can?'':'disabled'}><span class="roll"><span class="rod"></span><span class="paper"></span><span class="rod"></span></span><b>${s.n}</b><span class="pp"><span class="coin"></span>${s.p}</span>${on?(PROF.wallet<s.p?'<small>Te faltan '+(s.p-PROF.wallet)+'</small>':''):'<small>Solo en clase</small>'}</button>`;}).join('')+'</div>';
   $('pirScrolls').querySelectorAll('.scroll').forEach(b=>b.onclick=()=>{if(b.disabled)return;$('pirScrolls').querySelectorAll('.scroll').forEach(x=>x.disabled=true);const t=b.dataset.t;send({t:'scroll',tier:t==='s'?'s':+t});});
 }
+/* rareza según lo que toca: común, rara, épica, legendaria o mítica */
+function prizeRarity(pr,tier){
+  if(pr.k==='char')return tier===5||tier==='s'?['mit','¡MÍTICO!','#ff8de0']:tier>=3?['leg','¡LEGENDARIO!','#ffd23f']:['epi','¡ÉPICO!','#b86bff'];
+  if(pr.k==='mat'||pr.k==='up'||pr.k==='seas')return ['epi','¡ÉPICO!','#b86bff'];
+  if(pr.k==='part'||pr.k==='upg')return tier>=4?['epi','¡ÉPICO!','#b86bff']:['rar','¡RARO!','#3fb8ff'];
+  const price=tier==='s'?SCROLL_SEAS.p:SCROLLS[tier-1].p;return pr.v>=price?['rar','¡RARO!','#3fb8ff']:['com','COMÚN','#e8edf2'];}
+function przSparks(list,n){for(let i=0;i<n;i++){const p=document.createElement('div');p.className='przSpark';p.textContent=pick(list);const a=Math.random()*Math.PI*2,d=18+Math.random()*30;p.style.cssText+=`left:50vw;top:45vh;--dx:${(Math.cos(a)*d).toFixed(1)}vh;--dy:${(Math.sin(a)*d).toFixed(1)}vh;animation-delay:${(Math.random()*.25).toFixed(2)}s`;document.body.appendChild(p);setTimeout(()=>p.remove(),1800);}}
 function showPrize(d){
-  const i=prizeInfo(d.prize),s=d.tier==='s'?SCROLL_SEAS:SCROLLS[d.tier-1];
-  $('prizeBox').innerHTML=`<div class="openroll" style="--sc:${s.c}"><span class="rod"></span><div class="paper2"><div class="prz">${i.img?`<img src="${i.img}" alt="">`:`<span class="pe">${i.e}</span>`}</div><b>${esc(i.n)}</b><small>${esc(i.d)}</small></div><span class="rod"></span></div><button class="btn gold" onclick="closePrize()">¡Genial!</button>`;
-  $('prize').classList.add('on');setTimeout(()=>coinBurst(30),900);
+  const i=prizeInfo(d.prize),s=d.tier==='s'?SCROLL_SEAS:SCROLLS[d.tier-1],[rk,rn,rc]=prizeRarity(d.prize,d.tier);
+  const box=$('prizeBox');box.style.setProperty('--rc',rc);
+  // 1) pergamino cerrado con sello: el alumno lo toca para abrirlo
+  box.innerHTML=`<div class="przRays" id="przRays"></div><div class="przStage"><div class="przGlow" id="przGlow"></div><div class="sealed" id="przSealed" style="--sc:${s.c}"><span class="rod"></span><span class="tube"></span><span class="rod"></span><span class="seal">⚓</span></div><div class="przHint" id="przHint">👆 Toca el sello para abrir tu ${esc(s.n.toLowerCase())}</div></div>`;
+  $('prize').classList.add('on');
+  let opened=false;
+  const open=()=>{if(opened)return;opened=true;const sc=$('przSealed'),g=$('przGlow');$('przHint').textContent='…';
+    sc.classList.add('crack');try{smSnd('hit');}catch(e){}
+    setTimeout(()=>{sc.classList.add('shake');g.classList.add('on');try{smSnd('drum');}catch(e){}},450);
+    // 2) suspense: tiembla y brilla del color de la rareza
+    setTimeout(()=>reveal(),rk==='com'?1500:rk==='rar'?1900:2500);};
+  const reveal=()=>{
+    const extra=d.prize.k==='char'?`<div class="przCount">Personajes: ${CHARS.filter(c=>BASE_CHARS.includes(c[1])||PROF.owned.includes('k_'+c[1])).length} de ${CHARS.length}</div>`:'';
+    const again=PROF.wallet>=s.p&&live();
+    box.innerHTML=`<div class="przRays on" id="przRays"></div><div class="przStage"><div class="przRar ${rk==='mit'?'mit':''}">${rn}</div><div class="openroll" style="--sc:${s.c}"><span class="rod"></span><div class="paper2"><div class="prz">${i.img?`<img src="${i.img}" alt="">`:`<span class="pe">${i.e}</span>`}</div>${d.prize.k!=='dob'?'<span class="przNew">¡NUEVO!</span>':''}<b>${esc(i.n)}</b><small>${esc(i.d)}</small></div><span class="rod"></span></div>${extra}<div class="przBtns"><button class="btn gold" onclick="closePrize()">¡Genial!</button>${again?`<button class="btn" id="przAgain">📜 Abrir otro (${s.p} 💰)</button>`:''}</div></div>`;
+    const a=$('przAgain');if(a)a.onclick=()=>{a.disabled=true;send({t:'scroll',tier:d.tier});};
+    try{smSnd(rk==='com'?'pop':rk==='rar'?'open':'yay');if(rk==='leg'||rk==='mit')smSnd('cheer');}catch(e){}
+    if(rk==='leg'||rk==='mit'){$('prize').classList.remove('boom');void $('prize').offsetWidth;$('prize').classList.add('boom');przSparks(rk==='mit'?['🌈','✨','⭐','💎']:['⭐','✨','🌟','👑'],40);setTimeout(()=>coinBurst(40),500);}
+    else if(rk==='epi'){przSparks(['✨','💜','⭐'],24);setTimeout(()=>coinBurst(24),600);}
+    else setTimeout(()=>coinBurst(rk==='rar'?20:10),700);
+  };
+  $('przSealed').onclick=open;$('przHint').onclick=open;
 }
 function closePrize(){$('prize').classList.remove('on');renderPirate();}
 /* vehículo */
