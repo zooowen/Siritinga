@@ -1069,6 +1069,10 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
 #modeFin .mfTitle.on{animation:mfTitle 1s cubic-bezier(.2,1.6,.4,1) forwards}
 #modeFin .mfSub{position:relative;z-index:6;font-size:clamp(20px,5vh,56px);color:#fff;font-weight:800;opacity:0;text-shadow:0 .4vh 0 rgba(0,0,0,.35)}
 #modeFin .mfSub.on{animation:mfFade .8s ease-out forwards}
+#modeFin .mfImg{position:relative;z-index:5;width:min(94vw,calc(68vh*1.6));aspect-ratio:1.6;border-radius:2.4vh;border:.6vh solid #fff3d0;box-shadow:0 2vh 5vh rgba(0,0,0,.45);object-fit:cover;animation:mfTitle .9s cubic-bezier(.2,1.5,.4,1) both}
+#modeFin .mfRow{position:relative;z-index:6;display:flex;align-items:center;gap:2vw;opacity:0}
+#modeFin .mfRow.on{animation:mfFade .8s ease-out forwards}
+#modeFin .mfRow .mfAv{width:min(14vh,12vw)}
 #modeFin .mfStage{position:relative;z-index:5;width:min(90vw,110vh);height:46vh}
 #modeFin .mfP{position:absolute;pointer-events:none;z-index:4;line-height:1}
 #modeFin .mfFall{top:-8vh;animation:mfFall linear forwards}
@@ -1155,7 +1159,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
       <button class="btn big" onclick="goTeacher()">Soy el maestro</button>
     </div>
   </div>
-  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 93 · 03/12/2026 · Pergaminos: apertura con sello, suspense, rarezas y «abrir otro»</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
+  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 94 · 03/12/2026 · Finales con ilustraciones animadas propias para cada juego</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
 </section>
 
 <!-- CRÉDITOS -->
@@ -5229,7 +5233,7 @@ function startGame(){
   const ps=allP().filter(p=>p.conn);const m=MODES[H.mode];
   if(ps.length<m.min){$('lobbyErr').textContent='Este juego necesita al menos '+m.min+' alumnos conectados.';return;}
   $('lobbyErr').textContent='';
-  H.state='playing';H.endsAt=Date.now()+H.dur;H.ffEnd=0;
+  H.state='playing';H.endsAt=Date.now()+H.dur;H.ffEnd=0;try{finPreload(H.mode);}catch(e){}
   if(H.mode==='saboteador'){
     H.prog=0;H.water=0;GAL.cur=0;GAL.target=0;clearInterval(GAL.iv);H.galEnd=0;galPreload();H.glog=[];if($('galSab'))$('modePanel').innerHTML='';
     let k=H.sabN==='auto'?(ps.length>=9?2:1):+H.sabN;k=Math.max(1,Math.min(k,ps.length-3));shuffle(ps).forEach((p,i)=>p.role=i<k?'sab':'crew');
@@ -5672,7 +5676,24 @@ const FX_END={
   domino:{bg:'linear-gradient(#2e7d4f,#0f3d24)',head:'🁫 ¡Efecto dominó!',stage:()=>`<div style="position:absolute;inset:auto 2% 16% 2%;display:flex;justify-content:space-between;align-items:flex-end">${[...Array(12)].map((_,i)=>`<div style="width:3.6vh;height:16vh;background:#fffaf0;border:.4vh solid #222;border-radius:.6vh;transform-origin:bottom right;animation:mfDomino .35s ease-in ${.6+i*.18}s forwards;display:flex;flex-direction:column;justify-content:space-around;align-items:center"><i style="width:1vh;height:1vh;border-radius:50%;background:#222"></i><i style="width:1vh;height:1vh;border-radius:50%;background:#222"></i></div>`).join('')}</div>`,
     run(F){for(let i=0;i<12;i++)F.later(()=>F.snd('step'),600+i*180);F.later(()=>{F.snd('yay');F.burstN(8,2400);},3000);}}
 };
+/* finales con ilustración animada propia (img/fin/<juego>.webp) */
+const FIN_IMG={tesoro:['🪙','💰','💎'],fiesta:['🍬','🍭','🎃','👻'],navidad:['🎁','❄️','⭐'],bandera:['🚩','⭐','🎉'],vikingos:['🏆','⭐','🪙'],ciclope:['⭐','🎉','🏛️'],oca:['🪶','⭐','🎉'],escaleras:['⭐','🌟','🎉'],mercaderes:['🪙','💰','💎'],flota:['💥','⭐','🎉'],conecta:['🪙','⭐','🎉'],damas:['👑','⭐','🎉'],bingo:['🎱','⭐','🎉'],domino:['⭐','🎉','✨']};
+function finPreload(m){if(FIN_IMG[m]){const i=new Image();i.src='img/fin/'+m+'.webp';}}
+function modeFinaleImg(mode,title,done){
+  const el=document.createElement('div');el.id='modeFin';el.style.background='radial-gradient(ellipse at center,#2a3f6b,#0b1024)';
+  const T=[];let fin=false;const later=(f,ms)=>T.push(setTimeout(f,ms));const rk=ranking(),win=H.teams?null:rk[0];
+  el.innerHTML=`<div class="mfFlash"></div><img class="mfImg" alt="" src="img/fin/${mode}.webp?t=${Date.now()}"><div class="mfRow" id="mfRow">${win?`<div class="mfAv">${avatarBare(win.av,140)}</div>`:''}<div class="mfSub on" style="opacity:1">${title}</div></div><div class="mfSkip">Toca para continuar ▸</div>`;
+  document.body.appendChild(el);
+  const burst=()=>{const b=document.createElement('div');b.className='mfBurst';b.style.left=(6+Math.random()*88)+'vw';b.style.top=(5+Math.random()*50)+'vh';b.style.color=pick(['#ffd65a','#ff6b6b','#7ee2a8','#7fd3ff','#ff9de2','#fff']);el.appendChild(b);try{smSnd('pop');}catch(e){}setTimeout(()=>b.remove(),1200);};
+  try{smSnd('drum');}catch(e){}
+  later(()=>{const f=el.querySelector('.mfFlash');f.classList.add('on');try{smSnd('yay');smSnd('cheer');}catch(e){}$('mfRow').classList.add('on');
+    for(let i=0;i<46;i++){const p=document.createElement('div');p.className='mfP mfFall';p.textContent=pick(FIN_IMG[mode]);p.style.cssText+=`left:${Math.random()*100}vw;font-size:${3+Math.random()*3}vh;animation-duration:${2.4+Math.random()*2.4}s;animation-delay:${Math.random()*2.5}s;--r:${Math.random()*720-360}deg`;el.appendChild(p);}},2200);
+  for(let i=0;i<12;i++)later(burst,2400+Math.random()*4500);
+  const close=()=>{if(fin)return;fin=true;T.forEach(clearTimeout);el.style.transition='opacity .6s';el.style.opacity='0';setTimeout(()=>{el.remove();done();},600);};
+  el.onclick=close;later(close,8500);
+}
 function modeFinale(mode,title,sub,done){
+  if(FIN_IMG[mode]){modeFinaleImg(mode,title,done);return;}
   const R=FX_END[mode];if(!R){done();return;}
   const el=document.createElement('div');el.id='modeFin';el.style.background=R.bg;
   const T=[];let fin=false;const later=(f,ms)=>T.push(setTimeout(f,ms));
