@@ -939,6 +939,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
 #sabMeet .smBan{font-size:clamp(26px,7vh,80px);font-weight:900;color:#fff;text-shadow:0 .7vh 0 #08343c,0 0 3vh rgba(0,0,0,.4);text-align:center;animation:smPopIn .6s cubic-bezier(.2,1.6,.4,1) both}
 #sabMeet .smBan b{color:#ffd65a}
 #sabMeet .smRes{position:absolute;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:rgba(5,30,36,.35)}
+#sabMeet .smRes[data-sab="1"] div{padding:2.5vh 3vw}
 #sabMeet .smRes div{background:#fff6dc;border:.8vh solid var(--rc,#22b573);border-radius:4vh;padding:4vh 5vw;text-align:center;box-shadow:0 2vh 6vh rgba(0,0,0,.5);animation:smReveal .8s cubic-bezier(.2,1.6,.4,1) both;max-width:84vw}
 #sabMeet .smRes h3{font-size:clamp(30px,9vh,110px);margin:0;color:var(--rc,#22b573);line-height:1.05}
 #sabMeet .smRes p{font-size:clamp(16px,3.6vh,40px);margin:1.5vh 0 0;color:#3a1f0a;font-weight:700}
@@ -1162,7 +1163,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
       <button class="btn big" onclick="goTeacher()">Soy el maestro</button>
     </div>
   </div>
-  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 97 · 03/12/2026 · El saboteador: reuniones limitadas según los saboteadores y final «¡Saboteador descubierto!»</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
+  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 98 · 03/12/2026 · El saboteador: «¡Saboteador descubierto!» al pillar a uno y «¡Gana la tripulación!» en el final</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
 </section>
 
 <!-- CRÉDITOS -->
@@ -5465,7 +5466,7 @@ function galTo(f,ms,done){GAL.target=Math.max(0,Math.min(GAL.N-1,Math.round(f)))
   GAL.iv=setInterval(()=>{GAL.cur+=GAL.cur<GAL.target?1:-1;galDraw();if(GAL.cur===GAL.target){clearInterval(GAL.iv);done&&done();}},ms||110);}
 /* el agua decide cuánto se hunde: 0 % flota · 100 % hundido del todo (el último tramo se guarda para el final) */
 function galWater(w){/* durante la partida el galeón flota; el hundimiento solo se ve al final si gana el saboteador */}
-function galPreload(){if(!GAL.pre){GAL.pre=new Image();GAL.pre.src='img/sab/galeon_hundimiento2.webp';GAL.pre2=new Image();GAL.pre2.src='img/sab/galeon_puerto.webp';GAL.pre3=new Image();GAL.pre3.src='img/sab/descubierto.webp';}}
+function galPreload(){if(!GAL.pre){GAL.pre=new Image();GAL.pre.src='img/sab/galeon_hundimiento2.webp';GAL.pre2=new Image();GAL.pre2.src='img/sab/galeon_puerto.webp';GAL.pre3=new Image();GAL.pre3.src='img/sab/descubierto.webp';GAL.pre4=new Image();GAL.pre4.src='img/sab/victoria_tripulacion.webp';}}
 function galFinal(win,done){
   const el=document.createElement('div');el.id='galFin';const crew=win==='crew';
   const ps=allP(),sabs=ps.filter(p=>p.role==='sab'),tri=ps.filter(p=>p.role!=='sab').slice(0,14);
@@ -5478,7 +5479,7 @@ function galFinal(win,done){
   const T=[],later=(f,ms)=>T.push(setTimeout(f,ms));
   if(crew){
     smSnd('open');{const sc=el.querySelector('.galScene');if(sc)sc.insertAdjacentHTML('afterbegin',`<img class="galAnim" alt="" src="img/sab/galeon_puerto.webp?t=${Date.now()}">`);}
-    later(()=>{{const sc=el.querySelector('.galScene');if(sc)sc.insertAdjacentHTML('beforeend',`<img class="galAnim" alt="" style="object-fit:contain;background:#0e5f73;animation:smIn .6s ease-out" src="img/sab/descubierto.webp?t=${Date.now()}">`);}$('gfTit').textContent='🎉 ¡Gana la tripulación!';$('gfTxt').textContent='¡Habéis descubierto a todos los saboteadores! Llegáis sanos y salvos a Siritinga… y ellos, a la jaula.';smSnd('yay');smSnd('cheer');
+    later(()=>{{const sc=el.querySelector('.galScene');if(sc)sc.insertAdjacentHTML('beforeend',`<img class="galAnim" alt="" style="object-fit:contain;background:#0e5f73;animation:smIn .6s ease-out" src="img/sab/victoria_tripulacion.webp?t=${Date.now()}">`);}$('gfTit').textContent='🎉 ¡Gana la tripulación!';$('gfTxt').textContent='¡Habéis descubierto a todos los saboteadores! Llegáis sanos y salvos a Siritinga… y ellos, a la jaula.';smSnd('yay');smSnd('cheer');
       $('gfRow').innerHTML=tri.map(p=>av(p)).join('')+(sabs.length?`<div class="gfCage"><small>⛓️ ¡Capturado!</small>${sabs.map(p=>av(p)).join('')}</div>`:'');},5600);
     for(let k=0;k<14;k++)later(()=>{const b=document.createElement('div');b.className='gfBurst';b.style.left=(8+Math.random()*84)+'vw';b.style.top=(6+Math.random()*40)+'vh';b.style.color=pick(['#ffd65a','#ff6b6b','#7ee2a8','#7fd3ff','#ff9de2']);el.appendChild(b);smSnd('pop');setTimeout(()=>b.remove(),1200);},5700+k*380);
     for(let j=0;j<46;j++)later(()=>{const c=document.createElement('div');c.className='smConf';c.style.cssText='position:fixed;top:-6vh;font-size:4.5vh;z-index:4;left:'+(Math.random()*100)+'vw;animation:smFall '+(2.4+Math.random()*2)+'s linear forwards';c.textContent=pick(['🪙','🎉','⭐','🎊','💰']);el.appendChild(c);},5600+Math.random()*3500);
@@ -5641,7 +5642,7 @@ function smDecide(r){
   const D3=D2+5600;
   smLater(()=>{
     const sab=r.v.role==='sab';
-    el.insertAdjacentHTML('beforeend',`<div class="smRes" style="--rc:${sab?'#1f9d5c':'#c0392b'}"><div><h3>${sab?'¡Era el saboteador! 🎉':'¡Era inocente! 😬'}</h3><p>${sab?esc(r.v.name)+' nadará hasta el bote salvavidas.':esc(r.v.name)+' no era el saboteador. ¡Entra más agua en la bodega!'}${r.extra?'<br><b style="color:#a3221a">'+r.extra+'</b>':''}</p></div></div>`);
+    el.insertAdjacentHTML('beforeend',`<div class="smRes" style="--rc:${sab?'#1f9d5c':'#c0392b'}" data-sab="${sab?1:0}"><div>${sab?`<img alt="" src="img/sab/descubierto.webp?t=${Date.now()}" style="display:block;width:min(70vw,calc(46vh*1.6));aspect-ratio:1.6;object-fit:cover;border-radius:2vh;margin:0 auto 1.5vh;box-shadow:0 1vh 3vh rgba(0,0,0,.35)">`:''}<h3>${sab?'¡Era el saboteador! 🎉':'¡Era inocente! 😬'}</h3><p>${sab?esc(r.v.name)+' nadará hasta el bote salvavidas.':esc(r.v.name)+' no era el saboteador. ¡Entra más agua en la bodega!'}${r.extra?'<br><b style="color:#a3221a">'+r.extra+'</b>':''}</p></div></div>`);
     smSnd(sab?'yay':'boo');
     if(sab)for(let j=0;j<40;j++){const c=document.createElement('div');c.className='smConf';c.textContent=pick(['🎉','🪙','⭐','🎊','🏴‍☠️']);c.style.left=(Math.random()*100)+'vw';c.style.animationDuration=(2.2+Math.random()*2)+'s';c.style.animationDelay=(Math.random()*.8)+'s';el.appendChild(c);}
   },D3);
@@ -5690,7 +5691,7 @@ function endMeeting(){
   }else{
     const v=H.players[ranked[0][0]];v.out=true;victim=v;
     if(v.role==='sab'){
-      v.revealSab=true;title='¡Saboteador descubierto!';{const q=allP().filter(p=>p.role==='sab'&&!p.out).length;text=v.name+' era el saboteador. ¡Por la borda! '+(q?'Pero todavía quedan '+q+(q===1?' saboteador':' saboteadores')+' a bordo.':'¡Ya no queda ninguno: gana la tripulación!');extra=q?'Quedan '+q+(q===1?' saboteador':' saboteadores')+' a bordo':'¡No queda ningún saboteador!';}addFeed('🎉 <b>'+esc(v.name)+'</b> era el saboteador');
+      v.revealSab=true;title='¡Saboteador descubierto!';{const q=allP().filter(p=>p.role==='sab'&&!p.out).length;text=v.name+' era el saboteador. ¡Por la borda! '+(q?'Pero todavía '+(q===1?'queda 1 saboteador':'quedan '+q+' saboteadores')+' a bordo.':'¡Ya no queda ninguno: gana la tripulación!');extra=q?(q===1?'Queda 1 saboteador':'Quedan '+q+' saboteadores')+' a bordo':'¡No queda ningún saboteador!';}addFeed('🎉 <b>'+esc(v.name)+'</b> era el saboteador');
       const active=allP().filter(p=>p.role==='sab'&&!p.out).length;
       const crewLeft=allP().filter(p=>p.role==='crew'&&!p.out&&p.conn);
       if(false&&!active&&H.endsAt-Date.now()>70000&&crewLeft.length>=3){
