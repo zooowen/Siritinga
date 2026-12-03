@@ -962,6 +962,9 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
 .galScene .galAnim{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .galScene .galTag{position:absolute;left:12px;top:10px;background:rgba(255,255,255,.88);color:#0b4f5c;font-weight:800;border-radius:999px;padding:4px 12px;font-size:clamp(12px,1.6vw,18px)}
 .galScene .galIsle{position:absolute;right:12px;top:10px;background:rgba(255,255,255,.88);color:#1f7a3f;font-weight:800;border-radius:999px;padding:4px 12px;font-size:clamp(12px,1.6vw,18px)}
+.sabGoal{display:grid;grid-template-columns:1fr 1fr auto;gap:6px 16px;align-items:center;background:#fff3d6;border:3px solid #e2b866;border-radius:14px;padding:10px 14px;margin:0 0 10px;font-size:clamp(13px,1.3vw,17px);color:#3a1f0a}
+.sabGoal .sabCount{font-size:clamp(15px,1.6vw,21px);white-space:nowrap}
+@media(max-width:900px){.sabGoal{grid-template-columns:1fr}}
 .galWrap{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(220px,1fr);gap:12px;align-items:stretch;margin:8px 0 10px}
 .galWrap .galScene{margin:0;max-width:none;align-self:start}
 .galLogCell{position:relative;min-height:0}
@@ -1159,7 +1162,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
       <button class="btn big" onclick="goTeacher()">Soy el maestro</button>
     </div>
   </div>
-  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 95 · 03/12/2026 · Nueva actividad: partir palabras al final de la línea por sílabas</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
+  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 96 · 03/12/2026 · El saboteador del galeón: reglas claras (si pilláis a todos los saboteadores, gana la tripulación; si no, ganan ellos)</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
 </section>
 
 <!-- CRÉDITOS -->
@@ -4990,7 +4993,7 @@ function renderGarage(){
 const MODES={
   tesoro:{icon:'💰',name:'Cofres del tesoro',desc:'El clásico: responde, abre cofres, roba monedas a tus compañeros.',hw:true,min:1},
   fiesta:{icon:'🎃',name:'Juego de temporada',desc:'Ahora: Noche de Halloween. Calabazas con caramelos… y algún susto.',hw:true,min:1},
-  saboteador:{icon:'⛵',name:'El saboteador del galeón',desc:'Llevad el galeón hasta Siritinga. Un saboteador secreto lo hunde. ¡Descubridlo!',hw:false,min:4},
+  saboteador:{icon:'⛵',name:'El saboteador del galeón',desc:'Hay saboteadores secretos a bordo. Si la tripulación los descubre a todos antes de llegar a Siritinga, gana la tripulación. Si no los pillan, ganan los saboteadores.',hw:false,min:4},
   bandera:{icon:'🚩',name:'Captura la bandera',desc:'Dos tripulaciones. Avanza, dispara cañonazos y roba la bandera rival.',hw:false,min:2},
   vikingos:{icon:'🛶',name:'Carrera vikinga',desc:'¡A toda remada! De 2 a 6 drakares: cada acierto hace remar al tuyo. ¡El primero que cruce la meta gana!',hw:false,min:2},
   ciclope:{icon:'👁️',name:'¡Que viene el cíclope!',desc:'Toda la clase huye junta del cíclope por un laberinto griego. Quien falla o tarda se queda atrás, y si el cíclope alcanza al último, volvéis a la entrada.',hw:true,min:1},
@@ -5226,8 +5229,8 @@ function onAnswer(p,ok){
         {const a=pick([['🚣','rema con fuerza'],['🧽','friega la cubierta'],['🛢️','revisa los barriles'],['🧭','ajusta el rumbo con la brújula']]);galLog(a[0],'<b>'+esc(p.name)+'</b> '+a[1]);}
         setTimeout(()=>{if(H&&H.state==='playing'){addFeed('🕳️ ¡Ha entrado agua en la bodega!');}},2000+Math.random()*5000);}
     }else{
-      H.prog=Math.min(100,H.prog+crewGain());p.cc++;
-      msg=p.out?'¡Correcto! Desde el bote ayudas a remar hacia Siritinga.':'¡Correcto! El galeón avanza hacia Siritinga.';
+      H.water=Math.max(0,H.water-crewGain()*.6);p.cc++;
+      msg=p.out?'¡Correcto! Desde el bote ayudas a sacar agua del galeón.':'¡Correcto! Achicas agua de la bodega. Fíjate bien en quién puede ser el saboteador.';
       let inv=false;if(p.cc%3===0){const c=giveClue(p);if(c){msg+='<br><br>🔎 <b>Pista secreta:</b> '+esc(c)+' no es el saboteador.';inv=true;}}
       if(inv)galLog('🔎','<b>'+esc(p.name)+'</b> '+pick(['investiga en la bodega y encuentra una pista','sigue unas huellas mojadas… ¡tiene una pista!','revisa el cuaderno del capitán y descubre algo']));
       else if(p.out)galLog('🛶','<b>'+esc(p.name)+'</b> rema desde el bote salvavidas');
@@ -5474,7 +5477,7 @@ function galFinal(win,done){
   const T=[],later=(f,ms)=>T.push(setTimeout(f,ms));
   if(crew){
     smSnd('open');{const sc=el.querySelector('.galScene');if(sc)sc.insertAdjacentHTML('afterbegin',`<img class="galAnim" alt="" src="img/sab/galeon_puerto.webp?t=${Date.now()}">`);}
-    later(()=>{$('gfTit').textContent='🎉 ¡Gana la tripulación!';$('gfTxt').textContent='Habéis llegado sanos y salvos a Siritinga. ¡El saboteador, a la jaula!';smSnd('yay');smSnd('cheer');
+    later(()=>{$('gfTit').textContent='🎉 ¡Gana la tripulación!';$('gfTxt').textContent='¡Habéis descubierto a todos los saboteadores! Llegáis sanos y salvos a Siritinga… y ellos, a la jaula.';smSnd('yay');smSnd('cheer');
       $('gfRow').innerHTML=tri.map(p=>av(p)).join('')+(sabs.length?`<div class="gfCage"><small>⛓️ ¡Capturado!</small>${sabs.map(p=>av(p)).join('')}</div>`:'');},5600);
     for(let k=0;k<14;k++)later(()=>{const b=document.createElement('div');b.className='gfBurst';b.style.left=(8+Math.random()*84)+'vw';b.style.top=(6+Math.random()*40)+'vh';b.style.color=pick(['#ffd65a','#ff6b6b','#7ee2a8','#7fd3ff','#ff9de2']);el.appendChild(b);smSnd('pop');setTimeout(()=>b.remove(),1200);},5700+k*380);
     for(let j=0;j<46;j++)later(()=>{const c=document.createElement('div');c.className='smConf';c.style.cssText='position:fixed;top:-6vh;font-size:4.5vh;z-index:4;left:'+(Math.random()*100)+'vw;animation:smFall '+(2.4+Math.random()*2)+'s linear forwards';c.textContent=pick(['🪙','🎉','⭐','🎊','💰']);el.appendChild(c);},5600+Math.random()*3500);
@@ -5483,7 +5486,7 @@ function galFinal(win,done){
     flash();later(flash,1700);later(flash,3600);later(flash,6200);later(flash,8800);
     // el GIF del hundimiento, entero y una sola vez
     const sc=el.querySelector('.galScene');if(sc)sc.insertAdjacentHTML('afterbegin',`<img class="galAnim" alt="" src="img/sab/galeon_hundimiento2.webp?t=${Date.now()}">`);
-    later(()=>{$('gfTit').textContent='🏴‍☠️ ¡Gana el saboteador!';$('gfTxt').textContent='El galeón se ha hundido. La tripulación flota con sus salvavidas…';smSnd('laugh');
+    later(()=>{$('gfTit').textContent=sabs.length>1?'🏴‍☠️ ¡Ganan los saboteadores!':'🏴‍☠️ ¡Gana el saboteador!';$('gfTxt').textContent=H.winWhy==='sunk'?'El galeón se ha hundido antes de que los descubrierais.':'Nadie los descubrió a tiempo… ¡y han hundido el galeón antes de llegar a puerto!';smSnd('laugh');
       $('gfRow').innerHTML=`<div class="gfBoss">${sabs.map(p=>`<div>${av(p)}<div class="raft">🛶🏴‍☠️</div></div>`).join('')}<div class="ha">¡${['JA','JE','JI','JO','JU'].map((j,i)=>`<span style="animation-delay:${i*.2}s">${j}</span>`).join(', ')}!</div></div>`;},8200);
     later(()=>{$('gfRow').insertAdjacentHTML('beforeend','<div class="gfRow" style="min-height:0">'+tri.map(p=>av(p,'swim')).join('')+'</div>');smSnd('boo');},9300);
   }
@@ -5499,11 +5502,13 @@ function renderPanel(){
   if(BG[H.mode]&&H.bg){if(renderPanel.t)return;renderPanel.t=setTimeout(()=>{renderPanel.t=0;if(H&&H.bg&&BG[H.mode]){const h=BG[H.mode].panel();if(h!=null)$('modePanel').innerHTML=h;}},250);return;}
   if(H.mode==='saboteador'){
     const m=H.meeting;
-    if(!$('galSab')){$('modePanel').innerHTML='<div class="galWrap"><div class="galScene" id="galBox"><span class="galTag" id="galTag"></span><span class="galIsle" id="galIsle"></span></div><div class="galLogCell"><div class="galLog"><h3>📜 Cuaderno de bitácora</h3><ul id="galLogList"></ul></div></div></div><div id="galSab"></div>';galDraw();galLogDraw();}
-    $('galTag').textContent='💧 Agua: '+Math.floor(H.water)+' %';$('galIsle').textContent='🏝️ Siritinga: '+Math.floor(H.prog)+' %';galWater(H.water);
-    $('galSab').innerHTML=`<div class="row" style="justify-content:space-between"><h2>⛵ Rumbo a Siritinga</h2>${m?`<b style="color:var(--bad);font-size:22px">Reunión en cubierta · ${Object.keys(m.votes).length} de ${m.voters} votos · ${mmss(m.until-Date.now())}</b>`:`<span class="hint">Próxima reunión: ${mmss(H.nextMeeting-Date.now())} · ${sabActivos()} saboteador${sabActivos()===1?'':'es'} a bordo → una reunión cada ${mmss(meetGap())}</span>`}</div>
-    <div class="meter"><div style="width:${H.prog}%;background:linear-gradient(90deg,#7ee2a8,#22b573)"></div><span>Rumbo: ${Math.floor(H.prog)} %</span></div>
-    <div class="meter" style="margin-top:8px"><div style="width:${H.water}%;background:linear-gradient(90deg,#9fd0ff,#2f7fe8)"></div><span>Agua en la bodega: ${Math.floor(H.water)} %</span></div>`;
+    if(!$('galSab')){$('modePanel').innerHTML='<div id="galGoal"></div><div class="galWrap"><div class="galScene" id="galBox"><span class="galTag" id="galTag"></span><span class="galIsle" id="galIsle"></span></div><div class="galLogCell"><div class="galLog"><h3>📜 Cuaderno de bitácora</h3><ul id="galLogList"></ul></div></div></div><div id="galSab"></div>';galDraw();galLogDraw();}
+    const nS=allP().filter(p=>p.role==='sab').length,cS=allP().filter(p=>p.role==='sab'&&p.out).length,trip=Math.max(0,Math.min(100,100-(H.endsAt-Date.now())/H.dur*100));
+    $('galTag').textContent='💧 Agua: '+Math.floor(H.water)+' %';$('galIsle').textContent='🏝️ Llegada a Siritinga: '+mmss(Math.max(0,H.endsAt-Date.now()));galWater(H.water);
+    $('galGoal').innerHTML=`<div class="sabGoal"><div><b>🎯 Tripulación:</b> descubrid a ${nS===1?'el saboteador':'los '+nS+' saboteadores'} antes de llegar a puerto.</div><div><b>💣 Saboteadores:</b> que no os pillen hasta el final… o hundid el barco.</div><div class="sabCount">🕵️ Descubiertos: <b>${cS} de ${nS}</b> ${'🟥'.repeat(cS)}${'⬜'.repeat(Math.max(0,nS-cS))}</div></div>`;
+    $('galSab').innerHTML=`<div class="row" style="justify-content:space-between"><h2>⛵ Rumbo a Siritinga</h2>${m?`<b style="color:var(--bad);font-size:22px">Reunión en cubierta · ${Object.keys(m.votes).length} de ${m.voters} votos · ${mmss(m.until-Date.now())}</b>`:`<span class="hint">Próxima reunión: ${mmss(H.nextMeeting-Date.now())} · una reunión cada ${mmss(meetGap())}</span>`}</div>
+    <div class="meter"><div style="width:${trip}%;background:linear-gradient(90deg,#7ee2a8,#22b573)"></div><span>Viaje a Siritinga: ${Math.floor(trip)} % · si llegáis con saboteadores a bordo, ganan ellos</span></div>
+    <div class="meter" style="margin-top:8px"><div style="width:${H.water}%;background:linear-gradient(90deg,#9fd0ff,#2f7fe8)"></div><span>Agua en la bodega: ${Math.floor(H.water)} % · al 100 % el galeón se hunde</span></div>`;
   }else if(H.mode==='ciclope'){
     const C=H.cy,ps=allP(),TOT=C.levels*C.L,F=v=>Math.max(0,Math.min(1,v/TOT));
     const box=$('cyRunners');
@@ -5680,10 +5685,10 @@ function endMeeting(){
   }else{
     const v=H.players[ranked[0][0]];v.out=true;victim=v;
     if(v.role==='sab'){
-      v.revealSab=true;title='¡Saboteador descubierto!';text=v.name+' era el saboteador. ¡Por la borda!';addFeed('🎉 <b>'+esc(v.name)+'</b> era el saboteador');
+      v.revealSab=true;title='¡Saboteador descubierto!';{const q=allP().filter(p=>p.role==='sab'&&!p.out).length;text=v.name+' era el saboteador. ¡Por la borda! '+(q?'Pero todavía quedan '+q+(q===1?' saboteador':' saboteadores')+' a bordo.':'¡Ya no queda ninguno: gana la tripulación!');extra=q?'Quedan '+q+(q===1?' saboteador':' saboteadores')+' a bordo':'¡No queda ningún saboteador!';}addFeed('🎉 <b>'+esc(v.name)+'</b> era el saboteador');
       const active=allP().filter(p=>p.role==='sab'&&!p.out).length;
       const crewLeft=allP().filter(p=>p.role==='crew'&&!p.out&&p.conn);
-      if(!active&&H.endsAt-Date.now()>70000&&crewLeft.length>=3){
+      if(false&&!active&&H.endsAt-Date.now()>70000&&crewLeft.length>=3){
         const nw=pick(crewLeft);nw.role='sab';nw.newSab=true;
         allP().filter(x=>x!==nw&&x.role==='sab').forEach(x=>hsend(x,{t:'mates',list:sabMates(x),text:nw.name+' se ha pasado a tu bando de saboteadores'}));
         text+=' Pero ¡cuidado!: alguien de la tripulación se ha pasado en secreto al bando del saboteador.';extra='¡Cuidado! Alguien se ha pasado en secreto al bando del saboteador.';
@@ -5706,8 +5711,9 @@ function endMeeting(){
 function checkSab(){
   if(H.mode!=='saboteador'||H.state!=='playing')return false;
   const sabsLeft=allP().filter(p=>p.role==='sab'&&!p.out).length;
-  if(H.prog>=100||sabsLeft===0){H.winner='crew';endGame();return true;}
-  if(H.water>=100){H.winner='sab';endGame();return true;}
+  // solo hay dos finales: la tripulación pilla a todos los saboteadores, o los saboteadores se salen con la suya
+  if(sabsLeft===0){H.winner='crew';H.winWhy='caught';endGame();return true;}
+  if(H.water>=100){H.winner='sab';H.winWhy='sunk';endGame();return true;}
   return false;
 }
 
@@ -5864,7 +5870,7 @@ function endGame(){
   try{Music.tension(false);}catch(e){}
   if(!H||H.state==='over')return;
   if(H.mode==='saboteador'&&!H.tarea&&!H.local&&H.galEnd!==2){if(H.galEnd===1)return;H.galEnd=1;
-    if(!H.winner)H.winner=H.prog>=H.water?'crew':'sab';H.meeting=null;try{smClose(true);}catch(e){}
+    if(!H.winner)H.winner=(allP().some(p=>p.role==='sab'&&!p.out)?(H.winWhy=H.winWhy||'time','sab'):'crew');H.meeting=null;try{smClose(true);}catch(e){}
     galFinal(H.winner,()=>{H.galEnd=2;endGame();});return;}
   H.state='over';H.meeting=null;H.smBusy=false;try{smClose(true);}catch(e){}
   const r=ranking();
@@ -5872,11 +5878,12 @@ function endGame(){
   let title='¡Fin de la <span>partida</span>!',sub='';
   const perTitle={};
   if(H.mode==='saboteador'){
-    if(!H.winner)H.winner=H.prog>=H.water?'crew':'sab';
+    if(!H.winner)H.winner=(allP().some(p=>p.role==='sab'&&!p.out)?(H.winWhy=H.winWhy||'time','sab'):'crew');
     const sabs=allP().filter(p=>p.role==='sab').map(p=>p.name);
-    title=H.winner==='crew'?'¡Gana la <span>tripulación</span>!':'¡Gana el <span>saboteador</span>!';
-    sub=(sabs.length>1?'Los saboteadores eran: ':'El saboteador era: ')+sabs.join(' y ');
-    allP().forEach(p=>{const won=(p.role==='sab')===(H.winner==='sab');if(won)p.gold+=100;perTitle[p.key]={title:won?'¡Habéis ganado!':'Esta vez no…',text:(H.winner==='crew'?'El galeón ha llegado a buen puerto.':'El galeón se ha hundido.')+' '+sub+'.'};});
+    title=H.winner==='crew'?'¡Gana la <span>tripulación</span>!':'¡Ganan los <span>saboteadores</span>!';
+    const why=H.winner==='crew'?'Habéis descubierto a todos los saboteadores.':H.winWhy==='sunk'?'El galeón se ha hundido antes de descubrirlos.':'Se acabó el viaje y nadie los descubrió a tiempo.';
+    sub=why+' '+(sabs.length>1?'Los saboteadores eran: ':'El saboteador era: ')+sabs.join(' y ');
+    allP().forEach(p=>{const won=(p.role==='sab')===(H.winner==='sab');if(won)p.gold+=100;perTitle[p.key]={title:won?'¡Habéis ganado!':'Esta vez no…',text:sub+'.'};});
   }
   if(H.mode==='bandera'){
     const t=H.teams,w=t.rojo.cap!==t.azul.cap?(t.rojo.cap>t.azul.cap?'rojo':'azul'):(t.rojo.p!==t.azul.p?(t.rojo.p>t.azul.p?'rojo':'azul'):null);
@@ -6129,10 +6136,10 @@ function playerMsg(d){
     const n=d.nsab||1,nTxt=n===1?'un saboteador':n+' saboteadores';
     const msg=sab
       ?`<div class="rico rpic"><img src="${IMG.p_pirata2||''}" alt=""><span class="rbadge">💣</span></div><div class="big" style="color:var(--bad)">Eres ${n>1?'un':'el'} saboteador del barco</div>
-        <p>${d.turned?'<b>¡Te has pasado al bando del saboteador!</b><br>':''}Cada respuesta correcta abre una vía de agua en el galeón. Disimula: si la tripulación te descubre en una reunión, te mandan al bote.</p>
+        <p>${d.turned?'<b>¡Te has pasado al bando del saboteador!</b><br>':''}<b>Para ganar: que no te pillen hasta llegar a Siritinga</b> (o hundir el barco). Cada respuesta correcta abre una vía de agua. Disimula en las reuniones: si te descubren, te tiran por la borda.</p>
         ${d.mates&&d.mates.length?`<p class="rmates">${d.mates.length>1?'Tus compañeros saboteadores':'Tu compañero saboteador'}: <b>${d.mates.map(m=>esc(m.name)+(m.out?' (en el bote)':'')).join(', ')}</b></p>`:'<p class="rmates">Eres el único saboteador. ¡Mucha suerte!</p>'}`
       :`<div class="rico rship"><img src="${IMG.band_barco_rojo||''}" alt=""></div><div class="big" style="color:var(--ok)">Eres de la tripulación del barco</div>
-        <p>Cada respuesta correcta acerca el galeón a Siritinga. Entre vosotros hay <b>${nTxt}</b> escondido${n>1?'s':''}: busca pistas y vota bien en las reuniones.</p>`;
+        <p><b>Para ganar: descubrid a ${n>1?'todos los saboteadores':'el saboteador'} antes de llegar a Siritinga.</b> Entre vosotros hay <b>${nTxt}</b> escondido${n>1?'s':''}. Cada respuesta correcta saca agua del barco y a veces te da una pista. Vota bien en las reuniones.</p>`;
     $('roleCard').innerHTML=`<div class="rsecret" id="rSecret">
         <div class="renv"><svg class="rbottle" viewBox="0 0 120 150" aria-hidden="true"><ellipse cx="60" cy="142" rx="40" ry="6" fill="rgba(0,0,0,.18)"/><path d="M48 8h24v22c0 6 18 14 18 34v62c0 9-7 14-16 14H46c-9 0-16-5-16-14V64c0-20 18-28 18-34z" fill="rgba(170,230,240,.55)" stroke="#2f7f9a" stroke-width="4"/><rect x="45" y="2" width="30" height="14" rx="4" fill="#9a5b22" stroke="#5a3010" stroke-width="3"/><g transform="rotate(-12 60 96)"><rect x="40" y="70" width="40" height="52" rx="6" fill="#f6e2b0" stroke="#a86f2a" stroke-width="3"/><path d="M46 84h28M46 94h24M46 104h28" stroke="#a86f2a" stroke-width="3" stroke-linecap="round"/><circle cx="60" cy="116" r="7" fill="#c8323a" stroke="#7a1218" stroke-width="2"/><path d="M57 113l6 6M63 113l-6 6" stroke="#fff" stroke-width="2"/></g><path d="M38 64c4-10 10-14 10-14" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/></svg></div><div class="big">Un mensaje en la botella</div>
         <p>Ha llegado a cubierta solo para <b>${esc(P.name)}</b>.<br>Comprueba que ningún pirata mira tu pantalla y ábrelo.</p>
