@@ -1132,8 +1132,11 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
 @keyframes przBoom{0%,100%{transform:none}20%{transform:translate(-10px,6px)}40%{transform:translate(10px,-6px)}60%{transform:translate(-6px,4px)}80%{transform:translate(6px,-3px)}}
 
 /* ===== Pilla-pilla en Toledo ===== */
-.tagWrap{position:relative;width:100%;aspect-ratio:16/10;border-radius:16px;overflow:hidden;box-shadow:0 8px 22px rgba(40,20,0,.35);background:#d9c29a}
-.tagWrap canvas,.tagCvBox canvas{position:absolute;inset:0;width:100%;height:100%}
+.tagWrap{position:relative;width:min(100%,calc(74vh*1.25));margin:0 auto;aspect-ratio:2000/1600;border-radius:16px;overflow:hidden;box-shadow:0 8px 22px rgba(40,20,0,.35);background:#edc98b}
+.tolWorld{position:absolute;inset:0}
+.tagCvBox .tolWorld{right:auto;bottom:auto;will-change:transform}
+.tolT{position:absolute;display:block;pointer-events:none;user-select:none}
+.tolWorld canvas{position:absolute;inset:0;width:100%;height:100%}
 .tagTop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
 .tagSc{font-family:"Lilita One",sans-serif;font-size:clamp(22px,3vw,40px)}
 .tagInfo{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:clamp(12px,1.2vw,16px)}
@@ -1143,7 +1146,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
 .tagEn{position:relative;flex:1;min-width:160px;height:26px;border-radius:999px;background:rgba(0,0,0,.25);overflow:hidden;border:2px solid #fff}
 .tagEn div{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#ffd23f,#7ee2a8);transition:width .25s}
 .tagEn b{position:relative;display:block;text-align:center;line-height:22px;color:#2a1a05;font-size:14px}
-.tagCvBox{position:relative;width:min(980px,96vw);aspect-ratio:16/10;border-radius:14px;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,.35);background:#d9c29a}
+.tagCvBox{position:relative;width:min(980px,96vw);aspect-ratio:16/10;border-radius:14px;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,.35);background:#edc98b}
 .tagMsg{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:rgba(20,10,0,.75);color:#fff;font-weight:900;font-size:clamp(18px,3vw,30px);padding:10px 18px;border-radius:14px;text-align:center;display:none;pointer-events:none}
 .tagCtl{display:flex;align-items:center;justify-content:space-between;gap:12px;width:min(980px,96vw)}
 .joy{position:relative;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.25);border:3px solid rgba(255,255,255,.8);touch-action:none;flex:none}
@@ -1185,7 +1188,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
       <button class="btn big" onclick="goTeacher()">Soy el maestro</button>
     </div>
   </div>
-  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 102 · 03/12/2026 · Nuevo juego: Pilla-pilla en Toledo (dos equipos, energía, trucos y monedas)</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
+  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 103 · 03/12/2026 · Pilla-pilla en Toledo con el nuevo mapa ilustrado de 20 zonas</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
 </section>
 
 <!-- CRÉDITOS -->
@@ -1547,7 +1550,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
 
 <section class="screen" id="s-tag">
   <div class="tagHud"><span class="tm" id="tgTeam">Equipo</span><div class="tagEn"><div id="tgEn" style="width:50%"></div><b id="tgEnTxt">⚡ Energía</b></div><span class="tagSc" id="tgSc"></span></div>
-  <div class="tagCvBox"><canvas id="tagCvS" width="1600" height="1000"></canvas><div class="tagMsg" id="tgMsg"></div></div>
+  <div class="tagCvBox"><div class="tolWorld" id="tgWorld"><canvas id="tagCvS" width="2000" height="1600"></canvas></div><div class="tagMsg" id="tgMsg"></div></div>
   <div class="tagCtl"><div class="joy" id="tgJoy"><div class="knob" id="tgKnob"></div></div><div class="tagTr" id="tgTr"></div><button class="btn gold tagQ" id="tgQ">❓ Ganar energía</button></div>
 </section>
 
@@ -4068,47 +4071,23 @@ function ocaMove(p){
   return msg;
 }
 /* ===== Pilla-pilla en Toledo: mapa, física y dibujo ===== */
-const TOL=(()=>{let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-  const W=1600,Hh=1000,blocks=[],cols=8,rows=6,x0=175,x1=1425,y0=24,y1=976,cw=(x1-x0)/cols,ch=(y1-y0)/rows;
-  const skip=new Set(['3,2','4,2','3,3','4,3','1,4','6,1','2,5','5,5']),land={'2,0':'cat','2,1':'x','5,0':'alc','6,0':'x'};
-  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const k=c+','+r;if(skip.has(k)||land[k]==='x')continue;
-    let bx=x0+c*cw+30+rnd()*10,by=y0+r*ch+28+rnd()*10,bw=cw-60-rnd()*14,bh=ch-56-rnd()*14,t='casa';
-    if(land[k]==='cat'){bh=ch*2-60;t='cat';}if(land[k]==='alc'){bw=cw*2-62;t='alc';}
-    blocks.push({x:bx,y:by,w:bw,h:bh,t,roof:['#c4683a','#b85a30','#cf7a45','#a94f2b'][Math.floor(rnd()*4)]});}
-  return {W,H:Hh,blocks,bases:{rojo:{x:0,y:380,w:150,h:240},azul:{x:1450,y:380,w:150,h:240}},mid:800,r:19};})();
-function tolFree(x,y,r){r=r||TOL.r;if(x<r||y<r||x>TOL.W-r||y>TOL.H-r)return false;return TOL.blocks.every(b=>x+r<=b.x||x-r>=b.x+b.w||y+r<=b.y||y-r>=b.y+b.h);}
-function tolSpot(){for(let k=0;k<200;k++){const x=170+Math.random()*1260,y=30+Math.random()*940;if(tolFree(x,y,14))return [Math.round(x),Math.round(y)];}return [800,500];}
-function tolBase(t){const b=TOL.bases[t];return [b.x+30+Math.random()*(b.w-60),b.y+30+Math.random()*(b.h-60)];}
-let TOL_BG=null;
-function tolBg(){if(TOL_BG)return TOL_BG;const c=document.createElement('canvas');c.width=TOL.W;c.height=TOL.H;const g=c.getContext('2d');
-  g.fillStyle='#dcc59b';g.fillRect(0,0,TOL.W,TOL.H);
-  for(let i=0;i<2600;i++){const x=(i*97)%TOL.W,y=(i*57+i*i)%TOL.H;g.fillStyle=i%3?'rgba(150,115,70,.13)':'rgba(255,240,210,.22)';g.beginPath();g.ellipse(x,y,9,6,0,0,Math.PI*2);g.fill();}
-  g.fillStyle='rgba(224,72,72,.10)';g.fillRect(0,0,TOL.mid,TOL.H);g.fillStyle='rgba(47,127,232,.10)';g.fillRect(TOL.mid,0,TOL.W-TOL.mid,TOL.H);
-  // plaza de Zocodover
-  g.fillStyle='#e8d6ae';g.fillRect(TOL.blocks.length?700:700,350,200,300);g.strokeStyle='#b99a64';g.lineWidth=4;g.strokeRect(700,350,200,300);
-  g.fillStyle='#8ab4d8';g.beginPath();g.arc(800,500,26,0,Math.PI*2);g.fill();g.strokeStyle='#6e5a3a';g.stroke();
-  g.setLineDash([18,14]);g.strokeStyle='rgba(90,60,20,.55)';g.lineWidth=5;g.beginPath();g.moveTo(TOL.mid,0);g.lineTo(TOL.mid,TOL.H);g.stroke();g.setLineDash([]);
-  TOL.blocks.forEach(b=>{g.fillStyle='rgba(60,40,15,.28)';g.fillRect(b.x+7,b.y+8,b.w,b.h);
-    if(b.t==='alc'){g.fillStyle='#cdbb98';g.fillRect(b.x,b.y,b.w,b.h);g.fillStyle='#a99a7c';g.fillRect(b.x+22,b.y+22,b.w-44,b.h-44);
-      [[b.x,b.y],[b.x+b.w,b.y],[b.x,b.y+b.h],[b.x+b.w,b.y+b.h]].forEach(([x,y])=>{g.fillStyle='#bfae8b';g.fillRect(x-20,y-20,40,40);g.fillStyle='#3f4a5a';g.beginPath();g.moveTo(x-20,y-20);g.lineTo(x,y-46);g.lineTo(x+20,y-20);g.fill();});
-      g.fillStyle='#3a2a10';g.font='bold 26px sans-serif';g.textAlign='center';g.fillText('Alcázar',b.x+b.w/2,b.y+b.h/2+9);return;}
-    if(b.t==='cat'){g.fillStyle='#e4d7bd';g.fillRect(b.x,b.y,b.w,b.h);g.fillStyle='#c9b48e';g.fillRect(b.x+b.w/2-18,b.y+10,36,b.h-20);
-      g.fillStyle='#3f4a5a';g.beginPath();g.moveTo(b.x+b.w/2-24,b.y+40);g.lineTo(b.x+b.w/2,b.y-34);g.lineTo(b.x+b.w/2+24,b.y+40);g.fill();
-      g.fillStyle='#7f5fb0';g.beginPath();g.arc(b.x+b.w/2,b.y+b.h-70,20,0,Math.PI*2);g.fill();g.fillStyle='#3a2a10';g.font='bold 24px sans-serif';g.textAlign='center';g.fillText('Catedral',b.x+b.w/2,b.y+b.h/2);return;}
-    g.fillStyle='#ecd6a6';g.fillRect(b.x,b.y,b.w,b.h);g.fillStyle=b.roof;g.fillRect(b.x+6,b.y+6,b.w-12,b.h-12);
-    g.strokeStyle='rgba(255,220,180,.45)';g.lineWidth=3;g.beginPath();if(b.w>b.h){g.moveTo(b.x+10,b.y+b.h/2);g.lineTo(b.x+b.w-10,b.y+b.h/2);}else{g.moveTo(b.x+b.w/2,b.y+10);g.lineTo(b.x+b.w/2,b.y+b.h-10);}g.stroke();
-    g.strokeStyle='rgba(90,40,10,.35)';g.lineWidth=1;for(let yy=b.y+14;yy<b.y+b.h-8;yy+=10){g.beginPath();g.moveTo(b.x+8,yy);g.lineTo(b.x+b.w-8,yy);g.stroke();}});
-  // bases: Puerta de Bisagra (rojos) y Puente de San Martín (azules)
-  [['rojo','#e04848','Puerta de Bisagra'],['azul','#2f7fe8','Puente de San Martín']].forEach(([k,col,nm])=>{const b=TOL.bases[k];g.fillStyle=col+'55';g.fillRect(b.x,b.y,b.w,b.h);g.strokeStyle=col;g.lineWidth=6;g.strokeRect(b.x+3,b.y+3,b.w-6,b.h-6);
-    g.save();g.translate(b.x+b.w/2,b.y+b.h/2);g.rotate(k==='rojo'?-Math.PI/2:Math.PI/2);g.fillStyle='#fff';g.font='bold 22px sans-serif';g.textAlign='center';g.fillText(nm,0,8);g.restore();});
-  // muralla y río Tajo
-  g.fillStyle='#9c8a6a';for(let y=0;y<TOL.H;y+=40){if(y>=360&&y<=620)continue;g.fillRect(0,y,14,30);}
-  g.fillStyle='#4f9fd1';g.fillRect(TOL.W-12,0,12,380);g.fillRect(TOL.W-12,620,12,380);
-  TOL_BG=c;return c;}
+const TOL=(()=>{const W=2000,Hh=1600,C=10,gw=200,gh=160,raw=atob('/////////////////////////////////+A+vz/////////////////8AB//9/P/4+fAAH4CA8AAfgADwAB+AAPALAAQA/IAfgADwAB8AAPAAH4AA8AAfgADwAAAAAPwAH4AA8AAAAADwAB+AAPAAH4AA8AAAAADwAD+AAPAAAAAA8AAfgADwAA8AAPAAAAAA8AA/wADgAAAAAPAADwAA8AAPAADwAAAAAPAAP4AA4AAAAAHwAA8AAPgAHwAA8AAAAADwAD+AAOAAAAAB8AAfAADwAB8AAPAAAAAA8AA/gADgAAAAAOAADwAA8AAfgADwAAAAAPAAf4AA4AAAAAHgAA+AAPAAH4AA8AAAAADwAP+AAfAAAAAA4AAfwADwAf/4APAAAAAA8AH/gAHwAAAAAGAAf4AA8Bv//wDwAAAAAPAA/4AA8AAAAABgAD8AAPAf+f+A8AAAAADwAH/AAPAAAAAAcAA/gADwH+B/gPAAAAAA8AAfwADwAA8AAGAA/8AA8D9gf4DwACAgAPAAH+AA8AB/5ABwA//4APB+AAeA8AAgIADwAB/4APAG//eA8O///hjw/gAHgPAALyAA8AB//+Dwfv/n////////8/4AB+zwAf/wAPAAf//8///////////////8AAP/8f/////8AH///////////////////gAH/////////AB////7//////////////4AB/////////wA////8Jf//0jw9//88PH+AAf+8P///5jwAf//APAC//YA8AT/8ADw/AAH8PAf//+A8AH//ADwAH/AAPAAf8AA8D4AB8DwD//8APAB//gA8AA/wADwAB/AAPAfgB+A8A//8ADwAf/4APAAP8AA8AA/wAPwB+A+APAA/8AA8AH/wADwAD+AAPAAP8AB8AP//ADwAH/AAPAB/8AA8AA/gADwAD+AAfAD//wA8AA/gADwAJ+AAPAAP8AA4AA/wAvwA//4APAAP8AA8AAfgADwAD/AAOAAH8AP8AP/4ADwAD+AAPAAHwAB8AB/wADwAB/gDfAAf8AA8AA/gADwAB+AAPAAf8AA+AA/8AHwAD/AAPAAP4AA8AAfwADwAH/AAPAB//wA8AB/4ADwA/+AAPAAH8AA8AH/+ADwA///gPAAf4AA8AH/gADwAB/IAPAB//gA8Cf///DwAH/AAPAA/4AA8AAfjADwAf/wAPw/////8AP/+ADwAP/AAPAAH4wA8AH/+AD///////A///8A8QD/8AD0AB+P8P/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////wAD/AAPAQP8AA/4A/wADwAT/wAP+B//gf8AAfgADwAB8AAPAAH4AA8AA/8AD/AAAAD/AAH4AA8AAfAADwAB+AAPAAH4AA/AAAAAfwAB+AAPAAP4AA8AAfgADwAB+AAPgAAAAB8AAfgADwAD8AAPAAHwAA8AAfgADwAAAAAPAAH4AA8AA/AAHwAB8AAPAAH4AA8AAAAADwAB8AAPgAHwAA8AAfAAD4AD+AAPAAAAAA8AAfAADwAD8AAPAAH4AA+AA/gADwAAAAAPAAHwAA8AAfAADwAB8AAPwAP4AA+AAAAAHwAB+AAOAAHwAA8AAfAAD4AD+AAPAAAAAA8AAfgADgAB8AAPAAH4AA8AA/gADwAAAAAPAAH4AA8AAfAADwAD8AAPAAP4AA8AAAAADwAH+AAPgAP4AA8AD/gAD4AH/gAPAEAAIA8AH/wADwAP/wAPAH//AB+AH/+AHwHAADgPAD//gA8A///4DwP///H/Af///B8DgAA8DwF///gPg////g8f/////4P///4PH////4////////////////////////////////////////////////////////////////////////////////////////////////////////////////8/////////////////////B////A8H///4Dw////5vA///8A+f////vwH//+APAf//4A8B///+DwD//8APB////g8Af/+gDwBf/4APAD//8A8AH/8ADwH///gPAB//AA8AH/4ADwAP/4APAA//AA8AP//gDwAP/gAPAA/8AA8AB/8ADwAP/gAPAB//AA8AD/4AD8AH+AAPAAf8AA8AB/wADwAH/wAPgB/8AA+AD/gADwAD+AAPgAf8AA+AB/8AHwAH/AAPAB/8AA8AA/AAHwAH/AAPgAf/AB8AA/wADwAP/gAPAA/wAD8AB/4ADwAH/gAPAAf+AA8AB/gADwAf+AAOAAf4AA8AH/4ADwAH/AAPAAf4AA8AH/wADwAH/AAPAA/+AA8AB/wAD4AH/AAPAA/4AA8AB/gADwAP/wAPAB//AA8AD/4ADwAf+AAPAAf4AA8AD/8ADwD//+APAD//wA8AP/8ADwAf/AAPAf//+A8D////j4H///4/B///wA8Af//ADw////8P//////////////////+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////H//3n/+b//M//4A/wB/+AB/AH/gJAA4d+AB/wADwCv/QAP8AP4AH/gAfgAfwAAAABPAAH4AA8AAfgAD8AD+AA/gAH4AB8AAAAADwAB+AAPAAH4AA+AAfAAHwAA8AAPAAAAAA8AAfgADwAB+AAPAAHwAA8AAPgADwAAAAAPAAH4AA8AAfgADwAB+AAPAAD4AA8AAAAADwAB+AAPAAH4AA8AAfgADwAB+AAPAAAAAA+AAfgAPgAB+AAPAAH4AA8AA/gAHwAAAAAPAAH4AA4AAfgADwAB/AAPAAf4AA8AAAAADgAB+AAOAAH4AA8AA/wADwAH/gAPAAAAAA4AAfgADgAB+AAPgAP8AA8AA//gDwAAAAAOAAH+AA+AAfgADwAD/AAPAAf//A8AAAAADgAD/4APAAP4AA8AA/wADwAGw/wPAAAAAA8AD/6ADwAH/AAPAAP8AA8AHAP8DwAAAAAPB///4A8AD/4AD4AD/ABPH/wD/88AAMAADwJ///APAB//AA/gA/wAf//8A///AAHwAA8H////D/////wP/////////AP//wAf/wAP//////////////////////wD//8f///z///////////////////////8A///////////////////////////////+AH///////7//////////////z////8/n/gB/5/f///+T/P///zv/////j8P////Dwf8A/4PB////A8B///wDwD//+APA////A8D+AH8DwH///APAD//wA8AP//ADwH///APAfAA+A8A//9gDwAP/4APAD//gA8AH//gDwD4AfAPAB/8AA8AB/4ADwAP/wAPAB//gA8APAPADwAH+AAOAAP8AA8AA/wADwAf/wAPAB//gB8AB/gADgAB+AAPAAH4AA8AH/8ADwA//wAfAAPwAA4AAfgADwAD/AAPAA/+AA8AP/8AHwAD8AAOAAH4AA8AA/wADwAH/gAPAA//AA8AA/gADwAH/AAPAAP4AA8AA/wAD4AH/wAPAAf+AA8AB/4ADwAD+AAPAAP8AA+AB/8ADwA//gAPAB/8AA8AA/wADwAD/AAPgA/+AA8AH/gADwAf/gAPAAP4AA8AA/wAD4AP/gAPAAfwAA8AP/+ADwAB+AAP4Af+AP8AH/8ADwAH+AAPAAH4AA8AAfgAD///////T////g8AD/gADwAB+AAPAAH8AA/////////////////////////////////////////////////////////////////////////////////////////////////////P////H/f//2ef/9//+B/5/wT///x/fj//AAP8AA+AA/hgD2AN+QAP4HgAf//8HD4P/wAB+AAPAAH4YA8AAfkAD4AQAAA/7fAO//8AAfwADwAB/AAPgAH8AA+AEAAAP8BgAB4fAAH4AA8AAfwADwAB+AAPgBAAAD/AAAAcDwAB+AAPAAH4AA8AA/gAD8AYAAB/wAAAAA8AAfgADwAB+AAPAAPwAA/AAAAA/8AAAAAPAAH4AA8AAfgADwAB8AAPwAAAAP/gAAAAD4AB/AAPAAH4AA8AA/AADwAAAAP/4AAAAA+AAfgADwAB+AAPAAPgAA8AAAAH/+AAAAAPAAHwAA8AAfgAD4CD4AAPAAAAB//gAAAADwAD+AAPAEH4AA8Al/AADwAAAA//4AAAAA8AA/wADwBz/AAPAJ/gAA8AAAAH/+AAAAAPAAP8wA8AP/4ADwC/4AAPAAAAH//gAAAADwAH/4QPAD//AA8A/8AADwAAAB//4AAAAA8AP//8DwB///APA//AAA8AAAAf/+AAAAAPA////w8B///6Dx//wAAPAAAAH//AAAAADz/////PP////4+///AADwAAAB//wAAAAA/////////////////8AA8AAAAP/8AAAAAP/////////////////4APAAAAH//gAAAAD///////3////v/////wDwAAAH//4AeAAA8B///wDx5///4PD////g8AAAH///g/8AAPAP//4A8AH//+Dwf///gPAAAf//////AADwA//8APAAf//g8B///wDwAAf//////gAA8AD/+ADwAD/9APAP//4A8A////////4AAPAA//AA8AAH/ADwAv/8APAP////////AADwAv/gAPAAB/gA8AB/8ADwH////////wAA8AL/4ADwAAf4APAA/+AA+B////////+AAPAD/8AA8AAH8ADwB//wAPA/////////gADwAf+AAPAAB/AA8AB/4ADwf////////4AA8AD/gAHwAAfgAPAA/8AA8H////////+AAPAA/4AC8AAH4AD4AP+AAPD/////////wADwAP/AA/AAB+AA8AD/wAD/////////////8AH/wADwAAfgAPAA/8AA//////////////AB/8AA8AAH4ADwAP/AAP/////////////4D5+f4PAAB8AA8A8/gAD/////////////8D+fn+DwAAfAAPw/P44A///////////////////3////////////////////////////////////////////////////////////w=='),g=new Uint8Array(gw*gh);
+  for(let i=0;i<gw*gh;i++)g[i]=(raw.charCodeAt(i>>3)>>(7-(i&7)))&1;
+  const bases={azul:{x:50,y:180,w:300,h:90},rojo:{x:1625,y:1470,w:210,h:100}};
+  return {W,H:Hh,C,gw,gh,g,bases,mid:W/2,r:16,layout:[[1, 2, 3, 4, 5], [11, 12, 13, 14, 15], [16, 17, 18, 19, 20], [6, 7, 8, 9, 10]]};})();
+function tolCell(x,y){const cx=Math.floor(x/TOL.C),cy=Math.floor(y/TOL.C);return cx>=0&&cy>=0&&cx<TOL.gw&&cy<TOL.gh&&TOL.g[cy*TOL.gw+cx]===1;}
+function tolFree(x,y,r){r=(r||TOL.r)*.7;return tolCell(x,y)&&tolCell(x-r,y-r)&&tolCell(x+r,y-r)&&tolCell(x-r,y+r)&&tolCell(x+r,y+r)&&tolCell(x,y-r)&&tolCell(x,y+r)&&tolCell(x-r,y)&&tolCell(x+r,y);}
+function tolSpot(){for(let k=0;k<400;k++){const x=20+Math.random()*(TOL.W-40),y=20+Math.random()*(TOL.H-40);if(tolFree(x,y,22)&&!['azul','rojo'].some(t=>{const b=TOL.bases[t];return x>b.x-40&&x<b.x+b.w+40&&y>b.y-40&&y<b.y+b.h+40;}))return [Math.round(x),Math.round(y)];}return [TOL.W/2,TOL.H/2];}
+function tolBase(t){const b=TOL.bases[t];for(let k=0;k<200;k++){const x=b.x+20+Math.random()*(b.w-40),y=b.y+20+Math.random()*(b.h-40);if(tolFree(x,y))return [x,y];}return [b.x+b.w/2,b.y+b.h/2];}
+const TOL_Z={1:'Base azul',2:'Mercado',3:'Plaza de la fuente',4:'Barrio mudéjar',5:'Puente del canal',6:'Calle de los artesanos',7:'Jardín de los olivos',8:'Plaza de la catedral',9:'Paseo de la muralla',10:'Base roja',11:'Posada',12:'Archivo',13:'Panadería',14:'Mercado de sedas',15:'Baños',16:'Jardín de plantas',17:'Plaza del pozo',18:'Calle de los naranjos',19:'Carpintería',20:'Molino'};
+function tolTiles(anim){const R=TOL.layout.length,C=TOL.layout[0].length;return TOL.layout.flatMap((row,ri)=>row.map((k,ci)=>`<img class="tolT" alt="${TOL_Z[k]||''}" src="img/tol/${anim?'z':'s'}${String(k).padStart(2,'0')}.webp" style="left:${ci*100/C}%;top:${ri*100/R}%;width:${100/C+.08}%;height:${100/R+.08}%">`)).join('');}
+function tolOverlay(g){g.clearRect(0,0,TOL.W,TOL.H);
+  g.setLineDash([16,12]);g.strokeStyle='rgba(90,50,10,.45)';g.lineWidth=4;g.beginPath();g.moveTo(TOL.mid,0);g.lineTo(TOL.mid,TOL.H);g.stroke();g.setLineDash([]);
+  [['azul','#2f7fe8'],['rojo','#e04848']].forEach(([k,c])=>{const b=TOL.bases[k];g.fillStyle=c+'2a';g.fillRect(b.x,b.y,b.w,b.h);g.strokeStyle=c;g.lineWidth=4;g.strokeRect(b.x,b.y,b.w,b.h);});}
 const TT={frz:['❄️','Congelar','Congela 4 s al rival más cercano'],slw:['🐌','Ralentizar','Los rivales cercanos van lentos 6 s'],bst:['⚡','Turbo','Corres más rápido 6 s'],ally:['🤝','Turbo amigo','Tu compañero más cercano corre más rápido 6 s'],shd:['🛡️','Escudo','No te pueden pillar en 6 s'],nrg:['🔋','Regalar energía','+30 de energía al compañero que menos tiene']};
 const AVIMG={};
 function avImg(key,av){const k=key+'|'+JSON.stringify(av||{});if(AVIMG[k])return AVIMG[k];const i=new Image();try{i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(avatarSVG(av||{},64).replace(/<rect x="0" y="0" width="120" height="120" rx="28"[^>]*\/>/,''));}catch(e){}AVIMG[k]=i;return i;}
-function tagDraw(cv,ps,coins,meKey,fx){const g=cv.getContext('2d');g.drawImage(tolBg(),0,0);const now=Date.now();
+function tagDraw(cv,ps,coins,meKey,fx){const g=cv.getContext('2d');tolOverlay(g);const now=Date.now();
   coins.forEach(([x,y])=>{g.fillStyle='#f4c430';g.strokeStyle='#b8860b';g.lineWidth=3;g.beginPath();g.arc(x,y,11,0,Math.PI*2);g.fill();g.stroke();g.fillStyle='#fff6c0';g.beginPath();g.arc(x-3,y-3,3,0,Math.PI*2);g.fill();});
   (fx||[]).forEach(f=>{const a=(now-f.t)/700;if(a>1)return;g.strokeStyle=`rgba(255,255,255,${1-a})`;g.lineWidth=6;g.beginPath();g.arc(f.x,f.y,20+a*60,0,Math.PI*2);g.stroke();});
   ps.forEach(p=>{const col=p.team==='rojo'?'#e04848':'#2f7fe8',me=p.key===meKey;
@@ -4135,7 +4114,7 @@ function tagStep(){
   // pillar
   for(const a of ps)for(const b of ps){if(a.team===b.team||a===b)continue;
     if(Math.hypot(a.tx-b.tx,a.ty-b.ty)>2*TOL.r+4)continue;
-    const owner=(a.tx+b.tx)/2<TOL.mid?'rojo':'azul';const vic=a.team===owner?b:a,tg=vic===a?b:a;
+    const owner=(a.tx+b.tx)/2<TOL.mid?'azul':'rojo';const vic=a.team===owner?b:a,tg=vic===a?b:a;
     if(vic.team===owner||vic.shd>now||vic.safe>now)continue;
     B.fx.push({x:vic.tx,y:vic.ty,t:now});const[s0,s1]=tolBase(vic.team);vic.tx=s0;vic.ty=s1;vic.safe=now+2500;
     B.sc[tg.team]+=3;tg.gold+=10;tg.tags=(tg.tags||0)+1;addFeed('🏃 <b>'+esc(tg.name)+'</b> ha pillado a <b>'+esc(vic.name)+'</b>');
@@ -4489,7 +4468,7 @@ const BG={
   },
   tag:{
     teams:true,desc:'Contesta para ganar energía. Pilla a los rivales que entren en tu mitad y recoge monedas.',
-    init(){H.teams=TEAMS0();teamSplit();H.bg={sc:{rojo:0,azul:0},coins:[...Array(16)].map(()=>tolSpot()),fx:[],loop:0,raf:0};
+    init(){H.teams=TEAMS0();teamSplit();H.bg={sc:{rojo:0,azul:0},coins:[...Array(20)].map(()=>tolSpot()),fx:[],loop:0,raf:0};
       allP().forEach(p=>{const[a,b]=tolBase(p.team);p.tx=a;p.ty=b;p.en=60;p.tr=[];p.tst=0;p.vx=0;p.vy=0;});
       H.bg.loop=setInterval(tagStep,50);},
     late(p){teamLate(p);const[a,b]=tolBase(p.team);p.tx=a;p.ty=b;p.en=60;p.tr=[];p.tst=0;},
@@ -4501,7 +4480,7 @@ const BG={
       hsend(p,{t:'result',ok,right,msg,gold:p.gold,tagBack:true});renderBoard();},
     rank:()=>allP().sort((a,b)=>b.gold-a.gold),
     panel(){const B=H.bg,t=H.teams;
-      if(!$('tagCv')){$('modePanel').innerHTML=`<div class="tagTop"><h2>🏰 Pilla-pilla en Toledo</h2><span class="tagSc" id="tagScH"></span></div><div class="tagWrap"><canvas id="tagCv" width="1600" height="1000"></canvas></div><div class="tagInfo" id="tagInfo"></div>`;}
+      if(!$('tagCv')){$('modePanel').innerHTML=`<div class="tagTop"><h2>🏰 Pilla-pilla en Toledo</h2><span class="tagSc" id="tagScH"></span></div><div class="tagWrap"><div class="tolWorld">${tolTiles(true)}<canvas id="tagCv" width="${TOL.W}" height="${TOL.H}"></canvas></div></div><div class="tagInfo" id="tagInfo"></div>`;}
       if(!B.raf)B.raf=requestAnimationFrame(tagHostDraw);
       $('tagScH').innerHTML=`<span style="color:${t.rojo.color}">${t.rojo.name} ${B.sc.rojo}</span> · <span style="color:${t.azul.color}">${B.sc.azul} ${t.azul.name}</span>`;
       $('tagInfo').innerHTML='<span>🔴 Mitad roja: los rojos pillan · 🔵 Mitad azul: los azules pillan</span><span>🏃 Pillar = 3 puntos · 🪙 Moneda = 1 punto</span><span>❓ Cada acierto da energía · 3 seguidos = un truco</span>';
@@ -6269,6 +6248,8 @@ function tgSend(force){const now=Date.now();if(!force&&now-TG.sentAt<90)return;T
 function tgLoop(){if(!$('s-tag').classList.contains('on')){TG.raf=0;return;}const now=Date.now(),a=Math.min(1,(now-TG.last)/110);
   const ps=Object.values(TG.ps).map(p=>({key:p.key,team:p.team,fl:p.fl,name:(TG.names[p.key]||{}).n||'',av:(TG.names[p.key]||{}).av,x:p.px+(p.x-p.px)*a,y:p.py+(p.y-p.py)*a}));
   tagDraw($('tagCvS'),ps,TG.coins,TG.me&&TG.me.k,TG.fx);
+  const w=$('tgWorld'),me=TG.me&&ps.find(p=>p.key===TG.me.k);if(w&&me){const bw=w.parentNode.clientWidth,bh=w.parentNode.clientHeight,k=bw/1100,ww=TOL.W*k,wh=TOL.H*k;if(w._k!==k){w._k=k;w.style.width=ww+'px';w.style.height=wh+'px';}
+    const tx=Math.max(0,Math.min(ww-bw,me.x*k-bw/2)),ty=Math.max(0,Math.min(wh-bh,me.y*k-bh/2));if(TG.cam==null)TG.cam=[tx,ty];TG.cam[0]+=(tx-TG.cam[0])*.15;TG.cam[1]+=(ty-TG.cam[1])*.15;w.style.transform=`translate(${-TG.cam[0]}px,${-TG.cam[1]}px)`;}
   // teclado (portátiles)
   const kx=(TG.keys.ArrowRight||TG.keys.d?1:0)-(TG.keys.ArrowLeft||TG.keys.a?1:0),ky=(TG.keys.ArrowDown||TG.keys.s?1:0)-(TG.keys.ArrowUp||TG.keys.w?1:0);
   if(kx||ky||TG.kbd){TG.kbd=!!(kx||ky);TG.vx=kx;TG.vy=ky;tgSend();}
@@ -6278,7 +6259,7 @@ function tgHud(){const m=TG.me;if(!m)return;const tm=$('tgTeam');tm.textContent=
   $('tgEn').style.width=m.e+'%';$('tgEnTxt').textContent='⚡ Energía '+m.e+(m.e<=0?' · ¡contesta preguntas!':'');$('tgQ').classList.toggle('pulse',m.e<35);
   const tr=m.tr||[],key=tr.join(',');if($('tgTr').dataset.k!==key){$('tgTr').dataset.k=key;$('tgTr').innerHTML=tr.length?tr.map((k,i)=>`<button class="btn small" data-i="${i}" title="${TT[k][2]}">${TT[k][0]} ${TT[k][1]}</button>`).join(''):'<span class="hint" style="color:#fff">3 aciertos seguidos = un truco</span>';
     $('tgTr').querySelectorAll('button').forEach(b=>b.onclick=()=>{send({t:'tt',i:+b.dataset.i});b.disabled=true;});}}
-function tgInit(){if(tgInit.done)return;tgInit.done=true;
+function tgInit(){if(tgInit.done)return;tgInit.done=true;$('tgWorld').insertAdjacentHTML('afterbegin',tolTiles(false));
   const joy=$('tgJoy'),knob=$('tgKnob');let act=false;
   const mv=e=>{const r=joy.getBoundingClientRect(),t=e.touches?e.touches[0]:e,cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=(t.clientX-cx)/(r.width/2),dy=(t.clientY-cy)/(r.height/2);const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m;}
     knob.style.transform=`translate(${dx*44}px,${dy*44}px)`;TG.vx=Math.abs(dx)<.15?0:dx;TG.vy=Math.abs(dy)<.15?0:dy;tgSend();};
@@ -6287,7 +6268,7 @@ function tgInit(){if(tgInit.done)return;tgInit.done=true;
   joy.addEventListener('pointermove',e=>{if(act)mv(e);});
   joy.addEventListener('pointerup',end);joy.addEventListener('pointercancel',end);
   // tocar el mapa también mueve hacia ese punto
-  const cv=$('tagCvS');cv.addEventListener('pointerdown',e=>{if(!TG.me)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*1600,y=(e.clientY-r.top)/r.height*1000,me=TG.ps[TG.me.k];if(!me)return;
+  const cv=$('tagCvS');cv.addEventListener('pointerdown',e=>{if(!TG.me)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*TOL.W,y=(e.clientY-r.top)/r.height*TOL.H,me=TG.ps[TG.me.k];if(!me)return;
     const dx=x-me.x,dy=y-me.y,m=Math.hypot(dx,dy)||1;TG.vx=dx/m;TG.vy=dy/m;tgSend(true);clearTimeout(tgInit.t);tgInit.t=setTimeout(()=>{TG.vx=0;TG.vy=0;tgSend(true);},Math.min(2500,m/175*1000));});
   addEventListener('keydown',e=>{if($('s-tag').classList.contains('on')&&/^(Arrow|[wasd]$)/.test(e.key)){TG.keys[e.key]=true;e.preventDefault();}});
   addEventListener('keyup',e=>{if(TG.keys[e.key]){TG.keys[e.key]=false;}});
