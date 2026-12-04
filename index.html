@@ -1167,6 +1167,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
 .tag3d{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;touch-action:none}
 .is3d>.tolWorld,.is3d>.tgView{display:none}
 .tagCvBox .tagMsg{z-index:3}
+#tgMini{position:absolute;right:10px;top:10px;width:min(34%,230px);aspect-ratio:3/2;height:auto;z-index:4;border-radius:12px;border:3px solid rgba(255,255,255,.9);box-shadow:0 4px 12px rgba(0,0,0,.35);background:#c9ad78;pointer-events:none}
 </style>
 </head>
 <body>
@@ -1200,7 +1201,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
       <button class="btn big" onclick="goTeacher()">Soy el maestro</button>
     </div>
   </div>
-  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 112 · 04/12/2026 · Ciudad 3D más alta y detallada: casas de 2 a 4 plantas, balcones, cornisas, torres altas</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
+  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 113 · 04/12/2026 · Ciudad 3D a escala real con sombras y minimapa para cada jugador</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
 </section>
 
 <!-- CRÉDITOS -->
@@ -1562,7 +1563,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
 
 <section class="screen" id="s-tag">
   <div class="tagHud"><span class="tm" id="tgTeam">Equipo</span><div class="tagEn"><div id="tgEn" style="width:50%"></div><b id="tgEnTxt">⚡ Energía</b></div><span class="tagSc" id="tgSc"></span></div>
-  <div class="tagCvBox"><div class="tolWorld" id="tgWorld"></div><canvas id="tagCvS" class="tgView"></canvas><div class="tagMsg" id="tgMsg"></div></div>
+  <div class="tagCvBox"><div class="tolWorld" id="tgWorld"></div><canvas id="tagCvS" class="tgView"></canvas><canvas id="tgMini" width="240" height="160"></canvas><div class="tagMsg" id="tgMsg"></div></div>
   <div class="tagCtl"><div class="joy" id="tgJoy"><div class="knob" id="tgKnob"></div></div><div class="tagTr" id="tgTr"></div><button class="btn gold tagQ" id="tgQ">❓ Ganar energía</button></div>
 </section>
 
@@ -4154,7 +4155,7 @@ function tagStep(){
 function tag3dLoad(cb){if(window.TOL3D&&window.THREE){cb(true);return;}if(tag3dLoad.q){tag3dLoad.q.push(cb);return;}tag3dLoad.q=[cb];
   const done=ok=>{const q=tag3dLoad.q;tag3dLoad.q=null;q.forEach(f=>{try{f(ok);}catch(e){}});};
   const add=(src,next)=>{const sc=document.createElement('script');sc.src=src;sc.onload=next;sc.onerror=()=>done(false);document.head.appendChild(sc);};
-  add('js/three.min.js',()=>add('js/tol3d.js?v=112',()=>done(!!(window.TOL3D&&window.THREE))));}
+  add('js/three.min.js',()=>add('js/tol3d.js?v=113',()=>done(!!(window.TOL3D&&window.THREE))));}
 function tagPs(){const now=Date.now();return allP().map(p=>({key:p.key,name:p.name,av:p.av,team:p.team,x:p.tx||0,y:p.ty||0,fl:tagFlags(p,now)}));}
 function tagHostDraw(){const cv=$('tagCv');if(!cv||!H||H.mode!=='tag'){if(H&&H.bg)H.bg.raf=0;return;}const B=H.bg;
   if(B.v3)B.v3.render(tagPs(),B.coins,null,B.fx);else tagDraw(cv,tagPs(),B.coins,null,B.fx);
@@ -6282,12 +6283,25 @@ function tgLoop(){if(!$('s-tag').classList.contains('on')){TG.raf=0;return;}cons
   const ps=Object.values(TG.ps).map(p=>({key:p.key,team:p.team,fl:p.fl,name:(TG.names[p.key]||{}).n||'',av:(TG.names[p.key]||{}).av,x:p.px+(p.x-p.px)*a,y:p.py+(p.y-p.py)*a}));
   const w=$('tgWorld'),cv=$('tagCvS'),me=TG.me&&ps.find(p=>p.key===TG.me.k);
   if(TG.v3){TG.v3.render(ps,TG.coins,TG.me&&TG.me.k,TG.fx);}
+  if(!TG.miniAt||Date.now()-TG.miniAt>66){TG.miniAt=Date.now();tgMini(ps);}
   else if(w&&me){const bw=w.parentNode.clientWidth,bh=w.parentNode.clientHeight,k=bw/TG_VIEW,ww=TOL.W*k,wh=TOL.H*k;if(w._k!==k){w._k=k;w.style.width=ww+'px';w.style.height=wh+'px';}
     const tx=Math.max(0,Math.min(ww-bw,me.x*k-bw/2)),ty=Math.max(0,Math.min(wh-bh,(me.y-20)*k-bh/2));if(TG.cam==null)TG.cam=[tx,ty];TG.cam[0]+=(tx-TG.cam[0])*.18;TG.cam[1]+=(ty-TG.cam[1])*.18;w.style.transform=`translate(${-TG.cam[0]}px,${-TG.cam[1]}px)`;
     const dpr=Math.min(2,window.devicePixelRatio||1),cw=Math.round(bw*dpr),ch=Math.round(bh*dpr);if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch;}
     TG.view={k,x:TG.cam[0]/k,y:TG.cam[1]/k};tagDraw(cv,ps,TG.coins,TG.me.k,TG.fx,{s:k*dpr,x:TG.cam[0]/k,y:TG.cam[1]/k,size:80});}
   if((TG.vx||TG.vy)&&Date.now()-TG.sentAt>300)tgSend(true);
   TG.raf=requestAnimationFrame(tgLoop);}
+let TG_MINI=null;
+function tgMini(ps){const cv=$('tgMini');if(!cv)return;const g=cv.getContext('2d'),W=cv.width,Hh=cv.height,sx=W/TOL.W,sy=Hh/TOL.H;
+  if(!TG_MINI){const b=document.createElement('canvas');b.width=TOL.gw;b.height=TOL.gh;const bg=b.getContext('2d'),id=bg.createImageData(TOL.gw,TOL.gh);
+    for(let i=0;i<TOL.gw*TOL.gh;i++){const on=TOL.g[i]===1;id.data[i*4]=on?246:150;id.data[i*4+1]=on?222:112;id.data[i*4+2]=on?170:70;id.data[i*4+3]=255;}bg.putImageData(id,0,0);TG_MINI=b;}
+  g.imageSmoothingEnabled=true;g.drawImage(TG_MINI,0,0,W,Hh);
+  g.fillStyle='rgba(47,127,232,.16)';g.beginPath();g.moveTo(0,0);g.lineTo(W,0);g.lineTo(0,Hh);g.fill();g.fillStyle='rgba(224,72,72,.16)';g.beginPath();g.moveTo(W,0);g.lineTo(W,Hh);g.lineTo(0,Hh);g.fill();
+  g.setLineDash([5,4]);g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=1.5;g.beginPath();g.moveTo(W,0);g.lineTo(0,Hh);g.stroke();g.setLineDash([]);
+  [['azul','#2f7fe8'],['rojo','#e04848']].forEach(([k,c])=>{const b=TOL.bases[k];g.strokeStyle=c;g.lineWidth=2;g.strokeRect(b.x*sx,b.y*sy,b.w*sx,b.h*sy);});
+  g.fillStyle='#f4c430';(TG.coins||[]).forEach(([x,y])=>{g.beginPath();g.arc(x*sx,y*sy,2,0,Math.PI*2);g.fill();});
+  const mk=TG.me&&TG.me.k,myT=TG.me&&TG.me.team;
+  ps.forEach(p=>{if(p.key===mk)return;g.fillStyle=p.team==='rojo'?'#e04848':'#2f7fe8';g.strokeStyle='#fff';g.lineWidth=1.2;g.beginPath();g.arc(p.x*sx,p.y*sy,p.team===myT?3.2:4,0,Math.PI*2);g.fill();g.stroke();});
+  const me=ps.find(p=>p.key===mk);if(me){const r=6+Math.sin(Date.now()/180)*1.2;g.fillStyle='#ffe14d';g.strokeStyle='#3a2a00';g.lineWidth=2;g.beginPath();g.arc(me.x*sx,me.y*sy,r,0,Math.PI*2);g.fill();g.stroke();}}
 function tgOpen(){show('s-tag');try{document.activeElement&&document.activeElement.blur();}catch(e){}if(!TG.raf)TG.raf=requestAnimationFrame(tgLoop);}
 function tgHud(){const m=TG.me;if(!m)return;const tm=$('tgTeam');tm.textContent=m.team==='rojo'?'🔴 Rojos · pilláis en la mitad roja (abajo)':'🔵 Azules · pilláis en la mitad azul (arriba)';tm.style.background=m.team==='rojo'?'#e04848':'#2f7fe8';
   $('tgEn').style.width=m.e+'%';$('tgEnTxt').textContent='⚡ Energía '+m.e+(m.e<=0?' · ¡contesta preguntas!':'');$('tgQ').classList.toggle('pulse',m.e<35);
