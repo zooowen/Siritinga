@@ -1155,6 +1155,15 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
 .tagTr button{font-size:15px;padding:8px 12px}
 .tagQ{font-size:20px!important;padding:16px 20px!important}
 .tagQ.pulse{animation:mPulse 1s ease-in-out infinite}
+.chest .cofreImg{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;user-select:none;transition:transform .2s;filter:drop-shadow(0 8px 6px rgba(0,0,0,.3))}
+.chest:not(.open):hover .cofreImg{transform:translateY(-6px) rotate(-3deg)}
+.chest:not(.open):active .cofreImg{transform:scale(.94)}
+.chest:not(.open){cursor:pointer}
+.chest:not(.open) .cofreImg{animation:cofreBob 2.2s ease-in-out infinite}
+.chest:nth-child(2):not(.open) .cofreImg{animation-delay:-.7s}.chest:nth-child(3):not(.open) .cofreImg{animation-delay:-1.4s}
+@keyframes cofreBob{0%,100%{translate:0 0}50%{translate:0 -5px}}
+.chest .prize{display:block;bottom:auto;background:none;z-index:2;inset:auto;left:-20px;right:-20px;top:-34px}
+.chest.open .prize{top:-40px}
 </style>
 </head>
 <body>
@@ -1188,7 +1197,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
       <button class="btn big" onclick="goTeacher()">Soy el maestro</button>
     </div>
   </div>
-  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 108 · 04/12/2026 · Pilla-pilla en Toledo: personajes de cuerpo entero que caminan, vista cercana para cada alumno</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
+  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 109 · 04/12/2026 · Cofres ilustrados que se abren al pulsarlos</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
 </section>
 
 <!-- CRÉDITOS -->
@@ -2047,6 +2056,7 @@ function blobPath(cx,cy,r,seed,pts=11){
 }
 
 /* ---------- COFRE Y CALABAZA ---------- */
+function chestImg(){return '<img class="cofreImg" src="img/cofre/cerrado.webp" alt="" draggable="false">';}
 function chestSVG(){return flatten(`<svg viewBox="0 0 180 160" class="chestsvg"><ellipse cx="90" cy="150" rx="74" ry="8" fill="#000" opacity=".25"/>
 <g class="lid"><path d="M18 64 L18 44 Q18 10 90 10 Q162 10 162 44 L162 64Z" fill="#c9823f" stroke="#5e3410" stroke-width="6"/><rect x="72" y="11" width="14" height="53" fill="#ffc83d" stroke="#b37400" stroke-width="3"/><rect x="94" y="11" width="14" height="53" fill="#ffc83d" stroke="#b37400" stroke-width="3"/></g>
 <rect x="18" y="64" width="144" height="80" rx="8" fill="#a8652b" stroke="#5e3410" stroke-width="6"/><rect x="72" y="64" width="14" height="80" fill="#ffc83d" stroke="#b37400" stroke-width="3"/><rect x="94" y="64" width="14" height="80" fill="#ffc83d" stroke="#b37400" stroke-width="3"/><rect x="78" y="70" width="24" height="28" rx="4" fill="#ffc83d" stroke="#b37400" stroke-width="3"/><circle cx="90" cy="82" r="4" fill="#5e3410"/><rect x="18" y="64" width="144" height="10" fill="#8a4f20" opacity=".6"/><rect x="18" y="120" width="144" height="24" fill="#8a4f20" opacity=".35"/></svg>`);}
@@ -5146,7 +5156,7 @@ const SEASONS={halloween:{name:'Noche de Halloween'}};
 function modeLabel(m,s){return m==='fiesta'?(SEASONS[s]||SEASONS.halloween).name:MODES[m].name;}
 function theme(m){
   const h=m==='fiesta';
-  return {hallo:h,cur:h?'caramelos':'monedas',pick:h?'Elige una calabaza':'Elige un cofre',go:h?'¡A por las calabazas!':'¡A por los cofres!',svg:h?pumpkinSVG:chestSVG,thing:h?'Calabaza':'Cofre'};
+  return {hallo:h,cur:h?'caramelos':'monedas',pick:h?'Elige una calabaza':'Elige un cofre',go:h?'¡A por las calabazas!':'¡A por los cofres!',svg:h?pumpkinSVG:chestImg,thing:h?'Calabaza':'Cofre'};
 }
 let SET={mode:'tesoro',how:'vivo'};
 function renderModes(){
@@ -5297,7 +5307,7 @@ function hostMsg(conn,d){
   if(d.t==='scroll'){hostScroll(p,d);renderLobby();return;}
   if(d.t==='vbuy'){hostVehBuy(p);return;}
   if(d.t==='veh'){hostVehSet(p,d);return;}
-  if(d.t==='pick'){if(H.mode==='vikingos'&&H.teams&&H.teams[d.team]&&!p.team){p.team=d.team;vikSync();renderLobby();}return;}
+  if(d.t==='pick'&&d.team!=null){if(H.mode==='vikingos'&&H.teams&&H.teams[d.team]&&!p.team){p.team=d.team;vikSync();renderLobby();}return;}
   if(d.t==='ready'){p.ready=true;renderLobby();if(p.late&&H.state==='playing'){p.late=false;hsend(p,{t:'start',left:H.endsAt-Date.now()});resumePlayer(p);}return;}
   if(H.state!=='playing')return;
   if(d.t==='plist'){hsend(p,{t:'plist',list:others(p).map(x=>({key:x.key,name:x.name,av:x.av})),prices:trickPrices()});return;}
@@ -6403,7 +6413,8 @@ function playerMsg(d){
   }
   if(d.t==='reveal'){
     const cs=$('chests').querySelectorAll('.chest');
-    cs.forEach((c,i)=>{c.querySelector('.prize').textContent=d.labels[i];c.classList.add('open');c.classList.toggle('pick',i===d.i);c.classList.toggle('dim',i!==d.i);c.disabled=true;});
+    cs.forEach((c,i)=>{const im=c.querySelector('.cofreImg');if(im){const bad=/Pierdes|Nada|^0 /.test(d.labels[i]||'');im.src=i===d.i?'img/cofre/'+(bad?'abre_vacio':'abre_premio')+'.webp?t='+Date.now():'img/cofre/'+(bad?'vacio':'premio')+'.webp';}
+      c.querySelector('.prize').textContent=d.labels[i];c.classList.add('open');c.classList.toggle('pick',i===d.i);c.classList.toggle('dim',i!==d.i);c.disabled=true;});
     $('chestMsg').textContent=d.text;setGold(d.gold);
     if(/^\+|¡\+|multiplican|robado|quitado|doble/.test(d.text))setTimeout(()=>coinBurst(30),350);else if(/Pierdes|Buuu|Oh, no/.test(d.text))setTimeout(nope,350);
     if(!d.wait)setTimeout(()=>{$('chestNext').style.visibility='visible';if(turboOn())setTimeout(()=>{if($('s-chests').classList.contains('on'))$('chestNext').click();},700);},700);
@@ -6474,6 +6485,7 @@ function startMiniClient(secs){
 }
 function copyText(t){try{navigator.clipboard.writeText(t).then(()=>toast('Copiado'));}catch(e){}}
 function showChests(){
+  if(!showChests.pre){showChests.pre=1;['abre_premio','abre_vacio','premio','vacio'].forEach(n=>{const i=new Image();i.src='img/cofre/'+n+'.webp';});}
   const T=P.T;$('chestTitle').textContent=T.pick;
   $('chests').innerHTML=[0,1,2].map(i=>'<button class="chest" data-i="'+i+'" aria-label="'+T.thing+' '+(i+1)+'"><div class="prize"></div>'+T.svg()+'</button>').join('');
   $('chests').querySelectorAll('.chest').forEach(b=>b.onclick=()=>{$('chests').querySelectorAll('.chest').forEach(x=>x.disabled=true);send({t:'pick',i:+b.dataset.i});});
