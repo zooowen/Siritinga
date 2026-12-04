@@ -1163,7 +1163,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
       <button class="btn big" onclick="goTeacher()">Soy el maestro</button>
     </div>
   </div>
-  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 99 · 03/12/2026 · Comprobar resultados de tareas: vuelve a reconocer las líneas con «puntos»</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
+  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 100 · 03/12/2026 · Final de la tripulación sin la fila de ganadores ni la jaula</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
 </section>
 
 <!-- CRÉDITOS -->
@@ -5479,8 +5479,7 @@ function galFinal(win,done){
   const T=[],later=(f,ms)=>T.push(setTimeout(f,ms));
   if(crew){
     smSnd('open');{const sc=el.querySelector('.galScene');if(sc)sc.insertAdjacentHTML('afterbegin',`<img class="galAnim" alt="" src="img/sab/galeon_puerto.webp?t=${Date.now()}">`);}
-    later(()=>{{const sc=el.querySelector('.galScene');if(sc)sc.insertAdjacentHTML('beforeend',`<img class="galAnim" alt="" style="object-fit:contain;background:#0e5f73;animation:smIn .6s ease-out" src="img/sab/victoria_tripulacion.webp?t=${Date.now()}">`);}$('gfTit').textContent='🎉 ¡Gana la tripulación!';$('gfTxt').textContent='¡Habéis descubierto a todos los saboteadores! Llegáis sanos y salvos a Siritinga… y ellos, a la jaula.';smSnd('yay');smSnd('cheer');
-      $('gfRow').innerHTML=tri.map(p=>av(p)).join('')+(sabs.length?`<div class="gfCage"><small>⛓️ ¡Capturado!</small>${sabs.map(p=>av(p)).join('')}</div>`:'');},5600);
+    later(()=>{{const sc=el.querySelector('.galScene');if(sc)sc.insertAdjacentHTML('beforeend',`<img class="galAnim" alt="" style="object-fit:contain;background:#0e5f73;animation:smIn .6s ease-out" src="img/sab/victoria_tripulacion.webp?t=${Date.now()}">`);}$('gfTit').textContent='🎉 ¡Gana la tripulación!';$('gfTxt').textContent='¡Habéis descubierto a todos los saboteadores y llegáis sanos y salvos a Siritinga!';smSnd('yay');smSnd('cheer');},5600);
     for(let k=0;k<14;k++)later(()=>{const b=document.createElement('div');b.className='gfBurst';b.style.left=(8+Math.random()*84)+'vw';b.style.top=(6+Math.random()*40)+'vh';b.style.color=pick(['#ffd65a','#ff6b6b','#7ee2a8','#7fd3ff','#ff9de2']);el.appendChild(b);smSnd('pop');setTimeout(()=>b.remove(),1200);},5700+k*380);
     for(let j=0;j<46;j++)later(()=>{const c=document.createElement('div');c.className='smConf';c.style.cssText='position:fixed;top:-6vh;font-size:4.5vh;z-index:4;left:'+(Math.random()*100)+'vw;animation:smFall '+(2.4+Math.random()*2)+'s linear forwards';c.textContent=pick(['🪙','🎉','⭐','🎊','💰']);el.appendChild(c);},5600+Math.random()*3500);
   }else{
