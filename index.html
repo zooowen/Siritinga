@@ -1163,7 +1163,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
       <button class="btn big" onclick="goTeacher()">Soy el maestro</button>
     </div>
   </div>
-  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 100 · 03/12/2026 · Final de la tripulación sin la fila de ganadores ni la jaula</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
+  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 101 · 03/12/2026 · Final sin la bandera a cuadros de meta</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
 </section>
 
 <!-- CRÉDITOS -->
@@ -4577,8 +4577,8 @@ function finale(sub,sound,head){
   const el=document.createElement('div');el.className='finfx act1';
   el.innerHTML='<canvas class="ffw"></canvas><div class="fsun"></div><div class="fspot l"></div><div class="fspot r"></div>'+
     '<div class="fintro">Y el resultado es<span>.</span><span>.</span><span>.</span></div>'+
-    '<div class="freveal"><div class="fbands t"></div><div class="fflag">'+(head?'🏆':'🏁')+'</div><h2'+(head?' class="win"':'')+'>'+(head||'¡Fin de la <span>partida</span>!')+'</h2>'+
-    (sub&&(head||!/fin de la partida/i.test(sub))?'<p>'+sub+'</p>':'')+'<div class="fbands b"></div></div><div class="fflash"></div>';
+    '<div class="freveal"><div class="fflag">'+(head?'🏆':'🎉')+'</div><h2'+(head?' class="win"':'')+'>'+(head||'¡Fin de la <span>partida</span>!')+'</h2>'+
+    (sub&&(head||!/fin de la partida/i.test(sub))?'<p>'+sub+'</p>':'')+'</div><div class="fflash"></div>';
   document.body.appendChild(el);
   let A=null;if(sound)try{A=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}
   const T=calm?300:1700;
