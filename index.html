@@ -1164,6 +1164,9 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
 @keyframes cofreBob{0%,100%{translate:0 0}50%{translate:0 -5px}}
 .chest .prize{display:block;bottom:auto;background:none;z-index:2;inset:auto;left:-20px;right:-20px;top:-34px}
 .chest.open .prize{top:-40px}
+.tag3d{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;touch-action:none}
+.is3d>.tolWorld,.is3d>.tgView{display:none}
+.tagCvBox .tagMsg{z-index:3}
 </style>
 </head>
 <body>
@@ -1197,7 +1200,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
       <button class="btn big" onclick="goTeacher()">Soy el maestro</button>
     </div>
   </div>
-  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 109 · 04/12/2026 · Cofres ilustrados que se abren al pulsarlos</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
+  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 110 · 04/12/2026 · Pilla-pilla en Toledo en 3D</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
 </section>
 
 <!-- CRÉDITOS -->
@@ -4148,8 +4151,13 @@ function tagStep(){
     const nm=now-(B.nmAt||0)>3000;if(nm)B.nmAt=now;const names=nm?ps.map(p=>[p.key,p.name,p.av]):null;
     ps.forEach(p=>{if(!p.conn||!p.conn.open)return;hsend(p,{t:'ts',ps:list,cn:B.coins,sc:B.sc,me:{k:p.key,e:Math.round(p.en||0),tr:p.tr||[],team:p.team},names:names||undefined,fx:B.fx.length?B.fx:undefined});});}
 }
+function tag3dLoad(cb){if(window.TOL3D&&window.THREE){cb(true);return;}if(tag3dLoad.q){tag3dLoad.q.push(cb);return;}tag3dLoad.q=[cb];
+  const done=ok=>{const q=tag3dLoad.q;tag3dLoad.q=null;q.forEach(f=>{try{f(ok);}catch(e){}});};
+  const add=(src,next)=>{const sc=document.createElement('script');sc.src=src;sc.onload=next;sc.onerror=()=>done(false);document.head.appendChild(sc);};
+  add('js/three.min.js',()=>add('js/tol3d.js',()=>done(!!(window.TOL3D&&window.THREE))));}
+function tagPs(){const now=Date.now();return allP().map(p=>({key:p.key,name:p.name,av:p.av,team:p.team,x:p.tx||0,y:p.ty||0,fl:tagFlags(p,now)}));}
 function tagHostDraw(){const cv=$('tagCv');if(!cv||!H||H.mode!=='tag'){if(H&&H.bg)H.bg.raf=0;return;}const B=H.bg;
-  tagDraw(cv,allP().map(p=>({key:p.key,name:p.name,av:p.av,team:p.team,x:p.tx||0,y:p.ty||0,fl:tagFlags(p,Date.now())})),B.coins,null,B.fx);
+  if(B.v3)B.v3.render(tagPs(),B.coins,null,B.fx);else tagDraw(cv,tagPs(),B.coins,null,B.fx);
   const sh=$('tagScH');if(sh){const k=B.sc.rojo+'-'+B.sc.azul;if(sh.dataset.k!==k){sh.dataset.k=k;sh.innerHTML=`<span style="color:${H.teams.rojo.color}">${H.teams.rojo.name} ${B.sc.rojo}</span> · <span style="color:${H.teams.azul.color}">${B.sc.azul} ${H.teams.azul.name}</span>`;}}B.raf=requestAnimationFrame(tagHostDraw);}
 function tagUse(p,i){const k=(p.tr||[])[i];if(!k)return;p.tr.splice(i,1);const now=Date.now(),ps=allP(),near=(team,me)=>ps.filter(x=>x.team===team&&x!==me).sort((a,b)=>Math.hypot(a.tx-p.tx,a.ty-p.ty)-Math.hypot(b.tx-p.tx,b.ty-p.ty));
   const foe=p.team==='rojo'?'azul':'rojo';let t='';
@@ -4503,6 +4511,7 @@ const BG={
     rank:()=>allP().sort((a,b)=>b.gold-a.gold),
     panel(){const B=H.bg,t=H.teams;
       if(!$('tagCv')){$('modePanel').innerHTML=`<div class="tagTop"><h2>🏰 Pilla-pilla en Toledo</h2><span class="tagSc" id="tagScH"></span></div><div class="tagWrap"><div class="tolWorld">${tolTiles(true)}<canvas id="tagCv" width="${TOL.W}" height="${TOL.H}"></canvas></div></div><div class="tagInfo" id="tagInfo"></div>`;}
+      if(!B.v3try){B.v3try=1;tag3dLoad(ok=>{if(!ok||!H||H.bg!==B||B.v3)return;const wrap=document.querySelector('#modePanel .tagWrap');if(!wrap)return;const v=TOL3D.makeView(wrap,{mode:'host',tex:'img/tol/mapa.webp',W:TOL.W,H:TOL.H});if(v){B.v3=v;wrap.classList.add('is3d');}});}
       if(!B.raf)B.raf=requestAnimationFrame(tagHostDraw);
       $('tagScH').innerHTML=`<span style="color:${t.rojo.color}">${t.rojo.name} ${B.sc.rojo}</span> · <span style="color:${t.azul.color}">${B.sc.azul} ${t.azul.name}</span>`;
       $('tagInfo').innerHTML='<span>🔵 Mitad azul (arriba): pillan los azules · 🔴 Mitad roja (abajo): pillan los rojos</span><span>🏃 Pillar = 3 puntos · 🪙 Moneda = 1 punto</span><span>❓ Cada acierto da energía · 3 seguidos = un truco</span>';
@@ -6272,7 +6281,8 @@ const TG_VIEW=560;/* ancho de ciudad que ve cada alumno (más pequeño = más ce
 function tgLoop(){if(!$('s-tag').classList.contains('on')){TG.raf=0;return;}const now=Date.now(),a=Math.min(1,(now-TG.last)/110);
   const ps=Object.values(TG.ps).map(p=>({key:p.key,team:p.team,fl:p.fl,name:(TG.names[p.key]||{}).n||'',av:(TG.names[p.key]||{}).av,x:p.px+(p.x-p.px)*a,y:p.py+(p.y-p.py)*a}));
   const w=$('tgWorld'),cv=$('tagCvS'),me=TG.me&&ps.find(p=>p.key===TG.me.k);
-  if(w&&me){const bw=w.parentNode.clientWidth,bh=w.parentNode.clientHeight,k=bw/TG_VIEW,ww=TOL.W*k,wh=TOL.H*k;if(w._k!==k){w._k=k;w.style.width=ww+'px';w.style.height=wh+'px';}
+  if(TG.v3){TG.v3.render(ps,TG.coins,TG.me&&TG.me.k,TG.fx);}
+  else if(w&&me){const bw=w.parentNode.clientWidth,bh=w.parentNode.clientHeight,k=bw/TG_VIEW,ww=TOL.W*k,wh=TOL.H*k;if(w._k!==k){w._k=k;w.style.width=ww+'px';w.style.height=wh+'px';}
     const tx=Math.max(0,Math.min(ww-bw,me.x*k-bw/2)),ty=Math.max(0,Math.min(wh-bh,(me.y-20)*k-bh/2));if(TG.cam==null)TG.cam=[tx,ty];TG.cam[0]+=(tx-TG.cam[0])*.18;TG.cam[1]+=(ty-TG.cam[1])*.18;w.style.transform=`translate(${-TG.cam[0]}px,${-TG.cam[1]}px)`;
     const dpr=Math.min(2,window.devicePixelRatio||1),cw=Math.round(bw*dpr),ch=Math.round(bh*dpr);if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch;}
     TG.view={k,x:TG.cam[0]/k,y:TG.cam[1]/k};tagDraw(cv,ps,TG.coins,TG.me.k,TG.fx,{s:k*dpr,x:TG.cam[0]/k,y:TG.cam[1]/k,size:80});}
@@ -6283,7 +6293,7 @@ function tgHud(){const m=TG.me;if(!m)return;const tm=$('tgTeam');tm.textContent=
   $('tgEn').style.width=m.e+'%';$('tgEnTxt').textContent='⚡ Energía '+m.e+(m.e<=0?' · ¡contesta preguntas!':'');$('tgQ').classList.toggle('pulse',m.e<35);
   const tr=m.tr||[],key=tr.join(',');if($('tgTr').dataset.k!==key){$('tgTr').dataset.k=key;$('tgTr').innerHTML=tr.length?tr.map((k,i)=>`<button class="btn small" data-i="${i}" title="${TT[k][2]}">${TT[k][0]} ${TT[k][1]}</button>`).join(''):'<span class="hint" style="color:#fff">3 aciertos seguidos = un truco</span>';
     $('tgTr').querySelectorAll('button').forEach(b=>b.onclick=()=>{send({t:'tt',i:+b.dataset.i});b.disabled=true;});}}
-function tgInit(){if(tgInit.done)return;tgInit.done=true;$('tgWorld').insertAdjacentHTML('afterbegin',tolTiles(false));
+function tgInit(){if(tgInit.done)return;tgInit.done=true;tag3dLoad(ok=>{if(!ok||TG.v3)return;const box=$('tagCvS').parentNode;const v=TOL3D.makeView(box,{mode:'stu',tex:'img/tol/mapa_s.webp',W:TOL.W,H:TOL.H});if(v){TG.v3=v;box.classList.add('is3d');v.el.addEventListener('pointerdown',e=>{const pt=v.pick(e.clientX,e.clientY),me=TG.me&&TG.ps[TG.me.k];if(!pt||!me)return;const dx=pt[0]-me.x,dy=pt[1]-me.y,m=Math.hypot(dx,dy)||1;TG.vx=dx/m;TG.vy=dy/m;tgSend(true);clearTimeout(tgInit.t);tgInit.t=setTimeout(()=>{TG.vx=0;TG.vy=0;tgSend(true);},Math.min(2500,m/175*1000));});}});$('tgWorld').insertAdjacentHTML('afterbegin',tolTiles(false));
   const joy=$('tgJoy'),knob=$('tgKnob');let act=false;
   const mv=e=>{const r=joy.getBoundingClientRect(),t=e.touches?e.touches[0]:e,cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=(t.clientX-cx)/(r.width/2),dy=(t.clientY-cy)/(r.height/2);const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m;}
     knob.style.transform=`translate(${dx*44}px,${dy*44}px)`;TG.vx=Math.abs(dx)<.15?0:dx;TG.vy=Math.abs(dy)<.15?0:dy;tgSend();};
