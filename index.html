@@ -1188,7 +1188,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
       <button class="btn big" onclick="goTeacher()">Soy el maestro</button>
     </div>
   </div>
-  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 104 · 04/12/2026 · Enlaces directos a un juego de preguntas (?banco=)</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
+  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 105 · 04/12/2026 · Pilla-pilla en Toledo: movimiento con las flechas del teclado y WASD</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
 </section>
 
 <!-- CRÉDITOS -->
@@ -6251,11 +6251,9 @@ function tgLoop(){if(!$('s-tag').classList.contains('on')){TG.raf=0;return;}cons
   tagDraw($('tagCvS'),ps,TG.coins,TG.me&&TG.me.k,TG.fx);
   const w=$('tgWorld'),me=TG.me&&ps.find(p=>p.key===TG.me.k);if(w&&me){const bw=w.parentNode.clientWidth,bh=w.parentNode.clientHeight,k=bw/1100,ww=TOL.W*k,wh=TOL.H*k;if(w._k!==k){w._k=k;w.style.width=ww+'px';w.style.height=wh+'px';}
     const tx=Math.max(0,Math.min(ww-bw,me.x*k-bw/2)),ty=Math.max(0,Math.min(wh-bh,me.y*k-bh/2));if(TG.cam==null)TG.cam=[tx,ty];TG.cam[0]+=(tx-TG.cam[0])*.15;TG.cam[1]+=(ty-TG.cam[1])*.15;w.style.transform=`translate(${-TG.cam[0]}px,${-TG.cam[1]}px)`;}
-  // teclado (portátiles)
-  const kx=(TG.keys.ArrowRight||TG.keys.d?1:0)-(TG.keys.ArrowLeft||TG.keys.a?1:0),ky=(TG.keys.ArrowDown||TG.keys.s?1:0)-(TG.keys.ArrowUp||TG.keys.w?1:0);
-  if(kx||ky||TG.kbd){TG.kbd=!!(kx||ky);TG.vx=kx;TG.vy=ky;tgSend();}
+  if((TG.vx||TG.vy)&&Date.now()-TG.sentAt>300)tgSend(true);
   TG.raf=requestAnimationFrame(tgLoop);}
-function tgOpen(){show('s-tag');if(!TG.raf)TG.raf=requestAnimationFrame(tgLoop);}
+function tgOpen(){show('s-tag');try{document.activeElement&&document.activeElement.blur();}catch(e){}if(!TG.raf)TG.raf=requestAnimationFrame(tgLoop);}
 function tgHud(){const m=TG.me;if(!m)return;const tm=$('tgTeam');tm.textContent=m.team==='rojo'?'🔴 Rojos · pilláis en la mitad roja':'🔵 Azules · pilláis en la mitad azul';tm.style.background=m.team==='rojo'?'#e04848':'#2f7fe8';
   $('tgEn').style.width=m.e+'%';$('tgEnTxt').textContent='⚡ Energía '+m.e+(m.e<=0?' · ¡contesta preguntas!':'');$('tgQ').classList.toggle('pulse',m.e<35);
   const tr=m.tr||[],key=tr.join(',');if($('tgTr').dataset.k!==key){$('tgTr').dataset.k=key;$('tgTr').innerHTML=tr.length?tr.map((k,i)=>`<button class="btn small" data-i="${i}" title="${TT[k][2]}">${TT[k][0]} ${TT[k][1]}</button>`).join(''):'<span class="hint" style="color:#fff">3 aciertos seguidos = un truco</span>';
@@ -6271,9 +6269,13 @@ function tgInit(){if(tgInit.done)return;tgInit.done=true;$('tgWorld').insertAdja
   // tocar el mapa también mueve hacia ese punto
   const cv=$('tagCvS');cv.addEventListener('pointerdown',e=>{if(!TG.me)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*TOL.W,y=(e.clientY-r.top)/r.height*TOL.H,me=TG.ps[TG.me.k];if(!me)return;
     const dx=x-me.x,dy=y-me.y,m=Math.hypot(dx,dy)||1;TG.vx=dx/m;TG.vy=dy/m;tgSend(true);clearTimeout(tgInit.t);tgInit.t=setTimeout(()=>{TG.vx=0;TG.vy=0;tgSend(true);},Math.min(2500,m/175*1000));});
-  addEventListener('keydown',e=>{if($('s-tag').classList.contains('on')&&/^(Arrow|[wasd]$)/.test(e.key)){TG.keys[e.key]=true;e.preventDefault();}});
-  addEventListener('keyup',e=>{if(TG.keys[e.key]){TG.keys[e.key]=false;}});
-  $('tgQ').onclick=()=>{TG.vx=0;TG.vy=0;tgSend(true);send({t:'tq'});};}
+  const KEYS={ArrowUp:1,ArrowDown:1,ArrowLeft:1,ArrowRight:1,KeyW:1,KeyA:1,KeyS:1,KeyD:1};
+  const apply=()=>{const k=TG.keys,x=(k.ArrowRight||k.KeyD?1:0)-(k.ArrowLeft||k.KeyA?1:0),y=(k.ArrowDown||k.KeyS?1:0)-(k.ArrowUp||k.KeyW?1:0),on=!!(x||y),m=Math.hypot(x,y)||1;
+    if(on||TG.kbd){TG.kbd=on;TG.vx=x/m;TG.vy=y/m;tgSend(true);}};
+  addEventListener('keydown',e=>{if(!KEYS[e.code]||!$('s-tag').classList.contains('on'))return;e.preventDefault();if(!TG.keys[e.code]){TG.keys[e.code]=true;apply();}});
+  addEventListener('keyup',e=>{if(TG.keys[e.code]){TG.keys[e.code]=false;apply();}});
+  addEventListener('blur',()=>{TG.keys={};apply();});
+  $('tgQ').onclick=()=>{TG.keys={};TG.kbd=false;TG.vx=0;TG.vy=0;tgSend(true);send({t:'tq'});};}
 function tagClientMsg(d){
   if(d.t==='tagview'){tgInit();tgOpen();return true;}
   if(d.t==='ts'){const now=Date.now();if(d.names)d.names.forEach(([k,n,av])=>TG.names[k]={n,av});
