@@ -1178,6 +1178,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
 .testBox .hint{flex:1 1 260px}.testBox select{width:auto;margin-left:6px}
 .testTag{display:inline-block;background:#c9a24a;color:#fff;font-weight:900;border-radius:999px;padding:2px 12px;margin-left:8px;font-size:.8em}
 .mode .tryBtn{display:inline-block;margin-top:8px;background:#c9a24a;color:#fff;font-weight:900;border-radius:999px;padding:5px 14px;font-size:14px;box-shadow:0 3px 0 #8a6a22}.mode .tryBtn:hover{filter:brightness(1.1)}
+#testSwitch{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:2147483000;font-size:15px;padding:9px 16px;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.35)}
 </style>
 </head>
 <body>
@@ -1211,7 +1212,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
       <button class="btn big" onclick="goTeacher()">Soy el maestro</button>
     </div>
   </div>
-  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 122 · 05/12/2026 · Modo de prueba: entra y empieza solo; botón «Probar ya» en todos los juegos</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
+  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 123 · 05/12/2026 · Modo de prueba en móvil y tableta: juegas en la misma pantalla</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
 </section>
 
 <!-- CRÉDITOS -->
@@ -2435,7 +2436,10 @@ function setScene(id){
     if(k!==sceneCur){sceneCur=k;$('scenebg').style.backgroundImage='url('+IMG['f_'+k]+')';}}
 }
 function gameTheme(m){if(m&&m!=='tesoro')document.body.dataset.g=m;else delete document.body.dataset.g;}
-function show(id){if(id==='s-home'||id==='s-games'||id==='s-pin')gameTheme('');
+const HOST_SCR=new Set(['s-credits','s-pin','s-subj','s-games','s-sets','s-edit','s-setup','s-hwlink','s-check','s-classes','s-lobby','s-hgame','s-hend']);
+function show(id){if(typeof TEST!=='undefined'&&TEST&&TEST.solo){if(HOST_SCR.has(id)){TEST.lastHost=id;if(TEST.view==='stu'&&H&&H.test&&id!=='s-games'&&id!=='s-setup'){testSwitchBtn();return;}}else{TEST.lastStu=id;if(TEST.view==='host'){testSwitchBtn();return;}}}
+  return show0(id);}
+function show0(id){if(id==='s-home'||id==='s-games'||id==='s-pin')gameTheme('');
   if(typeof H!=='undefined'&&H&&H.local){const mp=$('modePanel');if(mp.closest('.hwboard')){if(id==='s-fb')$('hwBoardSlot').appendChild(mp);else if(id==='s-act')$('hwSlotAct').appendChild(mp);}}document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));setScene(id);document.body.classList.toggle('home',id==='s-home');window.scrollTo(0,0);}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
@@ -5280,6 +5284,7 @@ function quickTest(k){SET.mode=k;if(!MODES[k].hw)SET.how='vivo';
 function testAutoStart(){if(!H||!H.test||H.state!=='lobby'||H.autoGo)return;const n=Object.keys(H.players).length;if(n<(MODES[H.mode].min||1))return;H.autoGo=true;setTimeout(()=>{if(H&&H.test&&H.state==='lobby')startGame();},700);}
 function testGame(qs){
   if(TEST&&TEST.bc)try{TEST.bc.close();}catch(e){}
+  {const b=document.getElementById('testSwitch');if(b)b.remove();}
   const chan='t'+Math.random().toString(36).slice(2,8),bc=('BroadcastChannel' in window)?new BroadcastChannel('siritinga-'+chan):null;
   TEST={chan,bc,conns:{},n:0,bots:[]};
   musicFor(SET.mode);musicAuto(true);
@@ -5296,8 +5301,17 @@ function testGame(qs){
   testOpenPlayer();
   setTimeout(()=>{if(H&&H.test&&H.state==='lobby'){const nb=Object.keys(H.players).length;while(Object.keys(H.players).length<(MODES[H.mode].min||1)&&TEST.bots.length<7)testBot(TEST.bots.length);testAutoStart();}},9000);
 }
-function testOpenPlayer(){if(!TEST)return;TEST.n++;const u=location.pathname+'?prueba='+TEST.chan+'&n='+TEST.n;const w=window.open(u,'sirPrueba'+TEST.n,'width=520,height=860');
-  if(!w)addFeed('🧪 El navegador ha bloqueado la ventana del alumno. Permite las ventanas emergentes o pulsa «Abrir otra ventana de alumno».');}
+function testSwitchBtn(){let b=$('testSwitch');if(!TEST||!TEST.solo||!H||!H.test){if(b)b.remove();return;}
+  if(!b){b=document.createElement('button');b.id='testSwitch';b.className='btn gold';document.body.appendChild(b);b.onclick=()=>{TEST.view=TEST.view==='stu'?'host':'stu';const id=TEST.view==='stu'?(TEST.lastStu||'s-ready'):(TEST.lastHost||'s-hgame');show0(id);testSwitchBtn();};}
+  b.textContent=TEST.view==='stu'?'📺 Ver la pantalla de la clase':'🎮 Volver a mi partida';}
+function testSolo(){if(!TEST||TEST.solo)return;TEST.solo=true;TEST.view='stu';const name='Prueba (maestro)';
+  const hostSide={open:true,send:m=>setTimeout(()=>{try{playerMsg(m);}catch(e){console.error(e);}},0)};
+  loadProfile(name);P={code:'PRUEBA',name,joined:false,test:true,conn:{open:true,send:m=>setTimeout(()=>hostMsg(hostSide,m),0)}};
+  hostMsg(hostSide,joinMsg());testSwitchBtn();}
+function testOpenPlayer(){if(!TEST)return;
+  if(TEST.solo||(typeof tgTouch==='function'&&tgTouch())||!('BroadcastChannel' in window)){if(!TEST.solo){testSolo();return;}addFeed('🧪 En el móvil o la tableta juegas en esta misma pantalla. Usa el botón para ver la pantalla de la clase.');return;}
+  TEST.n++;const u=location.pathname+'?prueba='+TEST.chan+'&n='+TEST.n;const w=window.open(u,'sirPrueba'+TEST.n,'width=520,height=860');
+  if(!w){testSolo();}}
 /* rutas para los robots: mapa de distancias sobre las calles */
 let BOT_FREE=null;const BOT_S=8;
 function botFree(){if(BOT_FREE)return BOT_FREE;const gw=Math.ceil(TOL.W/BOT_S),gh=Math.ceil(TOL.H/BOT_S),f=new Uint8Array(gw*gh);for(let y=0;y<gh;y++)for(let x=0;x<gw;x++)f[y*gw+x]=tolFree(x*BOT_S+4,y*BOT_S+4)?1:0;return BOT_FREE={gw,gh,f};}
@@ -5331,6 +5345,7 @@ async function createGame(test){
   if(SET.mode==='domino'&&new Set(qs.map(q=>q.a)).size<6){$('setupErr').textContent='El dominó necesita al menos 6 respuestas correctas diferentes.';return;}
   if(SET.how==='tarea'&&!test){makeHomework(qs);return;}
   if(test){testGame(qs);return;}
+  if(TEST){try{TEST.bc&&TEST.bc.close();}catch(e){}TEST=null;const b=document.getElementById('testSwitch');if(b)b.remove();}
   if(typeof mqtt==='undefined'){$('setupErr').textContent='No se pudo cargar la conexión. Revisa que haya internet y recarga la página.';return;}
   $('createBtn').disabled=true;$('setupErr').textContent='Creando partida…';
   musicFor(SET.mode);musicAuto(true);
