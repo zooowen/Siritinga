@@ -1170,7 +1170,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
 #tgMini{position:absolute;right:10px;top:10px;width:min(34%,230px);aspect-ratio:3/2;height:auto;z-index:4;border-radius:12px;border:3px solid rgba(255,255,255,.9);box-shadow:0 4px 12px rgba(0,0,0,.35);background:#c9ad78;pointer-events:none}
 .tgKeys{display:none;flex-direction:column;gap:4px;color:#fff;font-weight:800;font-size:14px;min-width:150px}.tgKeys kbd{display:inline-block;min-width:24px;padding:2px 6px;margin-right:4px;border-radius:6px;background:#fff;color:#3a2a10;box-shadow:0 2px 0 #b9a27a;text-align:center;font-family:inherit}
 #tolSplash{position:fixed;inset:0;z-index:9999;background:radial-gradient(circle,#2a1a0a 0%,#0d0805 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;cursor:pointer;animation:tolIn .6s ease-out}
-#tolSplash img{width:min(94vw,160vh);max-height:82vh;object-fit:contain;border-radius:18px;box-shadow:0 18px 60px rgba(0,0,0,.6);animation:tolZoom 4.5s ease-out forwards}
+#tolSplash img{width:min(94vw,160vh);max-height:82vh;object-fit:contain;border-radius:18px;box-shadow:0 18px 60px rgba(0,0,0,.6);animation:tolZoom 6s ease-out forwards}
 #tolSplash b{color:#ffe08a;font-family:"Lilita One",sans-serif;font-size:clamp(20px,3.5vw,40px);text-shadow:0 3px 0 #7a3b10;animation:mPulse 1s ease-in-out infinite}
 #tolSplash.out{opacity:0;transition:opacity .6s}
 @keyframes tolIn{from{opacity:0}to{opacity:1}}@keyframes tolZoom{from{transform:scale(1.08)}to{transform:scale(1)}}
@@ -1207,7 +1207,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
       <button class="btn big" onclick="goTeacher()">Soy el maestro</button>
     </div>
   </div>
-  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 118 · 05/12/2026 · Toletum: portada del juego de Toledo</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
+  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 119 · 05/12/2026 · Toletum: portada animada</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
 </section>
 
 <!-- CRÉDITOS -->
@@ -4179,7 +4179,7 @@ function tagStep(){
     ps.forEach(p=>{if(!p.conn||!p.conn.open)return;hsend(p,{t:'ts',ps:lists[p.team]||list,it:B.items,cn:B.coins,sc:B.sc,me:{k:p.key,e:Math.round(p.en||0),tr:p.tr||[],team:p.team},names:names||undefined,fx:B.fx.length?B.fx:undefined});});}
 }
 IMG.m_tag='img/tol/portada_s.webp';
-function tolSplash(ms){if(document.getElementById('tolSplash'))return;const d=document.createElement('div');d.id='tolSplash';d.innerHTML='<img src="img/tol/portada.webp" alt="Toletum"><b>¡Que empiece la persecución!</b>';document.body.appendChild(d);
+function tolSplash(ms,src){if(document.getElementById('tolSplash'))return;const d=document.createElement('div');d.id='tolSplash';d.innerHTML='<img src="img/tol/'+(src||'portada')+'.webp?t='+Date.now()+'" alt="Toletum"><b>¡Que empiece la persecución!</b>';document.body.appendChild(d);
   const close=()=>{d.classList.add('out');setTimeout(()=>d.remove(),600);};d.onclick=close;setTimeout(close,ms||4000);}
 function tag3dLoad(cb){if(window.TOL3D&&window.THREE){cb(true);return;}if(tag3dLoad.q){tag3dLoad.q.push(cb);return;}tag3dLoad.q=[cb];
   const done=ok=>{const q=tag3dLoad.q;tag3dLoad.q=null;q.forEach(f=>{try{f(ok);}catch(e){}});};
@@ -4540,7 +4540,7 @@ const BG={
       hsend(p,{t:'result',ok,right,msg,gold:p.gold,tagBack:true});renderBoard();},
     rank:()=>allP().sort((a,b)=>b.gold-a.gold),
     panel(){const B=H.bg,t=H.teams;
-      if(!$('tagCv')){tolSplash(4500);$('modePanel').innerHTML=`<div class="tagTop"><h2>🏰 Toletum</h2><span class="tagSc" id="tagScH"></span></div><div class="tagWrap"><div class="tolWorld">${tolTiles(true)}<canvas id="tagCv" width="${TOL.W}" height="${TOL.H}"></canvas></div></div><div class="tagInfo" id="tagInfo"></div>`;}
+      if(!$('tagCv')){tolSplash(6000);$('modePanel').innerHTML=`<div class="tagTop"><h2>🏰 Toletum</h2><span class="tagSc" id="tagScH"></span></div><div class="tagWrap"><div class="tolWorld">${tolTiles(true)}<canvas id="tagCv" width="${TOL.W}" height="${TOL.H}"></canvas></div></div><div class="tagInfo" id="tagInfo"></div>`;}
       if(!B.v3try){B.v3try=1;tag3dLoad(ok=>{if(!ok||!H||H.bg!==B||B.v3)return;const wrap=document.querySelector('#modePanel .tagWrap');if(!wrap)return;const v=TOL3D.makeView(wrap,{mode:'host',tex:'img/tol/mapa.webp',W:TOL.W,H:TOL.H});if(v){B.v3=v;wrap.classList.add('is3d');}});}
       if(!B.raf)B.raf=requestAnimationFrame(tagHostDraw);
       $('tagScH').innerHTML=`<span style="color:${t.rojo.color}">${t.rojo.name} ${B.sc.rojo}</span> · <span style="color:${t.azul.color}">${B.sc.azul} ${t.azul.name}</span>`;
@@ -6376,7 +6376,7 @@ function tgInit(){if(tgInit.done)return;tgInit.done=true;if(!tgTouch()){$('tgJoy
   addEventListener('blur',()=>{TG.keys={};apply();});
   $('tgQ').onclick=()=>{TG.keys={};TG.kbd=false;TG.vx=0;TG.vy=0;tgSend(true);send({t:'tq'});};}
 function tagClientMsg(d){
-  if(d.t==='tagview'){if(!tgInit.done)tolSplash(3800);tgInit();tgOpen();return true;}
+  if(d.t==='tagview'){if(!tgInit.done)tolSplash(5900,'portada_m');tgInit();tgOpen();return true;}
   if(d.t==='ts'){const now=Date.now();if(d.names)d.names.forEach(([k,n,av])=>TG.names[k]={n,av});
     const seen={};d.ps.forEach(([k,team,x,y,fl])=>{seen[k]=1;const o=TG.ps[k];if(o){o.px=o.px+(o.x-o.px)*Math.min(1,(now-TG.last)/110);o.py=o.py+(o.y-o.py)*Math.min(1,(now-TG.last)/110);o.x=x;o.y=y;o.fl=fl;o.team=team;}else TG.ps[k]={key:k,team,x,y,px:x,py:y,fl};});
     Object.keys(TG.ps).forEach(k=>{if(!seen[k])delete TG.ps[k];});
