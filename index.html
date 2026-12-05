@@ -1201,7 +1201,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
       <button class="btn big" onclick="goTeacher()">Soy el maestro</button>
     </div>
   </div>
-  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 113 · 04/12/2026 · Ciudad 3D a escala real con sombras y minimapa para cada jugador</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
+  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 114 · 05/12/2026 · Pilla-pilla en Toledo: cámara en tercera persona detrás del personaje</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
 </section>
 
 <!-- CRÉDITOS -->
@@ -4155,7 +4155,7 @@ function tagStep(){
 function tag3dLoad(cb){if(window.TOL3D&&window.THREE){cb(true);return;}if(tag3dLoad.q){tag3dLoad.q.push(cb);return;}tag3dLoad.q=[cb];
   const done=ok=>{const q=tag3dLoad.q;tag3dLoad.q=null;q.forEach(f=>{try{f(ok);}catch(e){}});};
   const add=(src,next)=>{const sc=document.createElement('script');sc.src=src;sc.onload=next;sc.onerror=()=>done(false);document.head.appendChild(sc);};
-  add('js/three.min.js',()=>add('js/tol3d.js?v=113',()=>done(!!(window.TOL3D&&window.THREE))));}
+  add('js/three.min.js',()=>add('js/tol3d.js?v=114',()=>done(!!(window.TOL3D&&window.THREE))));}
 function tagPs(){const now=Date.now();return allP().map(p=>({key:p.key,name:p.name,av:p.av,team:p.team,x:p.tx||0,y:p.ty||0,fl:tagFlags(p,now)}));}
 function tagHostDraw(){const cv=$('tagCv');if(!cv||!H||H.mode!=='tag'){if(H&&H.bg)H.bg.raf=0;return;}const B=H.bg;
   if(B.v3)B.v3.render(tagPs(),B.coins,null,B.fx);else tagDraw(cv,tagPs(),B.coins,null,B.fx);
@@ -6277,18 +6277,23 @@ let voteTimer=null;
 /* ===== Pilla-pilla en Toledo: pantalla del alumno ===== */
 const TG={ps:{},names:{},coins:[],me:null,fx:[],raf:0,last:0,vx:0,vy:0,sentAt:0,keys:{}};
 function tgShowMsg(t,ms){const m=$('tgMsg');if(!m)return;m.textContent=t;m.style.display='block';clearTimeout(tgShowMsg.t);tgShowMsg.t=setTimeout(()=>m.style.display='none',ms||1800);}
-function tgSend(force){const now=Date.now();if(!force&&now-TG.sentAt<90)return;TG.sentAt=now;send({t:'mv',x:+TG.vx.toFixed(2),y:+TG.vy.toFixed(2)});}
+/* en 3D se controla como en un juego en tercera persona: arriba/abajo = avanzar/retroceder, izquierda/derecha = girar */
+function tgWorldV(){if(TG.tapV)return TG.tapV;if(!TG.v3)return [TG.vx,TG.vy];const f=-TG.vy;if(Math.abs(f)<.08)return [0,0];const y=TG.yaw||0;return [Math.sin(y)*f,-Math.cos(y)*f];}
+function tgSend(force){const now=Date.now();if(!force&&now-TG.sentAt<90)return;TG.sentAt=now;const v=tgWorldV();TG.sv=v;send({t:'mv',x:+v[0].toFixed(2),y:+v[1].toFixed(2)});}
 const TG_VIEW=560;/* ancho de ciudad que ve cada alumno (más pequeño = más cerca) */
 function tgLoop(){if(!$('s-tag').classList.contains('on')){TG.raf=0;return;}const now=Date.now(),a=Math.min(1,(now-TG.last)/110);
   const ps=Object.values(TG.ps).map(p=>({key:p.key,team:p.team,fl:p.fl,name:(TG.names[p.key]||{}).n||'',av:(TG.names[p.key]||{}).av,x:p.px+(p.x-p.px)*a,y:p.py+(p.y-p.py)*a}));
   const w=$('tgWorld'),cv=$('tagCvS'),me=TG.me&&ps.find(p=>p.key===TG.me.k);
-  if(TG.v3){TG.v3.render(ps,TG.coins,TG.me&&TG.me.k,TG.fx);}
+  if(TG.v3){TG.v3.render(ps,TG.coins,TG.me&&TG.me.k,TG.fx,TG.yaw);}
   if(!TG.miniAt||Date.now()-TG.miniAt>66){TG.miniAt=Date.now();tgMini(ps);}
   else if(w&&me){const bw=w.parentNode.clientWidth,bh=w.parentNode.clientHeight,k=bw/TG_VIEW,ww=TOL.W*k,wh=TOL.H*k;if(w._k!==k){w._k=k;w.style.width=ww+'px';w.style.height=wh+'px';}
     const tx=Math.max(0,Math.min(ww-bw,me.x*k-bw/2)),ty=Math.max(0,Math.min(wh-bh,(me.y-20)*k-bh/2));if(TG.cam==null)TG.cam=[tx,ty];TG.cam[0]+=(tx-TG.cam[0])*.18;TG.cam[1]+=(ty-TG.cam[1])*.18;w.style.transform=`translate(${-TG.cam[0]}px,${-TG.cam[1]}px)`;
     const dpr=Math.min(2,window.devicePixelRatio||1),cw=Math.round(bw*dpr),ch=Math.round(bh*dpr);if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch;}
     TG.view={k,x:TG.cam[0]/k,y:TG.cam[1]/k};tagDraw(cv,ps,TG.coins,TG.me.k,TG.fx,{s:k*dpr,x:TG.cam[0]/k,y:TG.cam[1]/k,size:80});}
-  if((TG.vx||TG.vy)&&Date.now()-TG.sentAt>300)tgSend(true);
+  if(TG.v3&&TG.me){if(TG.yaw==null)TG.yaw=TG.me.team==='rojo'?-Math.PI/4:Math.PI*3/4;const dt=Math.min(.05,(now-(TG.lt||now))/1000);if(!TG.tapV&&TG.vx)TG.yaw+=TG.vx*dt*2.4;
+    const v=tgWorldV(),o=TG.sv||[0,0];if(Math.abs(v[0]-o[0])+Math.abs(v[1]-o[1])>.08&&now-TG.sentAt>70)tgSend(true);}
+  TG.lt=now;
+  const wv=tgWorldV();if((wv[0]||wv[1])&&Date.now()-TG.sentAt>300)tgSend(true);
   TG.raf=requestAnimationFrame(tgLoop);}
 let TG_MINI=null;
 function tgMini(ps){const cv=$('tgMini');if(!cv)return;const g=cv.getContext('2d'),W=cv.width,Hh=cv.height,sx=W/TOL.W,sy=Hh/TOL.H;
@@ -6301,13 +6306,15 @@ function tgMini(ps){const cv=$('tgMini');if(!cv)return;const g=cv.getContext('2d
   g.fillStyle='#f4c430';(TG.coins||[]).forEach(([x,y])=>{g.beginPath();g.arc(x*sx,y*sy,2,0,Math.PI*2);g.fill();});
   const mk=TG.me&&TG.me.k,myT=TG.me&&TG.me.team;
   ps.forEach(p=>{if(p.key===mk)return;g.fillStyle=p.team==='rojo'?'#e04848':'#2f7fe8';g.strokeStyle='#fff';g.lineWidth=1.2;g.beginPath();g.arc(p.x*sx,p.y*sy,p.team===myT?3.2:4,0,Math.PI*2);g.fill();g.stroke();});
-  const me=ps.find(p=>p.key===mk);if(me){const r=6+Math.sin(Date.now()/180)*1.2;g.fillStyle='#ffe14d';g.strokeStyle='#3a2a00';g.lineWidth=2;g.beginPath();g.arc(me.x*sx,me.y*sy,r,0,Math.PI*2);g.fill();g.stroke();}}
+  const me=ps.find(p=>p.key===mk);if(me&&TG.v3&&TG.yaw!=null){const a=TG.yaw,cx=me.x*sx,cy=me.y*sy;g.fillStyle='rgba(255,225,77,.95)';g.strokeStyle='#3a2a00';g.lineWidth=1.5;g.beginPath();g.moveTo(cx+Math.sin(a)*15,cy-Math.cos(a)*15);g.lineTo(cx+Math.sin(a+2.5)*8,cy-Math.cos(a+2.5)*8);g.lineTo(cx+Math.sin(a-2.5)*8,cy-Math.cos(a-2.5)*8);g.closePath();g.fill();g.stroke();}
+  if(me){const r=6+Math.sin(Date.now()/180)*1.2;g.fillStyle='#ffe14d';g.strokeStyle='#3a2a00';g.lineWidth=2;g.beginPath();g.arc(me.x*sx,me.y*sy,r,0,Math.PI*2);g.fill();g.stroke();}}
 function tgOpen(){show('s-tag');try{document.activeElement&&document.activeElement.blur();}catch(e){}if(!TG.raf)TG.raf=requestAnimationFrame(tgLoop);}
 function tgHud(){const m=TG.me;if(!m)return;const tm=$('tgTeam');tm.textContent=m.team==='rojo'?'🔴 Rojos · pilláis en la mitad roja (abajo)':'🔵 Azules · pilláis en la mitad azul (arriba)';tm.style.background=m.team==='rojo'?'#e04848':'#2f7fe8';
   $('tgEn').style.width=m.e+'%';$('tgEnTxt').textContent='⚡ Energía '+m.e+(m.e<=0?' · ¡contesta preguntas!':'');$('tgQ').classList.toggle('pulse',m.e<35);
   const tr=m.tr||[],key=tr.join(',');if($('tgTr').dataset.k!==key){$('tgTr').dataset.k=key;$('tgTr').innerHTML=tr.length?tr.map((k,i)=>`<button class="btn small" data-i="${i}" title="${TT[k][2]}">${TT[k][0]} ${TT[k][1]}</button>`).join(''):'<span class="hint" style="color:#fff">3 aciertos seguidos = un truco</span>';
     $('tgTr').querySelectorAll('button').forEach(b=>b.onclick=()=>{send({t:'tt',i:+b.dataset.i});b.disabled=true;});}}
-function tgInit(){if(tgInit.done)return;tgInit.done=true;tag3dLoad(ok=>{if(!ok||TG.v3)return;const box=$('tagCvS').parentNode;const v=TOL3D.makeView(box,{mode:'stu',tex:'img/tol/mapa_s.webp',W:TOL.W,H:TOL.H});if(v){TG.v3=v;box.classList.add('is3d');v.el.addEventListener('pointerdown',e=>{const pt=v.pick(e.clientX,e.clientY),me=TG.me&&TG.ps[TG.me.k];if(!pt||!me)return;const dx=pt[0]-me.x,dy=pt[1]-me.y,m=Math.hypot(dx,dy)||1;TG.vx=dx/m;TG.vy=dy/m;tgSend(true);clearTimeout(tgInit.t);tgInit.t=setTimeout(()=>{TG.vx=0;TG.vy=0;tgSend(true);},Math.min(2500,m/175*1000));});}});$('tgWorld').insertAdjacentHTML('afterbegin',tolTiles(false));
+function tgInit(){if(tgInit.done)return;tgInit.done=true;tag3dLoad(ok=>{if(!ok||TG.v3)return;const box=$('tagCvS').parentNode;const v=TOL3D.makeView(box,{mode:'stu',tex:'img/tol/mapa_s.webp',W:TOL.W,H:TOL.H});if(v){TG.v3=v;box.classList.add('is3d');v.el.addEventListener('pointerdown',e=>{const pt=v.pick(e.clientX,e.clientY),me=TG.me&&TG.ps[TG.me.k];if(!pt||!me)return;const dx=pt[0]-me.x,dy=pt[1]-me.y,m=Math.hypot(dx,dy)||1;TG.tapV=[dx/m,dy/m];TG.yaw=Math.atan2(dx,-dy);tgSend(true);clearTimeout(tgInit.t);tgInit.t=setTimeout(()=>{TG.tapV=null;tgSend(true);},Math.min(2500,m/175*1000));});
+    tgShowMsg('⬆️ avanzar · ⬇️ retroceder · ⬅️➡️ girar',3500);}});$('tgWorld').insertAdjacentHTML('afterbegin',tolTiles(false));
   const joy=$('tgJoy'),knob=$('tgKnob');let act=false;
   const mv=e=>{const r=joy.getBoundingClientRect(),t=e.touches?e.touches[0]:e,cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=(t.clientX-cx)/(r.width/2),dy=(t.clientY-cy)/(r.height/2);const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m;}
     knob.style.transform=`translate(${dx*44}px,${dy*44}px)`;TG.vx=Math.abs(dx)<.15?0:dx;TG.vy=Math.abs(dy)<.15?0:dy;tgSend();};
