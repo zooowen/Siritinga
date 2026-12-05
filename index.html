@@ -1174,6 +1174,9 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
 #tolSplash b{color:#ffe08a;font-family:"Lilita One",sans-serif;font-size:clamp(20px,3.5vw,40px);text-shadow:0 3px 0 #7a3b10;animation:mPulse 1s ease-in-out infinite}
 #tolSplash.out{opacity:0;transition:opacity .6s}
 @keyframes tolIn{from{opacity:0}to{opacity:1}}@keyframes tolZoom{from{transform:scale(1.08)}to{transform:scale(1)}}
+.testBox{margin-top:14px;padding:12px 14px;border:2px dashed #c9a24a;border-radius:14px;background:rgba(255,236,170,.35);display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.testBox .hint{flex:1 1 260px}.testBox select{width:auto;margin-left:6px}
+.testTag{display:inline-block;background:#c9a24a;color:#fff;font-weight:900;border-radius:999px;padding:2px 12px;margin-left:8px;font-size:.8em}
 </style>
 </head>
 <body>
@@ -1207,7 +1210,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
       <button class="btn big" onclick="goTeacher()">Soy el maestro</button>
     </div>
   </div>
-  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 120 · 05/12/2026 · Toletum: ciudad 3D con el estilo de la portada (casas encaladas, tejados a cuatro aguas, Alcázar, río y puentes)</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
+  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 121 · 05/12/2026 · Modo de prueba para el maestro: juega sin código, con robots</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
 </section>
 
 <!-- CRÉDITOS -->
@@ -1370,6 +1373,9 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
       <button class="btn ghost" onclick="openGames()">← Cambiar de juego</button>
       <button class="btn green" id="createBtn" onclick="createGame()">Crear partida</button>
     </div>
+    <div class="testBox"><b>🧪 Modo de prueba</b><span class="hint">Prueba el juego tú solo, sin código ni alumnos. No suma oro a la clase.</span>
+      <label>Jugadores robot <select id="testBots"><option>0</option><option>1</option><option selected>3</option><option>5</option><option>7</option></select></label>
+      <button class="btn gold" id="testBtn" onclick="createGame(true)">🧪 Probar el juego</button></div>
   </div>
   <div class="mapcard" id="setupMap"></div>
 </section>
@@ -1426,6 +1432,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
     <div class="lbl">Abrid esta página, pulsad «Soy alumno» y escribid el código:</div>
     <div class="code" id="codeBig">-----</div>
   </div>
+  <div class="testBox" id="testLobby" style="display:none;max-width:760px"><b>🧪 Modo de prueba</b><span class="hint">Se ha abierto una ventana en la que juegas como alumno. Puedes abrir más para probar con varios alumnos. Cuando estéis listos, pulsa «¡Empezar!».</span><button class="btn gold" onclick="testOpenPlayer()">➕ Abrir otra ventana de alumno</button></div>
   <div class="chips" id="chips"></div>
   <div id="vikLobby" style="display:none;width:100%;max-width:1200px"><div class="row" style="justify-content:center;margin-bottom:8px"><button class="btn gold" onclick="vikRandom()">🎲 Agrupar al azar</button></div><div id="vikCols" class="vcols"></div></div>
   <p class="sub" id="lobbyCount">Esperando jugadores…</p>
@@ -4149,13 +4156,13 @@ const TAG_IT={gem:['💎','¡Gema! +5 puntos para tu equipo'],nrg:['🔋','¡Ene
 function tagItem(){const r=Math.random(),k=r<.28?'gem':r<.48?'nrg':r<.64?'bst':r<.8?'shd':r<.94?'trk':'star';const[x,y]=tolSpot();return [x,y,k];}
 function tagStep(){
   if(!H||H.mode!=='tag'||H.state!=='playing'){clearInterval(H&&H.bg&&H.bg.loop);return;}
-  const B=H.bg,now=Date.now(),dt=0.05,ps=allP();
+  const B=H.bg,now=Date.now(),dt=Math.min(.25,Math.max(.01,(now-(B.lastStep||now-50))/1000)),ps=allP();B.lastStep=now;
   ps.forEach(p=>{if(p.tx==null){const[s0,s1]=tolBase(p.team);p.tx=s0;p.ty=s1;}
     let vx=p.vx||0,vy=p.vy||0;const m=Math.hypot(vx,vy);if(m>1){vx/=m;vy/=m;}
     if(p.frz>now||(p.en||0)<=0||!p.conn)return;
     if(p.cpos&&now-p.cpos<1500)return;/* este alumno manda su posición */
-    let sp=175*(p.slw>now?.5:1)*(p.bst>now?1.6:1);const dx=vx*sp*dt,dy=vy*sp*dt;if(!dx&&!dy)return;
-    const[nx,ny]=tolMove(p.tx,p.ty,dx,dy),moved=Math.hypot(nx-p.tx,ny-p.ty);p.tx=nx;p.ty=ny;
+    let sp=175*(p.slw>now?.5:1)*(p.bst>now?1.6:1);if(!vx&&!vy)return;const n=Math.max(1,Math.ceil(dt/.05)),ox=p.tx,oy=p.ty;
+    for(let k=0;k<n;k++){const[nx,ny]=tolMove(p.tx,p.ty,vx*sp*dt/n,vy*sp*dt/n);p.tx=nx;p.ty=ny;}const moved=Math.hypot(p.tx-ox,p.ty-oy);
     p.en=Math.max(0,(p.en||0)-moved*0.05);});
   // pillar
   for(const a of ps)for(const b of ps){if(a.team===b.team||a===b)continue;
@@ -5264,12 +5271,60 @@ function prizeLabel(p,T){
    MAESTRO (servidor de la partida)
    ===================================================== */
 let H=null;
-async function createGame(){
+/* ===== Modo de prueba: partida local sin código, con el maestro como alumno en otra ventana y robots ===== */
+let TEST=null;
+function testGame(qs){
+  if(TEST&&TEST.bc)try{TEST.bc.close();}catch(e){}
+  const chan='t'+Math.random().toString(36).slice(2,8),bc=('BroadcastChannel' in window)?new BroadcastChannel('siritinga-'+chan):null;
+  TEST={chan,bc,conns:{},n:0,bots:[]};
+  musicFor(SET.mode);musicAuto(true);
+  H={net:{close(){},destroy(){}},code:'PRUEBA',test:true,qs,cls:CL.sel,sabN:$('sabN').value,photos:$('usePhotos').checked,mode:SET.mode,season:$('season').value,pct:+$('ptsPct').value||50,vikN:+$('vikN').value||4,dur:+$('dur').value*1000,players:{},state:'lobby',endsAt:0,feed:[],joinN:0};
+  if(H.mode==='vikingos')H.teams=vikTeams(H.vikN);
+  document.body.classList.toggle('hallo',H.mode==='fiesta');gameTheme(H.mode);
+  $('codeBig').innerHTML='🧪';$('codeSmall').textContent='';document.querySelector('.latebox').firstChild.textContent='🧪 Modo de prueba · ';
+  $('lobbyMode').innerHTML=MODES[H.mode].icon+' '+modeLabel(H.mode,H.season)+' · '+esc(clsById(H.cls).name)+'<span class="testTag">MODO DE PRUEBA</span>';
+  $('gameModeName').textContent=modeLabel(H.mode,H.season)+' (prueba)';
+  if(bc)bc.onmessage=e=>{const d=e.data||{};if(!d.from||!d.m)return;let c=TEST.conns[d.from];if(!c){c=TEST.conns[d.from]={open:true,id:d.from,send:m=>{try{bc.postMessage({to:d.from,m});}catch(err){}}};}hostMsg(c,d.m);};
+  addEventListener('beforeunload',()=>{try{bc&&bc.postMessage({bye:1});}catch(e){}});
+  const nb=+$('testBots').value||0;for(let i=0;i<nb;i++)testBot(i);
+  show('s-lobby');renderLobby();$('testLobby').style.display='flex';
+  testOpenPlayer();
+}
+function testOpenPlayer(){if(!TEST)return;TEST.n++;const u=location.pathname+'?prueba='+TEST.chan+'&n='+TEST.n;const w=window.open(u,'sirPrueba'+TEST.n,'width=520,height=860');
+  if(!w)addFeed('🧪 El navegador ha bloqueado la ventana del alumno. Permite las ventanas emergentes o pulsa «Abrir otra ventana de alumno».');}
+/* rutas para los robots: mapa de distancias sobre las calles */
+let BOT_FREE=null;const BOT_S=8;
+function botFree(){if(BOT_FREE)return BOT_FREE;const gw=Math.ceil(TOL.W/BOT_S),gh=Math.ceil(TOL.H/BOT_S),f=new Uint8Array(gw*gh);for(let y=0;y<gh;y++)for(let x=0;x<gw;x++)f[y*gw+x]=tolFree(x*BOT_S+4,y*BOT_S+4)?1:0;return BOT_FREE={gw,gh,f};}
+function botField(tx,ty){const B=botFree(),{gw,gh,f}=B,d=new Int32Array(gw*gh).fill(-1);let s0=Math.floor(ty/BOT_S)*gw+Math.floor(tx/BOT_S);
+  if(!f[s0]){let best=-1,bd=1e9;for(let i=0;i<gw*gh;i++)if(f[i]){const dx=i%gw-s0%gw,dy=((i/gw)|0)-((s0/gw)|0),dd=dx*dx+dy*dy;if(dd<bd){bd=dd;best=i;}}s0=best;}
+  const q=new Int32Array(gw*gh);let h=0,t=0;q[t++]=s0;d[s0]=0;while(h<t){const i=q[h++],x=i%gw;for(const j of [x>0?i-1:-1,x<gw-1?i+1:-1,i-gw,i+gw])if(j>=0&&j<gw*gh&&f[j]&&d[j]<0){d[j]=d[i]+1;q[t++]=j;}}return d;}
+function botStep(field,x,y){const B=botFree(),{gw,gh}=B,cx=Math.floor(x/BOT_S),cy=Math.floor(y/BOT_S);let best=null,bd=1e9;
+  for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=gw||ny>=gh)continue;const v=field[ny*gw+nx];if(v>=0&&(v<bd||(v===bd&&Math.abs(dx)+Math.abs(dy)<Math.abs(best[0])+Math.abs(best[1])))){bd=v;best=[dx,dy];}}
+  if(!best)return null;const gx=(cx+best[0])*BOT_S+4,gy=(cy+best[1])*BOT_S+4;return Math.atan2(gy-y,gx-x);}
+const BOT_NAMES=['Robotina','Chispa','Tuerca','Bip','Pixel','Rayo','Bóveda'];
+function testBot(i){const name='🤖 '+BOT_NAMES[i%BOT_NAMES.length];let me=null,wander=0;
+  const act=(fn,ms)=>setTimeout(()=>{if(H&&H.test)try{fn();}catch(e){}},ms);
+  const conn={open:true,bot:true,send:m=>{const p=me||(me=Object.values(H.players).find(x=>x.conn===conn));if(!p)return;
+    if(m.t==='q'){const L=(typeof qLock==='function'?qLock(m.text):1500)*0.75;act(()=>{if(p.phase!=='q')return;const ok=Math.random()<.72;let i=p.right;if(!ok){const n=(m.opts||[]).length||4;i=(p.right+1+Math.floor(Math.random()*(n-1)))%n;}hostMsg(conn,{t:'answer',i});},L+800+Math.random()*2500);}
+    else if(m.t==='result'){if(m.tagBack)return;const chest=m.ok&&(H.mode==='tesoro'||H.mode==='fiesta');act(()=>hostMsg(conn,chest?{t:'pick',i:Math.floor(Math.random()*3)}:{t:'next'}),1500+Math.random()*1500);}
+    else if(m.t==='reveal'){act(()=>hostMsg(conn,{t:'next'}),1500+Math.random()*1000);}
+    else if(m.t==='act'){act(()=>{if(m.k==='mroll')hostMsg(conn,{t:'do',roll:true});else if(m.k==='mbuy')hostMsg(conn,{t:'do',yes:Math.random()<.5});else if(p.phase==='idle'||p.phase==='done')hostMsg(conn,{t:'next'});else hostMsg(conn,{t:'do',yes:true,i:0});},2200+Math.random()*2000);}
+    else if(m.t==='role'||m.t==='start'||m.t==='team'){act(()=>{if(p.phase==='idle'||p.phase==='done'||!p.phase)hostMsg(conn,{t:'next'});},2000+Math.random()*1500);}
+    else if(m.t==='tagview'&&!wander){let tgt=null,last=[p.tx,p.ty],stuck=0;wander=setInterval(()=>{if(!H||!H.test||H.mode!=='tag'||H.state!=='playing'){clearInterval(wander);return;}
+        if((p.en||0)<25&&(p.phase==='idle'||p.phase==='done')){hostMsg(conn,{t:'tq'});return;}
+        const foe=Object.values(H.players).filter(x=>x.team&&x.team!==p.team&&tolSide(x.tx,x.ty)===p.team).sort((a,b)=>Math.hypot(a.tx-p.tx,a.ty-p.ty)-Math.hypot(b.tx-p.tx,b.ty-p.ty))[0];
+        if(Math.hypot(p.tx-last[0],p.ty-last[1])<6)stuck++;else stuck=0;last=[p.tx,p.ty];
+        if(!tgt||stuck>3||Math.hypot(tgt[0]-p.tx,tgt[1]-p.ty)<30){tgt=(H.bg.items&&H.bg.items.length&&Math.random()<.4)?H.bg.items[Math.floor(Math.random()*H.bg.items.length)].slice(0,2):tolSpot();tgt.f=botField(tgt[0],tgt[1]);stuck=0;}
+        let a;if(foe&&Math.hypot(foe.tx-p.tx,foe.ty-p.ty)<120)a=Math.atan2(foe.ty-p.ty,foe.tx-p.tx);else{a=botStep(tgt.f,p.tx,p.ty);if(a==null)a=Math.random()*Math.PI*2;}if(stuck>1)a+=(Math.random()-.5)*1.5;
+        hostMsg(conn,{t:'mv',x:Math.cos(a),y:Math.sin(a)});},250);}}};
+  hostMsg(conn,{t:'join',name,av:{kind:(typeof FREE_S!=='undefined'&&FREE_S.length)?FREE_S[i%FREE_S.length]:undefined}});TEST.bots.push(conn);}
+async function createGame(test){
   const qs=parseBank($('bank').value);
   if(qs.length<4){$('setupErr').textContent='Necesitas al menos 4 preguntas válidas.';return;}
   if(SET.mode==='bingo'&&new Set(qs.map(q=>q.a)).size<9){$('setupErr').textContent='El bingo necesita al menos 9 respuestas correctas diferentes.';return;}
   if(SET.mode==='domino'&&new Set(qs.map(q=>q.a)).size<6){$('setupErr').textContent='El dominó necesita al menos 6 respuestas correctas diferentes.';return;}
-  if(SET.how==='tarea'){makeHomework(qs);return;}
+  if(SET.how==='tarea'&&!test){makeHomework(qs);return;}
+  if(test){testGame(qs);return;}
   if(typeof mqtt==='undefined'){$('setupErr').textContent='No se pudo cargar la conexión. Revisa que haya internet y recarga la página.';return;}
   $('createBtn').disabled=true;$('setupErr').textContent='Creando partida…';
   musicFor(SET.mode);musicAuto(true);
@@ -5288,7 +5343,7 @@ async function createGame(){
   $('codeBig').textContent=code;$('codeSmall').textContent=code;
   $('lobbyMode').textContent=MODES[H.mode].icon+' '+modeLabel(H.mode,H.season)+' · '+clsById(H.cls).name;
   $('gameModeName').textContent=modeLabel(H.mode,H.season);
-  show('s-lobby');renderLobby();
+  $('testLobby').style.display='none';document.querySelector('.latebox').firstChild.textContent='¿Llegas tarde? Entra con el código ';show('s-lobby');renderLobby();
 }
 function byConn(c){return Object.values(H.players).find(p=>p.conn===c);}
 // p.gold = puntos de la partida (deciden quién gana). Los doblones de la partida (para trucos) son los puntos ganados menos lo gastado en trucos, más lo regalado.
@@ -5321,7 +5376,7 @@ function hostMsg(conn,d){
       if(H.state==='playing'&&!H.local){addFeed(esc(name)+' se ha unido a la partida');lateJoin(p);p.late=true;}
     }
     p.av=cleanAv(d.av);p.conn=conn;
-    if(!H.local){
+    if(!H.local&&!H.test){
       const cls=clsById(H.cls);let rec=cls.alumnos[key];
       if(!rec)rec=cls.alumnos[key]=cleanRec({name,av:d.av,owned:d.prof&&d.prof.owned,wallet:Math.min(3000,(d.prof&&+d.prof.wallet)||0)});
       rec.name=name;const pend=Math.min(2000,Math.max(0,Math.round(+d.pend||0)));if(pend)rec.wallet+=pend;
@@ -6117,7 +6172,7 @@ function endGameRest(title,sub,perTitle){
   H.final=rr.slice();renderFinal('pts');
   // expedición
   const cls=clsById(H.cls),before=cls.exp||0,gain=rr.reduce((s,p)=>s+Math.min(1000,p.gold),0),after=before+gain;
-  cls.exp=after;saveClasses();paintBg(after);
+  if(!H.test){cls.exp=after;saveClasses();paintBg(after);}
   const k0=mapStop(before),k1=mapStop(after),nx=MAP_STOPS[k1+1];
   let msg='🧭 La expedición de '+esc(cls.name)+' avanza <b>'+fmt(gain)+'</b> puntos.';
   if(k1>k0)msg+=k1===MAP_STOPS.length-1?' <b>¡Habéis encontrado la ciudad perdida de Siritinga!</b>':' <b>¡Nueva isla descubierta: '+MAP_STOPS[k1].n+'!</b>';
@@ -6274,6 +6329,9 @@ let P=null, PROF=null;
 function goJoin(){show('s-join');setTimeout(()=>$('joinCode').focus(),50);}
 if(params.get('c')){$('joinCode').value=params.get('c');goJoin();}
 if(params.get('banco')){const b=BANKS.find(x=>x.k===params.get('banco'));if(b)try{useBank(b);}catch(e){}}
+if(params.get('prueba')&&'BroadcastChannel' in window){const bc=new BroadcastChannel('siritinga-'+params.get('prueba')),id='p'+Math.random().toString(36).slice(2,8),name='Prueba '+(params.get('n')||1);
+  loadProfile(name);musicAuto(false);P={code:'PRUEBA',name,joined:false,test:true,conn:{open:true,send:m=>bc.postMessage({from:id,m})}};
+  bc.onmessage=e=>{const d=e.data||{};if(d.bye){P.conn.open=false;return;}if(d.to===id)playerMsg(d.m);};P.conn.send(joinMsg());document.title='🧪 '+name+' · Siritinga';}
 HW=readHomework();
 if(HW){
   document.body.classList.toggle('hallo',HW.m==='fiesta');gameTheme(HW.m);
