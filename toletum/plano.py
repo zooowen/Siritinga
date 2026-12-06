@@ -70,12 +70,12 @@ def nodo(n):
     if n.endswith("'"): return esp(N[n[:-1]])
     return N[n]
 
-CALLES = [  # (a, b, ancho en px)  · principales 36, secundarias 24, callejones 16
-    ('B', 'J', 36), ('J', 'P', 36), ('P', 'K', 36), ('K', 'M', 36), ('M', 'A', 36),
-    ('B', 'G', 36), ('G', 'E', 36), ('E', 'Q', 36), ('J', 'Q', 36), ('Q', 'C', 40),
-    ('M', 'C', 36), ('E', 'T', 30), ('T', "A'", 30), ('A', "T'", 30), ('M', "E'", 30),
-    ('J', 'K', 24), ('K', 'R', 24), ('R', 'A', 24), ('E', 'J', 24), ('Q', 'K', 24),
-    ('T', 'Q', 24), ('G', 'J', 24), ('Q', "T'", 24), ('P', 'R', 24),
+CALLES = [  # (a, b, ancho en px)  · principales 52, secundarias 36, callejones 24
+    ('B', 'J', 52), ('J', 'P', 52), ('P', 'K', 52), ('K', 'M', 52), ('M', 'A', 52),
+    ('B', 'G', 52), ('G', 'E', 52), ('E', 'Q', 52), ('J', 'Q', 52), ('Q', 'C', 56),
+    ('M', 'C', 52), ('E', 'T', 44), ('T', "A'", 44), ('A', "T'", 44), ('M', "E'", 44),
+    ('J', 'K', 36), ('K', 'R', 36), ('R', 'A', 36), ('E', 'J', 36), ('Q', 'K', 36),
+    ('T', 'Q', 36), ('G', 'J', 36), ('Q', "T'", 36), ('P', 'R', 36),
 ]
 
 PLAZAS = [  # (nodo, radio)
@@ -107,7 +107,7 @@ mundo = Image.new('L', (W, H), EDIF)   # todo es edificable salvo lo que se abra
 dm = ImageDraw.Draw(mundo)
 
 # ronda interior junto a la muralla (recorrido circular)
-RONDA = 26
+RONDA = 36
 for pts in ([(RONDA / 2, RONDA / 2), (W - RONDA / 2, RONDA / 2), (W - RONDA / 2, H - RONDA / 2), (RONDA / 2, H - RONDA / 2), (RONDA / 2, RONDA / 2)],):
     trazo(dm, pts, RONDA, CALLE)
 
@@ -219,7 +219,7 @@ def etiquetar(mask):
     return lab, tam
 
 # ---------------------------------------------------------------- callejones que atraviesan manzanas
-AMAX = 820   # celdas (≈ 100 × 100 px)
+AMAX = 1000   # celdas (≈ 100 × 100 px)
 callejones = []
 for vuelta in range(12):
     lab, tam = etiquetar(G == EDIF)
@@ -247,8 +247,8 @@ for vuelta in range(12):
                 pts.append((x, cy + off))
         cel = set()
         for px, py in pts:
-            for dy in range(-2, 2):
-                for dx in range(-2, 2):
+            for dy in range(-3, 3):
+                for dx in range(-3, 3):
                     xx, yy = int(px) + dx, int(py) + dy
                     if 0 <= xx < GW and 0 <= yy < GH and lab[yy, xx] == b:
                         cel.add((yy, xx))
@@ -575,7 +575,7 @@ bl = Image.new('RGBA', (IW, IH), (0, 0, 0, 0)); bl.paste(Image.new('RGBA', (W * 
 an.paste(bl, (0, 0), bl)
 da = ImageDraw.Draw(an, 'RGBA')
 for i, (a, b, w) in enumerate(CALLES):
-    if w < 30: continue
+    if w < 44: continue
     pts = curva(nodo(a), nodo(b), SEMILLA * 100 + i)
     for ps in (pts, [esp(p) for p in pts]):
         da.line([P(*p) for p in ps], fill=(255, 255, 255, 150), width=3 * S)
