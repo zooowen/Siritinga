@@ -52,9 +52,11 @@ function texRoof(){const c=cv(256,256),g=c.getContext('2d'),r=rnd(5);g.fillStyle
     g.fillStyle='rgba(80,30,10,.35)';g.fillRect(x-10,y+14,20,2);}
   for(let i=0;i<60;i++){g.fillStyle=r()<.5?'rgba(120,140,60,.18)':'rgba(255,220,180,.15)';g.beginPath();g.arc(r()*256,r()*256,2+r()*5,0,Math.PI*2);g.fill();}
   return c;}
-function texStone(){const c=cv(256,256),g=c.getContext('2d'),r=rnd(3);g.fillStyle='#d9c08f';g.fillRect(0,0,256,256);
-  for(let y=0;y<256;y+=32)for(let x=((y/32)%2)*32-32;x<256;x+=64){const l=r();g.fillStyle=`rgb(${236+l*14|0},${218+l*14|0},${178+l*16|0})`;g.beginPath();g.roundRect?g.roundRect(x+2.5,y+2.5,59,27,4):g.rect(x+2.5,y+2.5,59,27);g.fill();
-    g.fillStyle='rgba(255,252,235,.45)';g.fillRect(x+5,y+4,52,4);g.fillStyle='rgba(170,135,80,.18)';g.fillRect(x+5,y+24,54,4);}
+function texStone(){const c=cv(256,256),g=c.getContext('2d'),r=rnd(3);g.fillStyle='#a8814a';g.fillRect(0,0,256,256);
+  /* sillares dorados más pequeños e irregulares, como la muralla de la portada */
+  for(let y=0;y<256;y+=16){let x=-((y/16)%2)*18-r()*10;while(x<256){const w=26+r()*18,l=r();g.fillStyle=`rgb(${214+l*30|0},${176+l*30|0},${108+l*28|0})`;g.beginPath();g.roundRect?g.roundRect(x+1.5,y+1.5,w-3,13,3):g.rect(x+1.5,y+1.5,w-3,13);g.fill();
+    g.fillStyle='rgba(255,246,215,.35)';g.fillRect(x+3,y+2.5,w-7,2.5);g.fillStyle='rgba(120,85,40,.22)';g.fillRect(x+3,y+11,w-6,2.5);x+=w;}}
+  for(let i=0;i<500;i++){g.fillStyle=r()<.5?'rgba(110,80,40,.10)':'rgba(255,240,200,.10)';g.fillRect(r()*256,r()*256,2+r()*3,2+r()*3);}
   return c;}
 function texGround(W,H){const T=window.THREE,S=2048/W,c=cv(2048,Math.round(H*S)),g=c.getContext('2d'),r=rnd(11),cd=codes();
   g.fillStyle='#c9ad78';g.fillRect(0,0,c.width,c.height);
@@ -76,8 +78,8 @@ function texGround(W,H){const T=window.THREE,S=2048/W,c=cv(2048,Math.round(H*S))
   return srgb(new T.CanvasTexture(c));}
 function buildCity(scene,_tex,W,H){const T=window.THREE;comps();const c=codes();
   const ground=new T.Mesh(new T.PlaneGeometry(W,H),new T.MeshLambertMaterial({map:texGround(W,H)}));ground.rotation.x=-Math.PI/2;ground.position.set(W/2,0,H/2);scene.add(ground);
-  const field=new T.Mesh(new T.PlaneGeometry(9000,9000),new T.MeshLambertMaterial({color:0x4f8a2e}));field.rotation.x=-Math.PI/2;field.position.set(W/2,-.6,H/2);scene.add(field);
-  const RIV=230,river=new T.Mesh(new T.PlaneGeometry(W+2*RIV,H+2*RIV),new T.MeshLambertMaterial({color:0x045a8c}));river.rotation.x=-Math.PI/2;river.position.set(W/2,-.3,H/2);scene.add(river);scene.userData.river=river;
+  const field=new T.Mesh(new T.PlaneGeometry(9000,9000),new T.MeshLambertMaterial({color:0x5f9234}));field.rotation.x=-Math.PI/2;field.position.set(W/2,-.6,H/2);scene.add(field);
+  const RIV=230,river=new T.Mesh(new T.PlaneGeometry(W+2*RIV,H+2*RIV),new T.MeshLambertMaterial({color:0x177d9e}));river.rotation.x=-Math.PI/2;river.position.set(W/2,-.3,H/2);scene.add(river);scene.userData.river=river;
   const rockG=new T.IcosahedronGeometry(1,0),rocks=new T.InstancedMesh(rockG,new T.MeshLambertMaterial({color:0xe2cfa4}),420),rm=new T.Matrix4(),rq=new T.Quaternion(),re=new T.Euler();let ri=0;
   for(let i=0;i<420;i++){const side=i%4,t=hash(i,5),off=14+hash(5,i)*34;let x,z;if(side===0){x=t*W;z=-off;}else if(side===1){x=t*W;z=H+off;}else if(side===2){x=-off;z=t*H;}else{x=W+off;z=t*H;}
     const sz=8+hash(i,9)*16;rq.setFromEuler(re.set(hash(i,1)*3,hash(i,2)*3,0));rm.compose(new T.Vector3(x,sz*.25,z),rq,new T.Vector3(sz*1.4,sz*.8,sz));rocks.setMatrixAt(ri++,rm);}
@@ -89,8 +91,8 @@ function buildCity(scene,_tex,W,H){const T=window.THREE;comps();const c=codes();
   [[W*.12,-RIV,W*.12,0],[W*.88,H,W*.88,H+RIV]].forEach(([x0,z0,x1,z1])=>{const len=Math.abs(z1-z0),zc=(z0+z1)/2;const deck=new T.Mesh(new T.BoxGeometry(60,10,len),new T.MeshLambertMaterial({map:STONE}));deck.position.set(x0,26,zc);scene.add(deck);
     for(let k=0;k<3;k++){const zz=Math.min(z0,z1)+len*(k+.5)/3;const pier=new T.Mesh(new T.BoxGeometry(60,26,18),new T.MeshLambertMaterial({map:STONE}));pier.position.set(x0,10,zz);scene.add(pier);}
     for(const sd of[-1,1]){const par=new T.Mesh(new T.BoxGeometry(5,8,len),new T.MeshLambertMaterial({map:STONE}));par.position.set(x0+sd*28,35,zc);scene.add(par);}});
-  const hillG=new T.ConeGeometry(1,1,7);for(let i=0;i<46;i++){const a=i/46*Math.PI*2,r=1900+hash(i,3)*900,hs=180+hash(i,7)*260,hw=300+hash(7,i)*300;
-    const hill=new T.Mesh(hillG,new T.MeshLambertMaterial({color:new T.Color().setRGB(.42+hash(i,1)*.12,.55+hash(i,2)*.1,.3)}));hill.scale.set(hw,hs,hw);hill.position.set(W/2+Math.cos(a)*r,hs/2-4,H/2+Math.sin(a)*r);scene.add(hill);}
+  const hillG=new T.SphereGeometry(1,20,10,0,Math.PI*2,0,Math.PI/2);for(let i=0;i<46;i++){const a=i/46*Math.PI*2,r=1900+hash(i,3)*1000,hs=110+hash(i,7)*170,hw=420+hash(7,i)*360,far=r>2200;
+    const hill=new T.Mesh(hillG,new T.MeshLambertMaterial({fog:false,color:new T.Color().setRGB(far?.50+hash(i,1)*.08:.36+hash(i,1)*.1,far?.62+hash(i,2)*.06:.56+hash(i,2)*.1,far?.42:.2)}));hill.scale.set(hw,hs,hw*.8);hill.rotation.y=a;hill.position.set(W/2+Math.cos(a)*r,-4,H/2+Math.sin(a)*r);scene.add(hill);}
   const oliveG=new T.IcosahedronGeometry(14,0),oliveM=new T.MeshLambertMaterial({color:0x6f8f3a}),ol=new T.InstancedMesh(oliveG,oliveM,260),om=new T.Matrix4();let oi=0;
   for(let i=0;i<600&&oi<260;i++){const x=-700+hash(i,11)*(W+1400),z=-700+hash(11,i)*(H+1400);if(x>-300&&x<W+300&&z>-300&&z<H+300)continue;om.makeScale(1,.8,1).setPosition(x,11,z);ol.setMatrixAt(oi++,om);}ol.count=oi;scene.add(ol);
   const wall={p:[],u:[],c:[]},roof={p:[],u:[],c:[]},stone={p:[],u:[],c:[]},plain={p:[],c:[]},trim={p:[],c:[]},iron={p:[],c:[]},hedge={p:[],c:[]};
@@ -104,7 +106,7 @@ function buildCity(scene,_tex,W,H){const T=window.THREE;comps();const c=codes();
   const WC=[[1,1,1],[1,.93,.82],[.98,.96,.92],[1,.88,.74],[.95,.95,.98]].map(lin),RC=[[1,1,1],[1,.9,.84],[.94,.82,.74],[1,.95,.9]].map(lin);
   /* ---- casas montadas con el kit: muros, ventanas, puertas, contraventanas, balcones ---- */
   const KS=34/3.12,MOD=2*KS,KP=[],ktile={p:[],u:[],c:[]},kplas={p:[],u:[],c:[]},awn={p:[],u:[],c:[]},DOORS=[],CHIM=[];
-  const PT=[[1,.98,.95],[1,.96,.88],[1,1,1],[1,.94,.84],[.99,.97,.93]].map(lin);
+  const PT=[[1,.9,.72],[1,.86,.66],[.98,.92,.8],[1,.88,.7],[.97,.84,.64],[1,.94,.84]].map(lin);
   const walkAt=(px,pz)=>{const TL=(typeof TOL!=='undefined')?TOL:null;if(!TL)return false;const cx=Math.floor(px/TL.C),cz=Math.floor(pz/TL.C);return cx>=0&&cz>=0&&cx<TL.gw&&cz<TL.gh&&TL.g[cz*TL.gw+cx]===1;};
   const place=(name,cx,cy,cz,nx,nz,sx,sy,sz,tint)=>{if(KIT.meta.pieces[name])KP.push([name,Math.atan2(nx,nz),sx,sy,sz,cx-nx*.1*KS,cy,cz-nz*.1*KS,tint]);};
   function kitHouse(x,y,w,h,x0,z0,x1,z1){const n=hash(x*3+1,y*7+2),nf=(n>.3&&Math.min(w,h)>=4)?2:1,FH=34,H0=nf*FH,stn=false,tint=PT[(hash(x,y*9)*PT.length)|0];let door=false;
@@ -145,7 +147,7 @@ function buildCity(scene,_tex,W,H){const T=window.THREE;comps();const c=codes();
       let h=1;outer:while(h<MH){for(let j=0;j<w;j++){const t=i+h*GW+j;if(!set.has(t)||used.has(t))break outer;}h++;}
       for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++)used.add(i+yy*GW+xx);
       const x0=x*CS+1.2,z0=y*CS+1.2,x1=(x+w)*CS-1.2,z1=(y+h)*CS-1.2;
-      if(w*h<9||w<3||h<3){const gh=2.5+hash(x,y)*2;box(plain,x0+1,0,z0+1,x1-1,gh,z1-1,lin([.42,.58,.27]));return;}
+      if(w*h<9||w<3||h<3){/* solar sobrante: si se puede pasar no se dibuja nada; si es un patio cerrado, seto alto que se ve que no se cruza */if(walkAt((x0+x1)/2,(z0+z1)/2))return;const v=hash(x,y),hc=lin([.2+v*.06,.42+v*.1,.16]);box(hedge,x0+1,0,z0+1,x1-1,24+v*6,z1-1,hc);box(hedge,x0+2.5,24+v*6,z0+2.5,x1-2.5,28+v*6,z1-2.5,hc.map(t=>t*1.18));return;}
       if(KIT){for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++)occ[i+yy*GW+xx]=1;kitHouse(x,y,w,h,x0,z0,x1,z1);return;}
       for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++)occ[i+yy*GW+xx]=1;
       const n=hash(x*3+1,y*7+2),FH=34,nf=(n>.3&&Math.min(w,h)>=4)?2:1,H0=nf*FH,wc=WC[(n*WC.length)|0],rc=RC[(hash(x,y*5)*RC.length)|0],alongX=(x1-x0)>=(z1-z0),short=alongX?z1-z0:x1-x0,rh=Math.min(24,short*.42);
@@ -202,7 +204,7 @@ function buildCity(scene,_tex,W,H){const T=window.THREE;comps();const c=codes();
   const TL=(typeof TOL!=='undefined')?TOL:null,bushG=new T.IcosahedronGeometry(1,1),bushM=new T.MeshLambertMaterial({color:0xffffff,vertexColors:false,transparent:true,opacity:1}),hideList=(TL&&TL.hide)||[];
   const nbu=hideList.length*9;const bushes=new T.InstancedMesh(bushG,bushM,Math.max(1,nbu));let bi=0;const bm=new T.Matrix4(),bc=new T.Color();
   hideList.forEach(([hx,hy,hr])=>{for(let k=0;k<9;k++){const a=k/8*Math.PI*2+hash(hx,k)*.6,rr=k===8?0:hr*.62,sz=k===8?hr*.62:hr*(.42+hash(hy,k)*.14),px=hx+Math.cos(a)*rr,pz=hy+Math.sin(a)*rr,h=sz*(1.25+hash(k,hx)*.3);
-      bm.makeScale(sz,h,sz).setPosition(px,h*.8,pz);bushes.setMatrixAt(bi,bm);bc.setRGB(.2+hash(px,pz)*.1,.45+hash(pz,px)*.15,.16);bushes.setColorAt(bi,bc);bi++;}});
+      bm.makeScale(sz,h,sz).setPosition(px,h*.8,pz);bushes.setMatrixAt(bi,bm);if(k<8&&hash(k,hy)>.7)bc.setRGB(.85,.2+hash(px,pz)*.12,.55);else bc.setRGB(.2+hash(px,pz)*.1,.45+hash(pz,px)*.15,.16);bushes.setColorAt(bi,bc);bi++;}});
   bushes.count=bi;scene.add(bushes);scene.userData.bushes=bushes;
   /* muralla exterior: la ciudad termina en una muralla con torres, no en el vacío */
   const WALLH=56,TH=8;[[0,-TH,W,0],[0,H,W,H+TH],[-TH,-TH,0,H+TH],[W,-TH,W+TH,H+TH]].forEach(([a,b,c2,d])=>{box(stone,a,0,b,c2,WALLH,d,lin([1,1,1]),40);
@@ -248,6 +250,12 @@ function buildCity(scene,_tex,W,H){const T=window.THREE;comps();const c=codes();
       pots.setMatrixAt(np,m4.makeTranslation(px,3,pz));plants.setMatrixAt(np,m4.makeTranslation(px,8.5,pz));const fl=[0xd94a6a,0xf2c230,0x9a5ad6,0xf08a3a,0x4f9a3c][(hash(i,sd)*5)|0];plants.setColorAt(np,col.set(fl));np++;});
       if(hash(i,9)>.8)KP2.push(['Prop_Crate',cx-rx*mw*.62+nx*7,cz-rz*mw*.62+nz*7,hash(i,2)*3]);});
     pots.count=plants.count=np;scene.add(pots,plants);
+    /* buganvillas rosas que trepan por las fachadas, como en la portada */
+    const bugG=new T.IcosahedronGeometry(1,1),bug=new T.InstancedMesh(bugG,new T.MeshLambertMaterial({color:0xffffff}),DOORS.length*5);let nbg=0;
+    DOORS.forEach(([cx,cz,nx,nz,mw],i)=>{if(hash(i,21)<.5)return;const rx=-nz,rz=nx,sd=hash(i,22)<.5?-1:1,bx=cx+rx*sd*mw*.5,bz=cz+rz*sd*mw*.5;if(!wk(bx+nx*6,bz+nz*6))return;
+      for(let k=0;k<5;k++){const h=4+k*6.5,sz=5.5-k*.5+hash(i,k)*2,ox=(hash(k,i)-.5)*7;bug.setMatrixAt(nbg,m4.makeScale(sz,sz*.85,sz*.6).setPosition(bx+rx*ox+nx*2.2,h,bz+rz*ox+nz*2.2));
+        bug.setColorAt(nbg++,col.setRGB(.82+hash(i,k+9)*.12,.12+hash(k,i+3)*.14,.45+hash(i+5,k)*.15));}});
+    bug.count=nbg;scene.add(bug);
     /* faroles a lo largo de las calles */
     const lamps=[];for(let gy=2;gy<TL.gh-2;gy+=5)for(let gx=2;gx<TL.gw-2;gx+=5){if(TL.g[gy*TL.gw+gx]!==1)continue;let nx=0,nz=0;for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){if(TL.g[(gy+dz*3)*TL.gw+gx+dx*3]!==1){nx=dx;nz=dz;}}if(!nx&&!nz)continue;
       const x=gx*TL.C+2,z=gy*TL.C+2;if(hash(gx,gy)<.55||lamps.some(l=>Math.hypot(l[0]-x,l[1]-z)<120))continue;lamps.push([x,z,nx,nz]);}
@@ -283,13 +291,15 @@ function buildCity(scene,_tex,W,H){const T=window.THREE;comps();const c=codes();
   mk(stone,new T.MeshLambertMaterial({map:STONE,vertexColors:true}));
   mk(plain,new T.MeshLambertMaterial({vertexColors:true}));mk(trim,new T.MeshLambertMaterial({vertexColors:true}));mk(iron,new T.MeshLambertMaterial({vertexColors:true}));mk(hedge,new T.MeshLambertMaterial({vertexColors:true}));
   /* árboles: cipreses y olivos donde no hay casa */
-  const tr=[];D.trees.forEach(([x,z,t])=>{const i=Math.floor(z/CS)*GW+Math.floor(x/CS);if(!occ[i]&&!(COMP[i]>=0&&(CT[COMP[i]]==='castle'||CT[COMP[i]]==='cat')))tr.push([x,z,t]);});
+  const tr=[];D.trees.forEach(([x,z,t])=>{const i=Math.floor(z/CS)*GW+Math.floor(x/CS);if(!occ[i]&&!walkAt(x,z)&&!(COMP[i]>=0&&(CT[COMP[i]]==='castle'||CT[COMP[i]]==='cat')))tr.push([x,z,t]);});
   CINFO.forEach((ci,id)=>{if(CT[id]!=='garden')return;ci.cells.forEach(i=>{const x=i%GW,y=(i/GW)|0;if(x%3===1&&y%3===1&&hash(x,y)>.25)tr.push([x*CS+4,y*CS+4,hash(y,x)>.6?1:0]);});});
-  const n=tr.length,cone=new T.ConeGeometry(8,86,8),ball=new T.IcosahedronGeometry(19,1),trunk=new T.CylinderGeometry(2.4,3.2,18,6);
-  const mC=new T.InstancedMesh(cone,new T.MeshLambertMaterial({color:0x2e6a2c}),n),mB=new T.InstancedMesh(ball,new T.MeshLambertMaterial({color:0x6a9a3a}),n),mT=new T.InstancedMesh(trunk,new T.MeshLambertMaterial({color:0x6b4a2a}),n);
-  const m=new T.Matrix4();let nc=0,nb=0;
-  tr.forEach(([x,z,t],i)=>{const s=.85+hash(x,z)*.4;mT.setMatrixAt(i,m.makeTranslation(x,9,z));
-    if(t)mC.setMatrixAt(nc++,m.makeScale(s,s,s).setPosition(x,40*s+5,z));else mB.setMatrixAt(nb++,m.makeScale(s,s*.9,s).setPosition(x,30,z));});
+  /* cipreses esbeltos de copa en huso y árboles redondos de varias bolas, como en la portada */
+  const n=tr.length,cyp=new T.LatheGeometry([[0,0],[5.5,4],[8,18],[8.4,34],[7,56],[4.2,76],[1.6,90],[0,96]].map(([a,b])=>new T.Vector2(a,b)),10),ball=new T.IcosahedronGeometry(13,1),trunk=new T.CylinderGeometry(2.2,3.2,22,6);
+  const mC=new T.InstancedMesh(cyp,new T.MeshLambertMaterial({color:0xffffff}),n),mB=new T.InstancedMesh(ball,new T.MeshLambertMaterial({color:0xffffff}),n*4),mT=new T.InstancedMesh(trunk,new T.MeshLambertMaterial({color:0x6b4a2a}),n);
+  const m=new T.Matrix4(),tc=new T.Color();let nc=0,nb=0;
+  tr.forEach(([x,z,t],i)=>{const s=.85+hash(x,z)*.4,v=hash(z,x);mT.setMatrixAt(i,m.makeTranslation(x,t?6:11,z));
+    if(t){mC.setMatrixAt(nc,m.makeScale(s*.9,s,s*.9).setPosition(x,4,z));mC.setColorAt(nc++,tc.setRGB(.11+v*.05,.27+v*.08,.12));}
+    else [[0,30,0,1],[-8,25,4,.75],[8,26,-3,.78],[2,37,-2,.7]].forEach(([dx,dy,dz,k],j)=>{const kk=k*s;mB.setMatrixAt(nb,m.makeScale(kk,kk*.9,kk).setPosition(x+dx*s,dy*s,z+dz*s));mB.setColorAt(nb++,tc.setRGB(.26+v*.08+j*.03,.46+v*.1+j*.04,.15+j*.02));});});
   mC.count=nc;mB.count=nb;[mC,mB,mT].forEach(o=>scene.add(o));
   return fl;}
 let STONE=null;const BANT={};
@@ -315,12 +325,12 @@ function makeView(box,o){const T=window.THREE;if(!T)return null;let R;
   if(!R.getContext())return null;
   const W=o.W,H=o.H,host=o.mode==='host';R.setPixelRatio(Math.min(host?1.5:1.5,window.devicePixelRatio||1));if('outputColorSpace'in R)R.outputColorSpace='srgb';else R.outputEncoding=T.sRGBEncoding;
   R.domElement.className='tag3d';box.appendChild(R.domElement);
-  const scene=new T.Scene();{const sk=document.createElement('canvas');sk.width=4;sk.height=256;const sg=sk.getContext('2d'),gr=sg.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#1e9be8');gr.addColorStop(.55,'#62c3f2');gr.addColorStop(1,'#d6f1fb');sg.fillStyle=gr;sg.fillRect(0,0,4,256);const st=new T.CanvasTexture(sk);if('colorSpace'in st)st.colorSpace='srgb';else st.encoding=T.sRGBEncoding;scene.background=st;}scene.fog=host?null:new T.Fog(0xd6f1fb,600,1700);
-  scene.add(new T.HemisphereLight(0xfffaf0,0xc0a070,0.78));const sun=new T.DirectionalLight(0xfff2d6,1.0);sun.position.set(-500,900,700);scene.add(sun,sun.target);
+  const scene=new T.Scene();{const sk=document.createElement('canvas');sk.width=4;sk.height=256;const sg=sk.getContext('2d'),gr=sg.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#3d8fd6');gr.addColorStop(.45,'#86c2ea');gr.addColorStop(.8,'#d8e6ee');gr.addColorStop(1,'#f7e6c4');sg.fillStyle=gr;sg.fillRect(0,0,4,256);const st=new T.CanvasTexture(sk);if('colorSpace'in st)st.colorSpace='srgb';else st.encoding=T.sRGBEncoding;scene.background=st;}scene.fog=host?null:new T.Fog(0xeee2c6,700,2300);
+  scene.add(new T.HemisphereLight(0xfff0d8,0xb88a52,0.74));const sun=new T.DirectionalLight(0xffdcaa,1.12);sun.position.set(-500,900,700);scene.add(sun,sun.target);
   const SH=!o.noShadow;if(SH){R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;sun.castShadow=true;const sz=host?2048:1024,ext=host?1250:420;sun.shadow.mapSize.set(sz,sz);
     const sc=sun.shadow.camera;sc.left=-ext;sc.right=ext;sc.top=ext;sc.bottom=-ext;sc.near=10;sc.far=3000;sun.shadow.bias=-0.0006;sun.shadow.normalBias=0.6;}
   const SUN_OFF=new T.Vector3(-420,900,520);
-  {const cc=cv(256,128),cg=cc.getContext('2d');cg.fillStyle='#fff';[[60,80,38],[110,62,48],[165,74,40],[200,88,28],[90,92,30],[140,95,34]].forEach(([x,y,r])=>{cg.beginPath();cg.arc(x,y,r,0,Math.PI*2);cg.fill();});cg.fillStyle='rgba(200,220,235,.55)';cg.fillRect(20,96,220,32);
+  {const cc=cv(256,128),cg=cc.getContext('2d');cg.fillStyle='#fff';[[60,80,38],[110,62,48],[165,74,40],[200,88,28],[90,92,30],[140,95,34]].forEach(([x,y,r])=>{cg.beginPath();cg.arc(x,y,r,0,Math.PI*2);cg.fill();});cg.fillStyle='rgba(245,222,190,.6)';cg.fillRect(20,96,220,32);
     const ct=srgb(new T.CanvasTexture(cc));for(let i=0;i<26;i++){const sp=new T.Sprite(new T.SpriteMaterial({map:ct,transparent:true,fog:false,depthWrite:false}));const a2=i/26*Math.PI*2+hash(i,4),r2=1400+hash(4,i)*1600;sp.position.set(W/2+Math.cos(a2)*r2,520+hash(i,8)*420,H/2+Math.sin(a2)*r2);const k=420+hash(i,6)*380;sp.scale.set(k,k*.5,1);scene.add(sp);}}
   if(!STONE){STONE=srgb(new T.CanvasTexture(texStone()));STONE.wrapS=STONE.wrapT=T.RepeatWrapping;}const flags=buildCity(scene,null,W,H)||[];
   if(SH)scene.traverse(m=>{if(m.isMesh){m.castShadow=!(m.geometry&&m.geometry.type==='PlaneGeometry'&&m.rotation.x!==0);m.receiveShadow=true;}});
