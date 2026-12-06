@@ -376,7 +376,7 @@ function makeView(box,o){const T=window.THREE;if(!T)return null;let R;
     itemObjs.forEach((o,i)=>{const it=list[i];o.visible=!!it;if(!it)return;const k=it[2],u=o.userData,col=ITEMC[k]||0xffffff,sz=host?44:20;if(u.k!==k){u.k=k;u.sp.material.map=itemTx(k);u.sp.material.needsUpdate=true;u.ring.material.color.set(col);u.beam.material.color.set(col);}
       const bob=Math.sin(now/260+i)*sz*.12;u.sp.scale.set(sz,sz,1);u.sp.position.set(0,sz*.85+bob,0);const rk=sz*.55*(1+Math.sin(now/180+i)*.1);u.ring.scale.set(rk,rk,1);u.ring.position.y=.8;u.beam.scale.set(sz*.18,host?160:110,sz*.18);u.beam.position.y=host?80:55;o.position.set(it[0],0,it[1]);});}
   let meHidden=false;
-  function render(ps,cn,meKey,fx,yaw,its){resize();meHidden=false;const now=performance.now(),seen={},tp=!host&&yaw!=null,ZO=tp?0:14;
+  function render(ps,cn,meKey,fx,yaw,its,pitch){pitch=Math.max(-1,Math.min(1,pitch||0));resize();meHidden=false;const now=performance.now(),seen={},tp=!host&&yaw!=null,ZO=tp?0:14;
     /* calidad automática: si el equipo va justo, se quitan las sombras y se baja la resolución */
     if(!Q.done){if(Q.last){Q.n++;Q.t+=now-Q.last;}Q.last=now;if(Q.n>=50){Q.done=true;if(Q.t/Q.n>38){R.setPixelRatio(1);R._w=0;if(R.shadowMap.enabled){R.shadowMap.enabled=false;scene.traverse(m=>{if(m.material)m.material.needsUpdate=true;});}}}}
     if(tp){if(camYaw==null)camYaw=yaw;let dy=yaw-camYaw;while(dy>Math.PI)dy-=2*Math.PI;while(dy<-Math.PI)dy+=2*Math.PI;camYaw+=dy*.2;if(cam.fov!==62){cam.fov=62;cam.near=1;cam.updateProjectionMatrix();scene.fog.near=320;scene.fog.far=1050;}}
@@ -404,7 +404,7 @@ function makeView(box,o){const T=window.THREE;if(!T)return null;let R;
     if(host){const asp=cam.aspect,k=Math.max(1,1.62/asp);cam.position.set(W/2,1850*k,H+560*k);cam.lookAt(W/2,0,H/2+30);if(SH){sun.target.position.set(W/2,0,H/2);sun.position.copy(sun.target.position).add(SUN_OFF);}}
     else if(tp){const me=meKey&&chars[meKey];if(me){camX+=(me.x-camX)*.3;camZ+=(me.y-camZ)*.3;if(!last){camX=me.x;camZ=me.y;}}
       const bx=-fx_,bz=-fz_;let dd=82;for(let t=14;t<=82;t+=4){if(!walkable(camX+bx*t,camZ+bz*t)){dd=Math.max(16,t-8);break;}}camDist+=(dd-camDist)*(dd<camDist?.5:.08);
-      const h=30+(82-camDist)*.45;cam.position.set(camX+bx*camDist,h,camZ+bz*camDist);cam.lookAt(camX+fx_*70,18,camZ+fz_*70);
+      /* mirada: hacia arriba baja un poco la cámara y apunta a los tejados; hacia abajo la sube */const h=Math.max(10,30+(82-camDist)*.45-pitch*(pitch>0?10:34));cam.position.set(camX+bx*camDist,h,camZ+bz*camDist);cam.lookAt(camX+fx_*70,18+pitch*(pitch>0?85:40),camZ+fz_*70);
       if(SH){sun.target.position.set(camX+fx_*120,0,camZ+fz_*120);sun.position.copy(sun.target.position).add(SUN_OFF);}}
     else{const me=meKey&&chars[meKey];if(me){camX+=(me.x-camX)*.15;camZ+=(me.y-camZ)*.15;if(!last){camX=me.x;camZ=me.y;}}cam.position.set(camX,165,camZ+150);cam.lookAt(camX,8,camZ-22);if(SH){sun.target.position.set(camX,0,camZ-60);sun.position.copy(sun.target.position).add(SUN_OFF);}}
     flags.forEach((f,i)=>{f.rotation.y=Math.sin(now/400+i)*.35;});last=now;R.render(scene,cam);}

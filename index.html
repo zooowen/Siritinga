@@ -1151,6 +1151,10 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
 .tagCtl{display:flex;align-items:center;justify-content:space-between;gap:12px;width:min(980px,96vw)}
 .joy{position:relative;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.25);border:3px solid rgba(255,255,255,.8);touch-action:none;flex:none}
 .joy .knob{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffd23f);box-shadow:0 4px 8px rgba(0,0,0,.35)}
+.look{display:none;position:absolute;right:12px;bottom:12px;z-index:5;width:108px;height:108px;border-radius:50%;background:rgba(40,30,20,.28);border:3px dashed rgba(255,255,255,.85);touch-action:none;flex:none;cursor:grab}
+.look.on{display:block}@media (orientation:landscape) and (max-height:500px){.look{bottom:auto;top:12px;right:auto;left:12px}}.look:active{cursor:grabbing}
+.look .knob{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#8fd3ff);box-shadow:0 4px 8px rgba(0,0,0,.35);pointer-events:none}
+.look span{position:absolute;left:0;right:0;top:4px;text-align:center;color:#fff;font-weight:800;font-size:13px;text-shadow:0 1px 2px rgba(0,0,0,.5);pointer-events:none}
 .tagTr{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;flex:1}
 .tagTr button{font-size:15px;padding:8px 12px}
 .tagQ{font-size:20px!important;padding:16px 20px!important}
@@ -1212,7 +1216,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
       <button class="btn big" onclick="goTeacher()">Soy el maestro</button>
     </div>
   </div>
-  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 124 · 06/12/2026 · Toletum: fuera los arbustos bajos que enganchaban y gráficos como la portada</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
+  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 125 · 06/12/2026 · Toletum: mando «👀 Mirar» para guiar la mirada</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
 </section>
 
 <!-- CRÉDITOS -->
@@ -1579,7 +1583,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
 <section class="screen" id="s-tag">
   <div class="tagHud"><span class="tm" id="tgTeam">Equipo</span><div class="tagEn"><div id="tgEn" style="width:50%"></div><b id="tgEnTxt">⚡ Energía</b></div><span class="tagSc" id="tgSc"></span></div>
   <div class="tagCvBox"><div class="tolWorld" id="tgWorld"></div><canvas id="tagCvS" class="tgView"></canvas><canvas id="tgMini" width="240" height="160"></canvas><div class="tagMsg" id="tgMsg"></div></div>
-  <div class="tagCtl"><div class="joy" id="tgJoy"><div class="knob" id="tgKnob"></div></div><div class="tgKeys" id="tgKeys"><span><kbd>↑</kbd> avanzar</span><span><kbd>↓</kbd> atrás</span><span><kbd>←</kbd><kbd>→</kbd> girar</span></div><div class="tagTr" id="tgTr"></div><button class="btn gold tagQ" id="tgQ">❓ Ganar energía</button></div>
+  <div class="tagCtl"><div class="joy" id="tgJoy"><div class="knob" id="tgKnob"></div></div><div class="tgKeys" id="tgKeys"><span><kbd>↑</kbd> avanzar</span><span><kbd>↓</kbd> atrás</span><span><kbd>←</kbd><kbd>→</kbd> girar</span></div><div class="tagTr" id="tgTr"></div><button class="btn gold tagQ" id="tgQ">❓ Ganar energía</button><div class="look" id="tgLook" title="Mando de la mirada: arrástralo para mirar a los lados, arriba y abajo"><div class="knob"></div><span>👀 Mirar</span></div></div>
 </section>
 
 <section class="screen" id="s-act">
@@ -4196,7 +4200,7 @@ function tolSplash(ms,src){if(document.getElementById('tolSplash'))return;const 
 function tag3dLoad(cb){if(window.TOL3D&&window.THREE){cb(true);return;}if(tag3dLoad.q){tag3dLoad.q.push(cb);return;}tag3dLoad.q=[cb];
   const done=ok=>{const q=tag3dLoad.q;tag3dLoad.q=null;q.forEach(f=>{try{f(ok);}catch(e){}});};
   const add=(src,next)=>{const sc=document.createElement('script');sc.src=src;sc.onload=next;sc.onerror=()=>done(false);document.head.appendChild(sc);};
-  add('js/three.min.js',()=>add('js/tol3d.js?v=124',()=>{if(!(window.TOL3D&&window.THREE)){done(false);return;}if(TOL3D.preload)TOL3D.preload(()=>done(true));else done(true);}));}
+  add('js/three.min.js',()=>add('js/tol3d.js?v=125',()=>{if(!(window.TOL3D&&window.THREE)){done(false);return;}if(TOL3D.preload)TOL3D.preload(()=>done(true));else done(true);}));}
 function tagPs(){const now=Date.now();return allP().map(p=>({key:p.key,name:p.name,av:p.av,team:p.team,x:p.tx||0,y:p.ty||0,fl:tagFlags(p,now)}));}
 function tagHostDraw(){const cv=$('tagCv');if(!cv||!H||H.mode!=='tag'){if(H&&H.bg)H.bg.raf=0;return;}const B=H.bg;
   if(B.v3)B.v3.render(tagPs(),B.coins,null,B.fx,null,B.items);else tagDraw(cv,tagPs(),B.coins,null,B.fx);
@@ -6399,7 +6403,9 @@ const TG_VIEW=560;/* ancho de ciudad que ve cada alumno (más pequeño = más ce
 function tgPredict(now){const mk=TG.me&&TG.me.k,sp=mk&&TG.ps[mk];if(!sp)return;if(!TG.lp)TG.lp={x:sp.x,y:sp.y};
   const dt=Math.min(.3,(now-(TG.pt||now))/1000);TG.pt=now;/* aunque el equipo vaya lento, el personaje avanza a su velocidad real */
   if(TG.v3){if(TG.yaw==null)TG.yaw=TG.me.team==='rojo'?-Math.PI/4:Math.PI*3/4;
-    if(TG.joy){const m=Math.hypot(TG.vx,TG.vy);if(m>.15&&!TG.tapV){TG.yaw+=TG.vx*dt*1.6;}}else if(!TG.tapV&&TG.vx)TG.yaw+=TG.vx*dt*2.6;}
+    if(TG.joy){const m=Math.hypot(TG.vx,TG.vy);if(m>.15&&!TG.tapV){TG.yaw+=TG.vx*dt*1.6;}}else if(!TG.tapV&&TG.vx)TG.yaw+=TG.vx*dt*2.6;
+    /* mando de la mirada: a los lados gira, arriba y abajo inclina la cámara; al soltarlo, la vista vuelve poco a poco a su altura */
+    if(TG.lx)TG.yaw+=TG.lx*dt*2.1;const pt=TG.lookOn?-TG.ly:0;TG.pitch=(TG.pitch||0)+(pt-(TG.pitch||0))*Math.min(1,dt*(TG.lookOn?8:2.5));}
   const v=tgWorldV(),fl=sp.fl||0,stop=(fl&1)||(fl&16)||(TG.me.e<=0);
   if(!stop&&(v[0]||v[1])){const n=Math.max(1,Math.ceil(dt/.03)),s=tolSpeed(fl)*dt/n;for(let i=0;i<n;i++){const[nx,ny]=tolMove(TG.lp.x,TG.lp.y,v[0]*s,v[1]*s);TG.lp.x=nx;TG.lp.y=ny;}}
   if(Math.hypot(sp.x-TG.lp.x,sp.y-TG.lp.y)>160){TG.lp.x=sp.x;TG.lp.y=sp.y;}
@@ -6408,7 +6414,7 @@ function tgLoop(){if(!$('s-tag').classList.contains('on')){TG.raf=0;return;}cons
   tgPredict(now);const mk0=TG.me&&TG.me.k;
   const ps=Object.values(TG.ps).map(p=>{const own=p.key===mk0&&TG.lp;return {key:p.key,team:p.team,fl:p.fl,name:(TG.names[p.key]||{}).n||'',av:(TG.names[p.key]||{}).av,x:own?TG.lp.x:p.px+(p.x-p.px)*a,y:own?TG.lp.y:p.py+(p.y-p.py)*a};});
   const w=$('tgWorld'),cv=$('tagCvS'),me=TG.me&&ps.find(p=>p.key===TG.me.k);
-  if(TG.v3){TG.v3.render(ps,TG.coins,TG.me&&TG.me.k,TG.fx,TG.yaw,TG.items);}
+  if(TG.v3){TG.v3.render(ps,TG.coins,TG.me&&TG.me.k,TG.fx,TG.yaw,TG.items,TG.pitch||0);}
   if(!TG.miniAt||Date.now()-TG.miniAt>66){TG.miniAt=Date.now();tgMini(ps);}
   if(!TG.v3&&w&&me){const bw=w.parentNode.clientWidth,bh=w.parentNode.clientHeight,k=bw/TG_VIEW,ww=TOL.W*k,wh=TOL.H*k;if(w._k!==k){w._k=k;w.style.width=ww+'px';w.style.height=wh+'px';}
     const tx=Math.max(0,Math.min(ww-bw,me.x*k-bw/2)),ty=Math.max(0,Math.min(wh-bh,(me.y-20)*k-bh/2));if(TG.cam==null)TG.cam=[tx,ty];TG.cam[0]+=(tx-TG.cam[0])*.18;TG.cam[1]+=(ty-TG.cam[1])*.18;w.style.transform=`translate(${-TG.cam[0]}px,${-TG.cam[1]}px)`;
@@ -6436,8 +6442,14 @@ function tgHud(){const m=TG.me;if(!m)return;const tm=$('tgTeam');tm.textContent=
   const tr=m.tr||[],key=tr.join(',');if($('tgTr').dataset.k!==key){$('tgTr').dataset.k=key;$('tgTr').innerHTML=tr.length?tr.map((k,i)=>`<button class="btn small" data-i="${i}" title="${TT[k][2]}">${TT[k][0]} ${TT[k][1]}</button>`).join(''):'<span class="hint" style="color:#fff">3 aciertos seguidos = un truco</span>';
     $('tgTr').querySelectorAll('button').forEach(b=>b.onclick=()=>{send({t:'tt',i:+b.dataset.i});b.disabled=true;});}}
 function tgTouch(){try{return matchMedia('(pointer: coarse)').matches||(navigator.maxTouchPoints>0&&!matchMedia('(pointer: fine)').matches);}catch(e){return 'ontouchstart' in window;}}
-function tgInit(){if(tgInit.done)return;tgInit.done=true;if(!tgTouch()){$('tgJoy').style.display='none';$('tgKeys').style.display='flex';}tag3dLoad(ok=>{if(!ok||TG.v3)return;const box=$('tagCvS').parentNode;const v=TOL3D.makeView(box,{mode:'stu',tex:'img/tol/mapa_s.webp',W:TOL.W,H:TOL.H});if(v){TG.v3=v;box.classList.add('is3d');v.el.addEventListener('pointerdown',e=>{const pt=v.pick(e.clientX,e.clientY),me=TG.lp||(TG.me&&TG.ps[TG.me.k]);if(!pt||!me)return;const dx=pt[0]-me.x,dy=pt[1]-me.y,m=Math.hypot(dx,dy)||1;TG.tapV=[dx/m,dy/m];TG.yaw=Math.atan2(dx,-dy);tgSend(true);clearTimeout(tgInit.t);tgInit.t=setTimeout(()=>{TG.tapV=null;tgSend(true);},Math.min(2500,m/175*1000));});
+function tgInit(){if(tgInit.done)return;tgInit.done=true;if(!tgTouch()){$('tgJoy').style.display='none';$('tgKeys').style.display='flex';}tag3dLoad(ok=>{if(!ok||TG.v3)return;const box=$('tagCvS').parentNode;const v=TOL3D.makeView(box,{mode:'stu',tex:'img/tol/mapa_s.webp',W:TOL.W,H:TOL.H});if(v){TG.v3=v;box.classList.add('is3d');const lk=$('tgLook');if(getComputedStyle(box).position==='static')box.style.position='relative';box.appendChild(lk);lk.classList.add('on');v.el.addEventListener('pointerdown',e=>{const pt=v.pick(e.clientX,e.clientY),me=TG.lp||(TG.me&&TG.ps[TG.me.k]);if(!pt||!me)return;const dx=pt[0]-me.x,dy=pt[1]-me.y,m=Math.hypot(dx,dy)||1;TG.tapV=[dx/m,dy/m];TG.yaw=Math.atan2(dx,-dy);tgSend(true);clearTimeout(tgInit.t);tgInit.t=setTimeout(()=>{TG.tapV=null;tgSend(true);},Math.min(2500,m/175*1000));});
     }});$('tgWorld').insertAdjacentHTML('afterbegin',tolTiles(false));
+  {/* mando de la mirada */const lk=$('tgLook'),kn=lk.firstElementChild;
+    const lmv=e=>{const r=lk.getBoundingClientRect();let dx=(e.clientX-r.left-r.width/2)/(r.width/2),dy=(e.clientY-r.top-r.height/2)/(r.height/2);const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m;}
+      kn.style.transform=`translate(${dx*32}px,${dy*32}px)`;TG.lx=Math.abs(dx)<.12?0:dx;TG.ly=Math.abs(dy)<.12?0:dy;};
+    const lend=()=>{TG.lookOn=false;kn.style.transform='';TG.lx=0;TG.ly=0;};
+    lk.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();TG.lookOn=true;lk.setPointerCapture(e.pointerId);lmv(e);});
+    lk.addEventListener('pointermove',e=>{if(TG.lookOn)lmv(e);});lk.addEventListener('pointerup',lend);lk.addEventListener('pointercancel',lend);lk.addEventListener('lostpointercapture',lend);}
   const joy=$('tgJoy'),knob=$('tgKnob');let act=false;
   const mv=e=>{const r=joy.getBoundingClientRect(),t=e.touches?e.touches[0]:e,cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=(t.clientX-cx)/(r.width/2),dy=(t.clientY-cy)/(r.height/2);const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m;}
     knob.style.transform=`translate(${dx*44}px,${dy*44}px)`;TG.joy=true;TG.vx=Math.abs(dx)<.15?0:dx;TG.vy=Math.abs(dy)<.15?0:dy;};
