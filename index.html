@@ -1259,7 +1259,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
       <button class="btn big" onclick="goTeacher()">Soy el maestro</button>
     </div>
   </div>
-  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 131 · 07/12/2026 · Nuevo banco de repaso RISE del estándar 5.1.1: terremotos, volcanes y montañas (92 preguntas).</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
+  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 132 · 07/12/2026 · Un dispositivo, un jugador: ya no se puede volver a entrar con otro nombre para cambiar de equipo.</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
 </section>
 
 <!-- CRÉDITOS -->
@@ -5555,12 +5555,19 @@ function hostMsg(conn,d){
     const key=norm(name);
     let p=H.players[key];
     if(p&&p.conn&&p.conn.open&&p.conn!==conn){conn.send({t:'reject',why:'Ese nombre ya está en uso. Prueba con otro.'});return;}
+    // Un dispositivo = un jugador: así nadie vuelve a entrar con otro nombre para cambiar de equipo.
+    const dev=(typeof d.dev==='string')?d.dev.slice(0,40):'';
+    if(dev&&!H.local&&!H.test){H.devs=H.devs||{};const ok=H.devs[dev],o=ok&&ok!==key&&H.players[ok];
+      if(o){const on=o.conn&&o.conn.open;
+        if(H.state==='lobby'&&!o.team&&!on){delete H.players[ok];}
+        else{conn.send({t:'reject',why:on?'Desde este dispositivo ya está jugando «'+o.name+'».':'Ya estás en la partida como «'+o.name+'». Vuelve a entrar con ese nombre y seguirás en tu equipo.'});
+          if(!on&&H.state!=='lobby')addFeed('🚫 '+esc(name)+' ha intentado entrar con otro nombre (ya jugaba como '+esc(o.name)+')');return;}}}
     if(!p){
       if(H.state==='over'){conn.send({t:'reject',why:'La partida ya ha terminado.'});return;}
       p=H.players[key]={key,name,gold:0,order:shuffle(H.qs.map((_,i)=>i)),qi:0,phase:'idle',chests:null,pend:null,right:-1,answered:0,correct:0,clues:[],cc:0,joinN:H.joinN++};
       if(H.state==='playing'&&!H.local){addFeed(esc(name)+' se ha unido a la partida');lateJoin(p);p.late=true;}
     }
-    p.av=cleanAv(d.av);p.conn=conn;
+    p.av=cleanAv(d.av);p.conn=conn;if(dev&&!H.local&&!H.test)H.devs[dev]=key;
     if(!H.local&&!H.test){
       const cls=clsById(H.cls);let rec=cls.alumnos[key];
       if(!rec)rec=cls.alumnos[key]=cleanRec({name,av:d.av,owned:d.prof&&d.prof.owned,wallet:Math.min(3000,(d.prof&&+d.prof.wallet)||0)});
@@ -6547,7 +6554,8 @@ $('joinCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('joinName').fo
 $('joinName').addEventListener('keydown',e=>{if(e.key==='Enter')joinGame();});
 $('hwStudent').addEventListener('keydown',e=>{if(e.key==='Enter')startHomework();});
 function send(m){if(P&&P.conn&&P.conn.open)P.conn.send(m);}
-function joinMsg(){return {t:'join',name:P.name,av:PROF.av,prof:{owned:PROF.owned,wallet:PROF.wallet},pend:PROF.pend};}
+function devId(){let v=store('siritingaDisp');if(!v){v=Date.now().toString(36)+Math.random().toString(36).slice(2,10);store('siritingaDisp',v);}return v;}
+function joinMsg(){return {t:'join',dev:devId(),name:P.name,av:PROF.av,prof:{owned:PROF.owned,wallet:PROF.wallet},pend:PROF.pend};}
 async function joinGame(){
   const code=$('joinCode').value.trim(), name=$('joinName').value.trim().replace(/\s+/g,' ');
   if(!/^\d{5}$/.test(code)){$('joinErr').textContent='El código tiene 5 números.';return;}
