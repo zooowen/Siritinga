@@ -386,7 +386,7 @@ h1{-webkit-text-stroke:4px var(--wood2);paint-order:stroke fill;text-shadow:0 7p
 .tpod{display:flex;justify-content:center;align-items:flex-end;gap:18px;margin:10px 0 4px;flex-wrap:wrap}
 .tpod .tp{min-width:200px;text-align:center}
 .tpod .tp b{display:block;font:400 26px "Lilita One","Baloo 2",sans-serif;color:var(--c)}
-.tpod .tp small{display:block;color:var(--muted);font-weight:700;margin-bottom:6px}
+.tpod .tp small{display:block;color:rgba(255,255,255,.88);text-shadow:0 1px 2px rgba(0,0,0,.4);font-weight:700;margin-bottom:6px}
 .tpod .tp .blk{border-radius:14px 14px 0 0;background:var(--c);color:#fff;font:400 44px "Lilita One","Baloo 2",sans-serif;display:flex;align-items:flex-start;justify-content:center;padding-top:8px;box-shadow:inset 0 -8px 0 rgba(0,0,0,.18)}
 .tpod .tp .crown{font-size:46px;display:block;animation:fwave .6s ease-in-out infinite alternate}
 .finfx p{margin:0;font-family:"Baloo 2",system-ui,sans-serif;font-weight:800;font-size:clamp(24px,3.8vw,38px);color:#fff;-webkit-text-stroke:4px var(--wood2);paint-order:stroke fill;text-shadow:0 4px 0 rgba(0,0,0,.3);animation:fstamp .7s .45s cubic-bezier(.2,1.6,.4,1) both;text-align:center;padding:0 16px}
@@ -1183,6 +1183,19 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
 .testTag{display:inline-block;background:#c9a24a;color:#fff;font-weight:900;border-radius:999px;padding:2px 12px;margin-left:8px;font-size:.8em}
 .mode .tryBtn{display:inline-block;margin-top:8px;background:#c9a24a;color:#fff;font-weight:900;border-radius:999px;padding:5px 14px;font-size:14px;box-shadow:0 3px 0 #8a6a22}.mode .tryBtn:hover{filter:brightness(1.1)}
 #testSwitch{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:2147483000;font-size:15px;padding:9px 16px;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.vbuoys{position:absolute;inset:0;pointer-events:none;z-index:1}.vbuoys i{position:absolute;top:6%;bottom:6%;width:0;border-left:3px dotted rgba(255,255,255,.55)}
+.vbuoys i b{position:absolute;top:-2px;left:-22px;width:44px;text-align:center;background:#e8492f;color:#fff;font:700 12px 'Lilita One',sans-serif;border-radius:99px;padding:1px 0;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.vbuoys i.vmeta{border-left:6px solid;border-image:repeating-linear-gradient(#fff 0 12px,#222 12px 24px) 6}.vbuoys i.vmeta b{background:#222;width:70px;left:-35px}
+.vcall{position:absolute;left:50%;top:3%;transform:translate(-50%,-140%);z-index:8;background:rgba(255,248,230,.97);border:4px solid #8a5524;border-radius:16px;padding:6px 18px;font:700 clamp(16px,2.2vw,28px) 'Lilita One',sans-serif;color:#3a2208;white-space:nowrap;transition:transform .35s cubic-bezier(.3,1.6,.5,1);box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.vcall.on{transform:translate(-50%,0)}.vcall.over{background:#fff3b0;border-color:#e0a000}.vcall.final{background:#ffdfd6;border-color:#d0452c;color:#8a1d08}
+.vcount{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:7;pointer-events:none;font:700 min(30vh,240px) 'Lilita One',sans-serif;color:rgba(255,255,255,.9);text-shadow:0 8px 0 rgba(0,0,0,.25)}
+.vcount.pop{animation:vpop .9s ease-out}@keyframes vpop{0%{transform:scale(1.6);opacity:0}25%{opacity:1}100%{transform:scale(.8);opacity:.15}}
+.vlane.lead .vpos{background:#ffe27a;transform:scale(1.15)}.vlane.lead .vboat .vship{filter:drop-shadow(0 0 10px rgba(255,230,90,.95)) drop-shadow(0 6px 4px rgba(0,40,80,.35))}
+.vrace.sprint .vboat .vship{animation-duration:.7s}.vrace.sprint{box-shadow:0 0 0 4px #e8492f,0 0 24px rgba(232,73,47,.6)}
+.vboat{transition:left 1.4s cubic-bezier(.25,.8,.3,1)}
+.tpod .tp{max-width:320px}.tcrew{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 8px;margin:0 0 8px;padding:6px;border-radius:14px;background:color-mix(in srgb,var(--c) 14%,#fff);border:2px solid var(--c)}
+.tcrew .tm{display:flex;flex-direction:column;align-items:center;width:64px}.tcrew .tav{width:44px;height:44px;display:block}.tcrew .tav svg{width:44px;height:44px}
+.tcrew em{font-style:normal;font-weight:800;font-size:13px;line-height:1.1;color:#1f1640;max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1216,7 +1229,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
       <button class="btn big" onclick="goTeacher()">Soy el maestro</button>
     </div>
   </div>
-  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 127 · 06/12/2026 · Toletum: calles más anchas y se entra directamente, sin «¡Al abordaje!»</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
+  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 128 · 07/12/2026 · Carrera vikinga con ritmo que se adapta al tiempo, adelantamientos, sprint final, cuenta atrás y foto finish; podio de equipos con sus integrantes</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
 </section>
 
 <!-- CRÉDITOS -->
@@ -4444,7 +4457,18 @@ function vikShipSVG(c,cls=''){
   </svg>`;
 }
 function vikBoat(k,cls=''){const im=IMG['drakar_'+k];if(im)return `<img class="vship ${cls}" src="${im}" alt="">`;const T=(H&&H.teams&&H.teams[k])||{};const v=VIK_TEAMS.find(x=>x[0]===k);return vikShipSVG(T.color||(v?v[2]:'#888'),cls);}
-function vikStep(p){const n=Math.max(1,allP().filter(x=>x.team===p.team).length);const aciertos=Math.max(6,(H.dur||180000)/1000/13*0.7);return 100/(n*aciertos);}  // la carrera dura todo el tiempo de la partida
+/* Ritmo adaptable: todos los aciertos valen lo mismo en cada momento (justo), pero el tamaño de la remada
+   se recalcula para que el drakar que va primero llegue a la meta justo cuando se acaba el tiempo. */
+function vikStep(p){const n=Math.max(1,allP().filter(x=>x.team===p.team).length),now=Date.now(),B=H.bg;
+  const el=Math.max(1,(now-(B.t0||now))/1000),rem=Math.max(6,((H.endsAt||now)-now)/1000),ks=Object.keys(H.teams).filter(k=>!H.teams[k].fin);
+  const base=100/Math.max(6,(H.dur||180000)/1000/13*0.7);
+  if(!ks.length)return base/n;
+  const lead=ks.reduce((a,k)=>H.teams[k].p>H.teams[a].p?k:a,ks[0]),LP=H.teams[lead].p,U=(B.u&&B.u[lead])||0;
+  const rate=(U+0.7/13*12)/(el+12);/* unidades de remada por segundo del primero (con un valor inicial prudente) */
+  let step=(99-LP)/Math.max(.4,rate*rem);
+  step=Math.max(base*.35,Math.min(base*2.2,step));
+  return step/n;}
+function vikCall(txt,kind){const B=H.bg;if(!B)return;B.call={txt,kind:kind||'',at:Date.now()};try{smSnd(kind==='over'?'cheer':kind==='final'?'drum':kind==='tick'?'tick':'yay');}catch(e){}renderPanel();}
 
 const BG={
   navidad:{
@@ -4630,14 +4654,20 @@ const BG={
 
   vikingos:{
     teams:true,desc:'Cada respuesta correcta hace remar a tu drakar. La carrera dura todo el tiempo de la partida: ¡el drakar que llegue primero a la meta gana!',
-    init(){H.bg={fx:{},order:[],won:null};Object.values(H.teams).forEach(t=>{t.p=0;t.fin=0;});allP().forEach(p=>{if(!p.team||!H.teams[p.team])p.team=vikSmallest();});vikSync();},
+    init(){H.bg={fx:{},order:[],won:null,t0:Date.now(),u:{},rank:[],said:{}};Object.values(H.teams).forEach(t=>{t.p=0;t.fin=0;});allP().forEach(p=>{if(!p.team||!H.teams[p.team])p.team=vikSmallest();});vikSync();},
     late(p){if(!p.team||!H.teams[p.team])p.team=vikSmallest();},
     answer(p,ok,right){
       if(!ok){p.phase='done';hsend(p,{t:'result',ok,right,msg:'🌊 Tu drakar se queda quieto. ¡A por la siguiente!'});return;}
       const T=H.teams[p.team],now=Date.now(),fx=H.bg.fx[p.team]||{},fast=(now-(p.qAt||now))<6000;
       let st=vikStep(p)*(fast?1.3:1);if(fx.fast>now)st*=2;if(fx.slow>now)st*=.5;
       p.gold+=gain(p,10);let msg;
-      if(T.p<100){T.p=Math.min(100,T.p+st);
+      if(T.p<100){const n0=Math.max(1,allP().filter(x=>x.team===p.team).length);H.bg.u[p.team]=(H.bg.u[p.team]||0)+(fast?1.3:1)/n0;
+        if((H.endsAt||now)-now<30000)st*=1.25;/* sprint final */
+        const before=Object.keys(H.teams).sort((a,b)=>H.teams[b].p-H.teams[a].p);T.p=Math.min(100,T.p+st);
+        const after=Object.keys(H.teams).sort((a,b)=>H.teams[b].p-H.teams[a].p),bi=before.indexOf(p.team),ai=after.indexOf(p.team);
+        if(ai<bi&&!T.fin&&T.p<100){const pass=before[ai];if(ai===0)vikCall('⚔️ ¡El '+T.name+' adelanta al '+H.teams[pass].name+' y se pone en cabeza!','over');else vikCall('🚣 ¡El '+T.name+' adelanta al '+H.teams[pass].name+'!','over');
+          allP().forEach(x=>{if(x.team===p.team)hsend(x,{t:'hit',text:ai===0?'⚔️ ¡Vuestro drakar se pone el primero!':'🚣 ¡Habéis adelantado al '+H.teams[pass].name+'!',gold:x.gold});if(x.team===pass)hsend(x,{t:'hit',text:'😱 ¡El '+T.name+' os ha adelantado! ¡A remar!',gold:x.gold});});}
+        [50,75,90].forEach(m=>{if(T.p>=m&&!H.bg.said[p.team+m]){H.bg.said[p.team+m]=1;if(after[0]===p.team&&!H.bg.said['m'+m]){H.bg.said['m'+m]=1;vikCall(m===90?'🔥 ¡El '+T.name+' ya ve la meta!':'🏳️ El '+T.name+' pasa la boya del '+m+' %','');}}});
         msg=(fast?'⚡ ¡Remada rápida! ':'🚣 ')+'Tu drakar avanza. '+pm(10);
         if(fx.fast>now)msg+='<br>🌬️ ¡Con viento a favor vais el doble de rápido!';
         if(fx.slow>now)msg+='<br>⛈️ La tormenta os frena: vais a la mitad.';
@@ -4664,15 +4694,23 @@ const BG={
         L.querySelector('.vpos').textContent=T.fin?'🏁 '+T.fin+'.º':(rank.indexOf(k)+1)+'.º';
         const crew=allP().filter(p=>p.team===k);L.querySelector('.vcrew').innerHTML=avStack(crew,22)+'<small>'+Math.round(T.p)+' %</small>';});
       const tl=$('vikTricks');if(tl){const L=H.trickLog||[];tl.innerHTML=L.length?L.map((x,j)=>`<li class="vtr ${x.k}${j===0&&now-x.at<6000?' nuevo':''}" style="--c:${(H.teams[x.team]||{}).color||'#7a5cff'}"><i>${x.i}</i><span><b>${esc(x.n)}</b><small>${esc(x.from)}${x.to?' → '+esc(x.to):x.k==='fiesta'?' → ¡para todos!':x.k==='tormenta'?' → los demás drakares':x.k==='viento'?' → su drakar':''}${x.amt?' ('+x.amt+' 🪙)':''}</small></span></li>`).join(''):'<li class="vvacio">Aquí aparecerán las fiestas, los fantasmas, los regalos y los demás trucos que se compren.</li>';}
+      {const B=H.bg,secs=Math.ceil(Math.max(0,(H.endsAt||now)-now)/1000),r1=rank[0],r2=rank[1],gap=r2?H.teams[r1].p-H.teams[r2].p:99;
+        if(!box.querySelector('.vbuoys')){const bz=document.createElement('div');bz.className='vbuoys';bz.innerHTML=[25,50,75].map(m=>`<i style="left:${7.5+m*0.875}%"><b>${m}%</b></i>`).join('')+'<i class="vmeta" style="left:95%"><b>🏁 META</b></i>';box.appendChild(bz);
+          const c=document.createElement('div');c.className='vcall';box.appendChild(c);const cd=document.createElement('div');cd.className='vcount';box.appendChild(cd);}
+        if(secs<=30&&secs>10&&!B.said.sprint){B.said.sprint=1;vikCall('⏱️ ¡Últimos 30 segundos! ¡SPRINT FINAL!','final');box.classList.add('sprint');}
+        if(secs<=45&&gap<4&&r2&&!B.said.close&&!H.teams[r1].fin){B.said.close=1;vikCall('😮 ¡Cabeza a cabeza entre el '+H.teams[r1].short+' y el '+H.teams[r2].short+'!','');}
+        const cd=box.querySelector('.vcount');if(secs<=10&&secs>0&&!B.won){if(cd.dataset.s!==String(secs)){cd.dataset.s=secs;cd.textContent=secs;cd.classList.remove('pop');void cd.offsetWidth;cd.classList.add('pop');try{smSnd('tick');}catch(e){}}}else cd.textContent='';
+        const cl=box.querySelector('.vcall');if(B.call&&now-B.call.at<3800){if(cl.dataset.at!==String(B.call.at)){cl.dataset.at=B.call.at;cl.textContent=B.call.txt;cl.className='vcall on '+B.call.kind;}}else cl.className='vcall';
+        ks.forEach(k=>{const L=box.querySelector('.vlane[data-k="'+k+'"]');L.classList.toggle('lead',k===r1&&H.teams[k].p>0);});}
       const left=Math.max(0,(H.endsAt||now)-now),bar=$('vikBar'),lt=$('vikLeft');if(bar){bar.style.width=(H.dur?Math.min(100,100-left/H.dur*100):0)+'%';lt.textContent=Math.floor(left/60000)+':'+String(Math.floor(left/1000)%60).padStart(2,'0');}
-      if(!BG.vikingos.tc)BG.vikingos.tc=setTimeout(()=>{BG.vikingos.tc=0;if(H.mode==='vikingos'&&H.state==='playing')renderPanel();},1000);
+      if(!BG.vikingos.tc)BG.vikingos.tc=setTimeout(()=>{BG.vikingos.tc=0;if(H.mode==='vikingos'&&H.state==='playing')renderPanel();},((H.endsAt||now)-now)<11000?250:1000);
       let w=box.querySelector('.vwin');if(H.bg.won&&!w){w=document.createElement('div');w.className='vwin';w.style.setProperty('--c',H.teams[H.bg.won].color);w.innerHTML=`${vikBoat(H.bg.won,'vbig')}<b>¡El ${esc(H.teams[H.bg.won].name)} gana la carrera!</b>`;box.appendChild(w);}
       if(Object.values(H.bg.fx).some(f=>f.fast>now||f.slow>now)&&!BG.vikingos.t)BG.vikingos.t=setTimeout(()=>{BG.vikingos.t=0;renderPanel();},1000);
       return null;},
     rank:()=>allP().sort((a,b)=>((H.teams[b.team]||{}).p||0)-((H.teams[a.team]||{}).p||0)||(b.gold-a.gold)),
-    end(){const ks=Object.keys(H.teams).sort((a,b)=>(H.teams[a].fin||99)-(H.teams[b].fin||99)||H.teams[b].p-H.teams[a].p),w=ks[0];
+    end(){const ks=Object.keys(H.teams).sort((a,b)=>(H.teams[a].fin||99)-(H.teams[b].fin||99)||H.teams[b].p-H.teams[a].p),w=ks[0],photo=!H.teams[w].fin&&ks[1]&&H.teams[w].p-H.teams[ks[1]].p<3;
       if(!H.bg.won)allP().forEach(p=>{if(p.team===w)p.gold+=80;});
-      return {title:'¡Gana el <span>'+H.teams[w].name+'</span>!',sub:ks.map((k,i)=>(i+1)+'.º '+H.teams[k].short+' ('+Math.round(H.teams[k].p)+' %)').join(' · '),per:p=>({title:p.team===w?'¡Vuestro drakar ha ganado la carrera!':'Ha ganado el '+H.teams[w].name})};}
+      return {title:(photo?'📸 ¡Foto finish! ':'')+'¡Gana el <span>'+H.teams[w].name+'</span>!',sub:ks.map((k,i)=>(i+1)+'.º '+H.teams[k].short+' ('+Math.round(H.teams[k].p)+' %)').join(' · '),per:p=>({title:p.team===w?'¡Vuestro drakar ha ganado la carrera!':'Ha ganado el '+H.teams[w].name})};}
   },
   domino:{
     shared:true,
@@ -6205,7 +6243,7 @@ function endGameRest(title,sub,perTitle){
   $('endMap').innerHTML=mapSVG(after,{marks:true})+'<div class="mapinfo"><span>'+msg+'</span><span>'+(nx?'Próxima parada: <b>'+nx.n+'</b> (faltan '+fmt(nx.need-after)+')':'')+'</span></div>';
   const winK=H.teams?Object.keys(H.teams).find(k=>title.includes(H.teams[k].name)):null,porEq=!!(H.teams&&Object.keys(GT).some(g=>H.teams[g]));
   if(porEq){const ks=Object.keys(H.teams).filter(k=>GT[k]).sort((a,b)=>(b===winK)-(a===winK)||GT[b].pts-GT[a].pts),hs=[190,140,110,90,80,70];
-    $('podium').innerHTML='<div class="tpod">'+ks.map((k,i)=>`<div class="tp" style="--c:${H.teams[k].color}">${k===winK?'<span class="crown">👑</span>':''}<b>${esc(H.teams[k].name)}</b><small>${GT[k].n} ${GT[k].n===1?'pirata':'piratas'} · ⭐ ${fmt(GT[k].pts)}</small><div class="blk" style="height:${hs[i]||70}px">${winK?(k===winK?1:i+1):'='}</div></div>`).join('')+'</div>';}
+    $('podium').innerHTML='<div class="tpod">'+ks.map((k,i)=>`<div class="tp" style="--c:${H.teams[k].color}">${k===winK?'<span class="crown">👑</span>':''}<b>${esc(H.teams[k].name)}</b><small>${GT[k].n} ${GT[k].n===1?'jugador':'jugadores'} · ⭐ ${fmt(GT[k].pts)}</small><div class="tcrew">${allP().filter(p=>groupOf(p)===k).sort((a,b)=>b.gold-a.gold).map(p=>`<span class="tm"><span class="tav">${avatarSVG(p.av,44)}</span><em>${esc(p.name)}</em></span>`).join('')}</div><div class="blk" style="height:${hs[i]||70}px">${winK?(k===winK?1:i+1):'='}</div></div>`).join('')+'</div>';}
   show('s-hend');if(porEq)finale((MODES[H.mode]?MODES[H.mode].name+' · ':'')+'fin de la partida',true,title);else finale(title.replace(/<[^>]+>/g,''),true);
 }
 /* ---------- laberinto griego del cíclope ---------- */
