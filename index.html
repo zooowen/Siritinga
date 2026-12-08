@@ -1259,7 +1259,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
       <button class="btn big" onclick="goTeacher()">Soy el maestro</button>
     </div>
   </div>
-  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 132 · 07/12/2026 · Un dispositivo, un jugador: ya no se puede volver a entrar con otro nombre para cambiar de equipo.</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
+  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 133 · 08/12/2026 · Botón «👥 Alumnos» para expulsar a cualquiera durante la partida (y dejar que vuelva si quieres).</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
 </section>
 
 <!-- CRÉDITOS -->
@@ -1494,7 +1494,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
   <div class="topbar">
     <div><div class="latebox">¿Llegas tarde? Entra con el código <b id="codeSmall" style="color:var(--gold);font-size:34px;letter-spacing:3px"></b></div><div style="font-size:18px;margin-top:4px" id="gameModeName"></div></div>
     <div class="timer" id="timer">0:00</div>
-    <div class="row"><button class="btn small red" id="meetBtn" style="display:none" onclick="startMeeting()">Reunión en cubierta</button><button class="btn ghost lt" onclick="endGame()">Terminar ya</button></div>
+    <div class="row"><button class="btn small red" id="meetBtn" style="display:none" onclick="startMeeting()">Reunión en cubierta</button><button class="btn ghost lt" onclick="kickOpen()">👥 Alumnos</button><button class="btn ghost lt" onclick="endGame()">Terminar ya</button></div>
   </div>
   <div class="card wide" id="modePanel" style="display:none"></div>
   <div class="cols">
@@ -5557,6 +5557,7 @@ function hostMsg(conn,d){
     if(p&&p.conn&&p.conn.open&&p.conn!==conn){conn.send({t:'reject',why:'Ese nombre ya está en uso. Prueba con otro.'});return;}
     // Un dispositivo = un jugador: así nadie vuelve a entrar con otro nombre para cambiar de equipo.
     const dev=(typeof d.dev==='string')?d.dev.slice(0,40):'';
+    if(H.banned&&(H.banned[key]||(dev&&H.bannedDev&&H.bannedDev[dev]))){conn.send({t:'reject',why:'El maestro te ha sacado de esta partida.'});return;}
     if(dev&&!H.local&&!H.test){H.devs=H.devs||{};const ok=H.devs[dev],o=ok&&ok!==key&&H.players[ok];
       if(o){const on=o.conn&&o.conn.open;
         if(H.state==='lobby'&&!o.team&&!on){delete H.players[ok];}
@@ -5579,7 +5580,7 @@ function hostMsg(conn,d){
     if(p.rec)conn.send({t:'profile',prof:p.rec,pendDone:true});
     if(H.mode==='vikingos'&&H.teams)conn.send({t:'vteams',list:vikList(),mine:p.team||null});
     if(H.state==='playing'&&!p.late){conn.send({t:'start',left:H.endsAt-Date.now()});resumePlayer(p);}
-    renderLobby();renderBoard();
+    renderLobby();renderBoard();kickRender();
     return;
   }
   const p=byConn(conn); if(!p){if(d.t!=='__ping')conn.send({t:'rejoin'});return;}
@@ -5811,6 +5812,31 @@ function renderLobby(){
 }
 function vikRandom(){if(!H||!H.teams)return;vikShuffle();renderLobby();}
 function kick(k){const p=H.players[k];if(!p)return;hsend(p,{t:'kicked'});setTimeout(()=>p.conn&&p.conn.close(),300);delete H.players[k];renderLobby();}
+/* expulsar durante la partida (y no dejar volver hasta que el maestro lo readmita) */
+function kickOpen(){if(!H)return;$('kickBox').classList.add('on');kickRender();}
+function kickClose(){$('kickBox').classList.remove('on');}
+function kickRender(){if(!H||!$('kickBox').classList.contains('on'))return;
+  const ps=allP().sort((a,b)=>a.name.localeCompare(b.name,'es'));
+  const tm=p=>{const t=H.teams&&p.team&&H.teams[p.team];return t?`<span class="kteam" style="--c:${t.color}">${esc(t.short||t.name)}</span>`:'';};
+  let h=ps.length?ps.map(p=>`<div class="kr"><span class="kdot${p.conn&&p.conn.open?'':' off'}" title="${p.conn&&p.conn.open?'Conectado':'Desconectado'}"></span><b>${esc(p.name)}</b>${tm(p)}<button class="kgo" data-k="${esc(p.key)}">Expulsar</button></div>`).join(''):'<p class="hint">No hay nadie en la partida.</p>';
+  const bn=Object.entries(H.banned||{});
+  if(bn.length)h+='<h3>Expulsados de esta partida</h3>'+bn.map(([k,n])=>`<div class="kr"><span class="kdot off"></span><b>${esc(n)}</b><button class="kgo kok" data-u="${esc(k)}">Dejar que vuelva</button></div>`).join('');
+  $('kickList').innerHTML=h;
+  $('kickList').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>kickNow(b.dataset.k));
+  $('kickList').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>kickUndo(b.dataset.u));}
+function kickNow(k){const p=H&&H.players[k];if(!p)return;
+  if(!confirm('¿Expulsar a '+p.name+' de la partida? No podrá volver a entrar hasta que tú lo permitas.'))return;
+  H.banned=H.banned||{};H.bannedDev=H.bannedDev||{};H.banned[k]=p.name;
+  Object.keys(H.devs||{}).forEach(d=>{if(H.devs[d]===k)H.bannedDev[d]=k;});
+  try{hsend(p,{t:'kicked',ban:true});}catch(e){}
+  setTimeout(()=>{try{p.conn&&p.conn.close();}catch(e){}},300);
+  delete H.players[k];
+  try{const el=document.querySelector('#cyRunners [data-k="'+CSS.escape(k)+'"]');if(el)el.remove();}catch(e){}
+  try{if(H.meeting&&H.meeting.votes)delete H.meeting.votes[k];}catch(e){}
+  try{if(H.mode==='vikingos'&&H.teams)vikSync();}catch(e){}
+  if(H.state==='lobby')renderLobby();else{addFeed('🚪 '+esc(p.name)+' ha salido de la partida');renderBoard();renderPanel();}
+  kickRender();}
+function kickUndo(k){if(!H||!H.banned)return;delete H.banned[k];Object.keys(H.bannedDev||{}).forEach(d=>{if(H.bannedDev[d]===k)delete H.bannedDev[d];});kickRender();}
 function setupPanel(){const G=BG[H.mode];
   $('modePanel').style.display=(H.mode==='saboteador'||H.mode==='bandera'||H.mode==='ciclope'||G)?'block':'none';
   if(H.mode==='ciclope')$('modePanel').innerHTML='<div class="row" style="justify-content:space-between"><h2>👁️ ¡Que viene el cíclope!</h2><span class="hint">'+H.cy.levels+' niveles hasta la salida. Toda la clase corre junta: cada acierto os hace avanzar. Quien falla o tarda se queda atrás 🐢. Si el cíclope alcanza al último, volvéis todos a la entrada.</span></div><div class="cyscene laby">'+labySVG()+'<div id="cyMarks"></div><div class="cymon" id="cyMon">'+cyclopsSVG(96)+'</div><div id="cyRunners"></div></div><div class="row" style="margin-top:10px;align-items:center;flex-wrap:nowrap"><img id="cyCarrot" alt="La zanahoria gigante" style="width:150px;border-radius:12px;flex:none"><div id="cyProg" style="flex:1"></div></div>';
@@ -6331,7 +6357,7 @@ function modeFinale(mode,title,sub,done){
   const close=()=>{if(fin)return;fin=true;T.forEach(clearTimeout);el.style.transition='opacity .6s';el.style.opacity='0';setTimeout(()=>{el.remove();done();},600);};
   el.onclick=close;later(close,7600);
 }
-function endGame(){
+function endGame(){try{kickClose();}catch(e){}
   try{Music.tension(false);}catch(e){}
   if(!H||H.state==='over')return;
   if(H.mode==='saboteador'&&!H.tarea&&!H.local&&H.galEnd!==2){if(H.galEnd===1)return;H.galEnd=1;
@@ -6689,7 +6715,7 @@ function playerMsg(d){
     if($('tricks').classList.contains('on'))renderTricks();
     if($('s-pend').classList.contains('on'))$('pendAv').innerHTML=avatarSVG(PROF.av,120);
     return;}
-  if(d.t==='kicked'){P.kicked=true;$('hud').classList.remove('on');$('joinErr').textContent='El maestro te ha sacado de la partida. Puedes volver a entrar con tu nombre de verdad.';$('joinBtn').disabled=false;show('s-join');return;}
+  if(d.t==='kicked'){P.kicked=true;$('hud').classList.remove('on');$('joinErr').textContent=d.ban?'El maestro te ha sacado de esta partida.':'El maestro te ha sacado de la partida. Puedes volver a entrar con tu nombre de verdad.';$('joinBtn').disabled=false;show('s-join');return;}
   if(d.t==='start'){trickBtnVisible(!P.hw);emoVisible(false);return;}
   if(d.t==='role'){
     // mensaje secreto: un sobre cerrado que cada alumno abre cuando nadie mira
@@ -6956,5 +6982,23 @@ function renderVikPick(){
 }
 
 </script>
+<style>
+#kickBox{position:fixed;inset:0;z-index:9000;background:rgba(5,15,30,.72);display:none;align-items:center;justify-content:center;padding:20px}
+#kickBox.on{display:flex}
+#kickBox .kb{background:#fff;color:#1f2d3d;border-radius:20px;max-width:720px;width:100%;max-height:86vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+#kickBox .kbh{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:2px solid #eef1f5}
+#kickBox .kbh h2{margin:0;font-size:24px;color:#1f2d3d}
+#kickBox .kbl{overflow:auto;padding:10px 20px 18px}
+#kickBox .kr{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #eef1f5;font-size:18px}
+#kickBox .kr b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#kickBox .kdot{width:12px;height:12px;border-radius:50%;background:#22b573;flex:none}
+#kickBox .kdot.off{background:#c3cad3}
+#kickBox .kteam{font-size:14px;color:#fff;padding:2px 10px;border-radius:12px;background:var(--c,#888)}
+#kickBox .kgo{background:#e04848;color:#fff;border:0;border-radius:12px;padding:7px 14px;font-size:16px;font-weight:700;cursor:pointer}
+#kickBox .kok{background:#22b573}
+#kickBox .kx{background:#eef1f5;border:0;border-radius:12px;padding:8px 14px;font-size:18px;cursor:pointer}
+#kickBox h3{margin:16px 0 4px;font-size:17px;color:#8a94a3}
+</style>
+<div id="kickBox" onclick="if(event.target===this)kickClose()"><div class="kb"><div class="kbh"><h2>👥 Alumnos en la partida</h2><button class="kx" onclick="kickClose()">Cerrar</button></div><div class="kbl" id="kickList"></div></div></div>
 </body>
 </html>
