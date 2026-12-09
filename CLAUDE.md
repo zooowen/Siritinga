@@ -62,12 +62,13 @@ Después de cada versión hay que actualizar los enlaces de Canvas (ver abajo).
 
 ## Enlaces de Canvas
 
-Curso 36822 en uintah.instructure.com. Hay que actualizar el `?v=N` del enlace de Siritinga en cuatro páginas:
+Curso 36822 en uintah.instructure.com. Hay que actualizar el `?v=N` del enlace de Siritinga en cinco páginas:
 
 - `ciencias-naturales`
 - `bienvenidos-a-espanol`
 - `refuerzo-de-matematicas`
 - `cajon-cultural`
+- `inicio-5-dot-o-dual` (página de Inicio 5.º DUAL, bloque «🎮 Siritinga: el juego de la clase»)
 
 La página `estandar-5-dot-1-4-las-capas-de-la-tierra` tiene además el enlace de una tarea (`#tarea=...`). Ese enlace **no** se toca al cambiar de versión.
 
@@ -75,7 +76,7 @@ La página `estandar-5-dot-1-4-las-capas-de-la-tierra` tiene además el enlace d
 
 ```js
 const tok=decodeURIComponent((document.cookie.match(/_csrf_token=([^;]+)/)||[])[1]||'');
-for(const v of ['ciencias-naturales','bienvenidos-a-espanol','refuerzo-de-matematicas','cajon-cultural']){
+for(const v of ['ciencias-naturales','bienvenidos-a-espanol','refuerzo-de-matematicas','cajon-cultural','inicio-5-dot-o-dual']){
   const q=await (await fetch('/api/v1/courses/36822/pages/'+v)).json();
   const fd=new URLSearchParams();fd.set('wiki_page[body]',q.body.replace(/zooowen\.github\.io\/Siritinga\/?\?v=\d+/gi,'zooowen.github.io/Siritinga/?v=N'));
   await fetch('/api/v1/courses/36822/pages/'+v,{method:'PUT',headers:{'X-CSRF-Token':tok,'Content-Type':'application/x-www-form-urlencoded'},body:fd});
