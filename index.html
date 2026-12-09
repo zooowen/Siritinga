@@ -201,6 +201,8 @@ input.left,.edq input{text-align:left}
 .mspr.sun span{font-size:74px;animation:sunpop 1.15s ease-out forwards;filter:drop-shadow(0 0 16px #fff6a8)}
 
 .mspr span.still{animation:none}
+.cymon.zap .cysvg{filter:drop-shadow(0 0 16px #ffe600) drop-shadow(0 0 6px #fff36b) brightness(1.15)}
+.cymon.zap::after{content:'⚡';position:absolute;right:-18px;top:-14px;font-size:38px;animation:stomp .2s infinite}
 #miniSub.rush{color:#ffd23f;font-weight:800;animation:shake .35s 3}
 .mspr.hole{width:26%;height:24%;border-radius:50%;background:radial-gradient(ellipse at 50% 70%,#3d2a14 0 55%,#6b4a24 56% 70%,transparent 71%);display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
 .mspr.hole span.up{font-size:58px;animation:popup .25s ease-out}
@@ -1285,7 +1287,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
       <button class="btn big" onclick="goTeacher()">Soy el maestro</button>
     </div>
   </div>
-  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 144 · 09/12/2026 · Cíclope: durante los minijuegos sigue avanzando y se pega a la clase (si lo hacéis mal, lo tendréis encima al terminar).</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
+  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 145 · 09/12/2026 · Cíclope: sigue avanzando durante los minijuegos y, si alguien falla 3 seguidas contestando a lo loco, se llena de energía ⚡ y corre muchísimo más.</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
 </section>
 
 <!-- CRÉDITOS -->
@@ -5792,7 +5794,12 @@ function onAnswer(p,ok){
     C.answers++;
     // cada alumno puede quedarse rezagado detrás del grupo: los fallos y las respuestas lentas le retrasan; las rápidas le hacen alcanzarlo
     const tAns=Date.now()-(p.qAt||Date.now()),lag0=p.lag||0;
-    if(!C.done){if(!ok)p.lag=lag0+5;else if(tAns<6000)p.lag=lag0-4;else if(tAns<12000)p.lag=lag0-2;else p.lag=lag0+1;p.lag=Math.max(0,Math.min(18,p.lag));}
+    if(!C.done){if(!ok)p.lag=lag0+5;else if(tAns<6000)p.lag=lag0-4;else if(tAns<12000)p.lag=lag0-2;else p.lag=lag0+1;p.lag=Math.max(0,Math.min(18,p.lag));
+      // contestar a lo loco: 3 fallos seguidos y rápidos llenan de energía al cíclope
+      if(!ok&&tAns<4000){p.rush=(p.rush||0)+1;}else p.rush=0;
+      if(p.rush>=3){p.rush=0;const now=Date.now();C.rageUntil=Math.max(C.rageUntil||0,now)+7000;C.calm=0;
+        addFeed('⚡ <b>¡El cíclope se llena de energía!</b> Alguien está contestando sin pensar…');smSnd&&smSnd('thunder');
+        hsend(p,{t:'hit',text:'⚡ Has fallado 3 seguidas sin pensar y el cíclope se ha llenado de energía. ¡Lee bien antes de contestar!'});}}
     if(ok){
       p.streak=(p.streak||0)+1;const fast=p.streak>=3;p.gold+=gain(p,fast?15:10);p.helped=(p.helped||0)+1;
       if(!C.done){
@@ -6106,7 +6113,7 @@ worst=!C.done;m.style.left=q.x/10+'%';m.style.top=q.y/4.2+'%';m.classList.toggle
     if($('cyCarrot').dataset.f!==String(fr)){$('cyCarrot').dataset.f=fr;$('cyCarrot').src=IMG['zanahoria'+fr];}
     $('cyProg').innerHTML=C.mini?`<div class="meter"><div style="width:${Math.max(0,(C.mini.until-Date.now())/150)}%;background:linear-gradient(90deg,#ffd27a,#e08a00)"></div><span>${CY_MINI_TXT[C.mini.kind||'cocos'].ic} ${CY_MINI_TXT[C.mini.kind||'cocos'].t} ${Object.values(C.mini.hits).reduce((s,x)=>s+x,0)} ${CY_MINI_TXT[C.mini.kind||'cocos'].u} · ${mmss(C.mini.until-Date.now())}</span></div>`
       :`<div class="meter"><div style="width:${n/C.every*100}%;background:linear-gradient(90deg,#9fd0ff,#2f7fe8)"></div><span>Respuestas de la clase: ${n} de ${C.every} para el próximo juego: ${(()=>{if(!C.nextMini)C.nextMini=cyPickMini(C);const X=CY_MINI_TXT[C.nextMini];return X.ic+' '+X.t.replace(/[¡!]/g,'');})()}</span></div>`;
-    $('cyMon').classList.toggle('hit',!!C.mini);$('cyMon').classList.toggle('rage',!C.mini&&C.sprintUntil>Date.now());
+    $('cyMon').classList.toggle('hit',!!C.mini);$('cyMon').classList.toggle('rage',!C.mini&&(C.sprintUntil>Date.now()||(C.rageUntil||0)>Date.now()));$('cyMon').classList.toggle('zap',!C.mini&&(C.rageUntil||0)>Date.now());
   }else if(H.mode==='bandera'){
     const t=H.teams,now=Date.now(),sh=H.lastShot&&now-H.lastShot.at<1600?H.lastShot:null,bm=H.boom&&now-H.boom.at<3200?H.boom:null;
     const prot=(k,n,sz)=>('<img src="'+IMG['band_escudo_'+k]+'" alt="" style="width:'+sz+'px">').repeat(n);
@@ -6329,11 +6336,12 @@ function cyStep(){
     let mul=1;if(now>C.calm)mul+=Math.max(0,gap-6)/5;
     if(gap<3)mul*=0.75;   // cuando ya os tiene encima, aprieta un poco menos: tensión, pero no atrapa cada dos por tres
     if(C.sprintUntil>now)mul*=1.9;
+    if((C.rageUntil||0)>now)mul=Math.max(mul,1)*2.6;   // ⚡ energía extra por respuestas a lo loco
     else if(!C.mini&&now>C.nextSprint&&now>C.calm&&gap>4){C.sprintUntil=now+5000;C.nextSprint=now+(H.tarea?25000:40000)+Math.random()*20000;
       addFeed('👃 <b>¡El cíclope os ha olido y echa a correr!</b>');smSnd&&smSnd('thunder');
       allP().forEach(p=>hsend(p,{t:'hit',text:'👃 ¡El cíclope os ha olido y echa a correr! ¡Contestad rápido!'}));}
     if(gap>16&&now>C.calm&&now-C.farAt>15000){C.farAt=now;addFeed('👣 El cíclope acelera el paso: ¡no os confiéis!');}
-    C.cyp+=base*Math.min(4,mul)*dt;
+    C.cyp+=base*Math.min((C.rageUntil||0)>now?6:4,mul)*dt;
     if(now<C.calm)C.cyp=Math.min(C.cyp,rear-0.5);  // durante el respiro (tras un minijuego o un nivel) no atrapa, aunque esté pegado
     if(C.cyp>=rear){
       const who=last&&last.lag?last.name:'';
