@@ -636,7 +636,9 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
 .shelfempty{color:#f3dfae;font-size:15px;padding:12px 6px 24px;text-align:center;width:100%}
 
 /* laberinto griego */
-.cyscene.laby{height:auto;aspect-ratio:1000/420;background:#e9d6a6}
+.cyscene.laby{height:auto;aspect-ratio:1000/420;background:#e9d6a6;width:min(100%,calc(62vh*2.38));margin:0 auto}
+.cyscene.laby.img{aspect-ratio:16/9;width:min(100%,calc(62vh*1.778));background:#e9d6a6 center/100% 100% no-repeat}
+.cyscene.laby.img .labysvg{display:none}
 .labysvg{position:absolute;inset:0;width:100%;height:100%}
 .laby .cyrun{transform:translate(-50%,-92%)}
 .laby .cyrun .runbody img{height:52px}
@@ -1267,7 +1269,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
       <button class="btn big" onclick="goTeacher()">Soy el maestro</button>
     </div>
   </div>
-  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 137 · 08/12/2026 · Podios sin cuadros alrededor de los personajes; el cíclope empieza más cerca.</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
+  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 138 · 08/12/2026 · Cíclope: cinco laberintos nuevos (serpentina, espiral, zigzag, cruces y doble bucle); cada nivel estrena uno y cuantos más minutos, más laberintos.</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
 </section>
 
 <!-- CRÉDITOS -->
@@ -5988,7 +5990,10 @@ function renderPanel(){
   }else if(H.mode==='ciclope'){
     const C=H.cy,ps=allP(),OFF=30,lv=cyLevel(C),B0=(lv-1)*C.L,F=v=>Math.max(0,Math.min(1,(v-B0+OFF)/(C.L+OFF)));  // se ve solo el nivel en el que está la clase: así el cíclope avanza a ojos vista
     const box=$('cyRunners');
-    if(box.dataset.lv!==String(lv)+(C.done?'d':'')){box.dataset.lv=String(lv)+(C.done?'d':'');const q=labyPt(1);$('cyMarks').innerHTML=`<div class="cylv cyexit" style="left:${q.x/10}%;top:${q.y/4.2}%"><b>${C.done?'🏛️':lv<C.levels?'🚪':'🏛️'}</b></div><div class="cylvbadge">Nivel ${lv} de ${C.levels}${lv<C.levels?'':' · ¡la salida!'}</div>`;}
+    if(box.dataset.lv!==String(lv)+(C.done?'d':'')){box.dataset.lv=String(lv)+(C.done?'d':'');
+      const mz=LABYS[(C.mazes||[])[lv-1]]||LABYS.orig,sc=box.parentNode;labySet(mz.pts);
+      sc.classList.toggle('img',!!mz.img);sc.style.backgroundImage=mz.img?'url('+mz.img+')':'';
+      const q=labyPt(1);$('cyMarks').innerHTML=(mz.img?'':`<div class="cylv cyexit" style="left:${q.x/10}%;top:${q.y/4.2}%"><b>${C.done?'🏛️':lv<C.levels?'🚪':'🏛️'}</b></div>`)+`<div class="cylvbadge">Nivel ${lv} de ${C.levels}${lv<C.levels?'':' · ¡la salida!'}</div>`;}
     let worst=null;
     ps.forEach((p,i)=>{let el=box.querySelector('[data-k="'+CSS.escape(p.key)+'"]');
       if(!el){el=document.createElement('div');el.className='cyrun';el.dataset.k=p.key;box.appendChild(el);}
@@ -6202,7 +6207,8 @@ function checkSab(){
 function cyLevels(durMs){const m=durMs/60000;return Math.max(2,Math.min(10,Math.round(m*0.55)));}
 function cyLevel(p){return Math.min(H.cy.levels,Math.floor((p.pos||0)/H.cy.L)+1);}
 function cyInit(){
-  H.cy={L:60,levels:H.tarea?Math.max(2,Math.min(6,Math.round(H.n/6))):cyLevels(H.dur),answers:0,every:H.tarea?10:30,finished:0,mini:null,last:Date.now(),start:Date.now(),gapAt:0,pos:0,cyp:-18,done:false,caught:0,warnAt:0,calm:Date.now()+4000,miniN:0,sprintUntil:0,nextSprint:Date.now()+(H.tarea?20000:35000),farAt:0};
+  H.cy={L:60,levels:H.tarea?Math.max(2,Math.min(6,Math.round(H.n/6))):cyLevels(H.dur),answers:0,mazes:null,every:H.tarea?10:30,finished:0,mini:null,last:Date.now(),start:Date.now(),gapAt:0,pos:0,cyp:-18,done:false,caught:0,warnAt:0,calm:Date.now()+4000,miniN:0,sprintUntil:0,nextSprint:Date.now()+(H.tarea?20000:35000),farAt:0};
+  H.cy.mazes=cyMazes(H.cy.levels);H.cy.mazes.forEach(k=>{if(LABYS[k].img){const im=new Image();im.src=LABYS[k].img;}});
   allP().forEach(p=>{p.streak=0;p.caughtN=0;p.lag=0;});cySync();
 }
 /* toda la clase corre junta: cada alumno refleja la posición del grupo */
@@ -6443,8 +6449,20 @@ function endGameRest(title,sub,perTitle){
   show('s-hend');if(H.local)finale(title.replace(/<[^>]+>/g,''),true);
 }
 /* ---------- laberinto griego del cíclope ---------- */
-const LABY=[[70,372],[930,372],[930,272],[70,272],[70,172],[930,172],[930,84],[955,84]];
-const LABY_LEN=(()=>{let s=0;const L=[0];for(let k=1;k<LABY.length;k++){s+=Math.hypot(LABY[k][0]-LABY[k-1][0],LABY[k][1]-LABY[k-1][1]);L.push(s);}return L;})();
+let LABY=[[70,372],[930,372],[930,272],[70,272],[70,172],[930,172],[930,84],[955,84]],LABY_LEN=[0];
+function labySet(pts){LABY=pts;let s=0;const L=[0];for(let k=1;k<pts.length;k++){s+=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);L.push(s);}LABY_LEN=L;}
+labySet(LABY);
+/* laberintos del cíclope: el dibujado en SVG y cinco ilustrados (1920×1080); el camino va por la línea de puntos */
+const LABY_PX=a=>a.map(([x,y])=>[x*1000/1920,y*420/1080]);
+const LABYS={
+  orig:{pts:LABY},
+  serpentina:{img:'img/laby/serpentina.webp',pts:LABY_PX([[186,940],[1734,940],[1734,780],[186,780],[186,620],[1734,620],[1734,460],[186,460],[186,300],[1650,300]])},
+  espiral:{img:'img/laby/espiral.webp',pts:LABY_PX([[186,940],[1734,940],[1734,300],[186,300],[186,780],[1390,780],[1390,460],[530,460],[530,620],[975,620]])},
+  zigzag:{img:'img/laby/zigzag.webp',pts:LABY_PX([[186,940],[186,300],[530,300],[530,940],[874,940],[874,300],[1218,300],[1218,940],[1562,940],[1562,300],[1660,300]])},
+  cruces:{img:'img/laby/cruces.webp',pts:LABY_PX([[186,940],[702,940],[702,780],[358,780],[358,620],[1046,620],[1046,940],[1734,940],[1734,620],[1390,620],[1390,460],[874,460],[874,300],[1660,300]])},
+  doble:{img:'img/laby/doble.webp',pts:LABY_PX([[186,940],[186,620],[530,620],[530,300],[1046,300],[1046,460],[702,460],[702,780],[1218,780],[1218,300],[1562,300],[1562,620],[1734,620],[1734,890]])}};
+// según el tiempo de la partida hay más o menos niveles: cada nivel estrena laberinto y el último es siempre el doble bucle
+function cyMazes(n){if(n<=1)return['orig'];const pool=['orig','espiral','zigzag','cruces','serpentina'],out=[];for(let k=0;k<n-1;k++)out.push(pool[k%pool.length]);out.push('doble');return out;}
 function labyPt(f){
   const T=LABY_LEN[LABY_LEN.length-1],d=Math.max(0,Math.min(1,f))*T;let k=1;while(k<LABY.length-1&&LABY_LEN[k]<d)k++;
   const a=LABY[k-1],b=LABY[k],t=(d-LABY_LEN[k-1])/((LABY_LEN[k]-LABY_LEN[k-1])||1);
