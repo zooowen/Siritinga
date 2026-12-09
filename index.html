@@ -201,6 +201,7 @@ input.left,.edq input{text-align:left}
 .mspr.sun span{font-size:74px;animation:sunpop 1.15s ease-out forwards;filter:drop-shadow(0 0 16px #fff6a8)}
 
 .mspr span.still{animation:none}
+#miniSub.rush{color:#ffd23f;font-weight:800;animation:shake .35s 3}
 .mspr.hole{width:26%;height:24%;border-radius:50%;background:radial-gradient(ellipse at 50% 70%,#3d2a14 0 55%,#6b4a24 56% 70%,transparent 71%);display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
 .mspr.hole span.up{font-size:58px;animation:popup .25s ease-out}
 @keyframes popup{from{transform:translateY(70%)}to{transform:none}}
@@ -1284,7 +1285,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
       <button class="btn big" onclick="goTeacher()">Soy el maestro</button>
     </div>
   </div>
-  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 143 · 09/12/2026 · Nuevo banco de Lengua: rimas consonantes y asonantes (78 preguntas fáciles).</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
+  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 144 · 09/12/2026 · Cíclope: durante los minijuegos sigue avanzando y se pega a la clase (si lo hacéis mal, lo tendréis encima al terminar).</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
 </section>
 
 <!-- CRÉDITOS -->
@@ -6315,7 +6316,13 @@ function cySendGap(p){if(p.pos==null)return;hsend(p,{t:'gap',gap:Math.round(p.po
 function cyLast(){const ps=allP().filter(p=>p.conn||H.local);if(!ps.length)return null;return ps.reduce((a,b)=>(b.lag||0)>(a.lag||0)?b:a);}
 function cyStep(){
   const C=H.cy,now=Date.now(),dt=Math.min(1,(now-C.last)/1000);C.last=now;
-  if(C.mini){if(now>=C.mini.until)endMini();return;}
+  if(C.mini){
+    // durante el minijuego el cíclope sigue caminando hacia la clase (sin carreras y sin atraparla: se queda pegado detrás, metiendo prisa)
+    if(!C.done){const last=cyLast(),rear=C.pos-((last&&last.lag)||0),gap=rear-C.cyp,lv=cyLevel(C),base=Math.min(1.1,0.6+0.08*(lv-1));
+      C.cyp=Math.min(rear-1.5,C.cyp+base*(1.15+Math.max(0,gap-6)/8)*dt);
+      if(gap<3.5&&!C.mini.warned){C.mini.warned=1;addFeed('😱 <b>¡El cíclope sigue avanzando!</b> ¡Más rápido, que os pilla!');
+        allP().forEach(p=>hsend(p,{t:'minirush'}));}}
+    if(now>=C.mini.until)endMini();return;}
   if(!C.done&&allP().some(p=>p.conn||H.local)){
     const lv=cyLevel(C),last=cyLast(),rear=C.pos-((last&&last.lag)||0),gap=rear-C.cyp,base=Math.min(1.1,0.6+0.08*(lv-1));
     // el cíclope no se queda atrás: cuanto más os alejáis, más deprisa os persigue (salvo unos segundos de respiro tras subir de nivel o los cocos)
@@ -6327,6 +6334,7 @@ function cyStep(){
       allP().forEach(p=>hsend(p,{t:'hit',text:'👃 ¡El cíclope os ha olido y echa a correr! ¡Contestad rápido!'}));}
     if(gap>16&&now>C.calm&&now-C.farAt>15000){C.farAt=now;addFeed('👣 El cíclope acelera el paso: ¡no os confiéis!');}
     C.cyp+=base*Math.min(4,mul)*dt;
+    if(now<C.calm)C.cyp=Math.min(C.cyp,rear-0.5);  // durante el respiro (tras un minijuego o un nivel) no atrapa, aunque esté pegado
     if(C.cyp>=rear){
       const who=last&&last.lag?last.name:'';
       C.caught++;C.pos=(cyLevel(C)-1)*C.L;C.cyp=C.pos-10;C.calm=now+5000;C.sprintUntil=0;
@@ -6963,6 +6971,7 @@ function playerMsg(d){
     b.style.background=g>25?'#22b573':g>10?'#e08a00':'#ef4b5f';
     b.textContent=lv+(g>25?'👁️ El cíclope está lejos: '+g+' pasos':g>10?'👁️ ¡Cuidado! El cíclope está a '+g+' pasos':'👁️ ¡Corre! El cíclope está a '+g+' pasos')+(d.lag?' · 🐢 vas '+d.lag+' por detrás del grupo':'');b.classList.toggle('panic',g<=6);return;}
   if(d.t==='mini'){startMiniClient(d.secs,d.kind);return;}
+  if(d.t==='minirush'){const t=$('miniSub');if(t){t.textContent='😱 ¡El cíclope está a punto de pillaros! ¡Más rápido!';t.classList.add('rush');try{navigator.vibrate&&navigator.vibrate([80,60,80]);}catch(_){}}return;}
   if(d.t==='caught'){setGold(d.gold);$('cyAlertArt').innerHTML=cyclopsSVG(200);$('cyAlertTxt').textContent=(d.group?(d.who?(d.who===P.name?'¡Te ha atrapado a ti, que ibas el último! ':'¡Ha atrapado a '+d.who+', que iba el último! ')+'Volvéis todos a la entrada del laberinto':'¡Ha atrapado a la clase! Volvéis todos a la entrada del laberinto'):'Vuelves al principio del nivel '+d.level)+(d.lose?' y pierdes '+d.lose+' doblones':'')+'. ¡Corred otra vez!';
     const al=$('cyAlert');al.classList.add('on');clearTimeout(al.h);al.h=setTimeout(()=>al.classList.remove('on'),2600);return;}
   if(d.t==='hit'){if(d.gold!=null)setGold(d.gold);if(d.text)toast(d.text,3500);return;}
@@ -7006,7 +7015,7 @@ function startMiniClient(secs,kind){
   kind=CY_MINI_TXT[kind]?kind:'cocos';const X=CY_MINI_TXT[kind];
   clearInterval(MINI&&MINI.t);clearInterval(MINI&&MINI.s);clearInterval(MINI&&MINI.g);
   MINI={n:0,left:secs};$('miniCount').textContent='0';$('miniTime').textContent=secs;
-  $('miniTitle').textContent=X.ic+' '+X.t;$('miniSub').textContent=X.sub;$('miniIc').textContent=X.ic;
+  $('miniTitle').textContent=X.ic+' '+X.t;$('miniSub').textContent=X.sub;$('miniSub').classList.remove('rush');$('miniIc').textContent=X.ic;
   const ar=$('miniArena'),tg=$('miniTarget');ar.querySelectorAll('.mspr').forEach(e=>e.remove());
   const add=k=>{if(!MINI||MINI.left<=0)return;MINI.n=Math.max(0,MINI.n+k);$('miniCount').textContent=MINI.n;};
   const pop=(x,y,t)=>{const f=document.createElement('div');f.className='coco';f.textContent=t;f.style.left=x;f.style.top=y;ar.appendChild(f);setTimeout(()=>f.remove(),600);};
