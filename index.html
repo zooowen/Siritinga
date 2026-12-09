@@ -1269,7 +1269,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
       <button class="btn big" onclick="goTeacher()">Soy el maestro</button>
     </div>
   </div>
-  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 138 · 08/12/2026 · Cíclope: cinco laberintos nuevos (serpentina, espiral, zigzag, cruces y doble bucle); cada nivel estrena uno y cuantos más minutos, más laberintos.</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
+  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 139 · 08/12/2026 · Cíclope: cuatro laberintos más con tiempo animado (nevada, lluvia, viento y niebla); los del medio salen al azar.</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
 </section>
 
 <!-- CRÉDITOS -->
@@ -6460,9 +6460,13 @@ const LABYS={
   espiral:{img:'img/laby/espiral.webp',pts:LABY_PX([[186,940],[1734,940],[1734,300],[186,300],[186,780],[1390,780],[1390,460],[530,460],[530,620],[975,620]])},
   zigzag:{img:'img/laby/zigzag.webp',pts:LABY_PX([[186,940],[186,300],[530,300],[530,940],[874,940],[874,300],[1218,300],[1218,940],[1562,940],[1562,300],[1660,300]])},
   cruces:{img:'img/laby/cruces.webp',pts:LABY_PX([[186,940],[702,940],[702,780],[358,780],[358,620],[1046,620],[1046,940],[1734,940],[1734,620],[1390,620],[1390,460],[874,460],[874,300],[1660,300]])},
+  nevada:{img:'img/laby/nevada.webp',pts:LABY_PX([[186,940],[530,940],[530,620],[186,620],[186,300],[874,300],[874,780],[1390,780],[1390,460],[1734,460],[1734,370]])},
+  lluvia:{img:'img/laby/lluvia.webp',pts:LABY_PX([[186,915],[186,460],[702,460],[702,940],[1390,940],[1390,620],[1046,620],[1046,300],[1734,300],[1734,720]])},
+  viento:{img:'img/laby/viento.webp',pts:LABY_PX([[186,940],[874,940],[874,620],[530,620],[530,300],[1218,300],[1218,460],[1562,460],[1562,780],[1218,780],[1218,940],[1660,940]])},
+  niebla:{img:'img/laby/niebla.webp',pts:LABY_PX([[186,940],[358,940],[358,460],[874,460],[874,780],[702,780],[702,940],[1562,940],[1562,460],[1218,460],[1218,300],[1660,300]])},
   doble:{img:'img/laby/doble.webp',pts:LABY_PX([[186,940],[186,620],[530,620],[530,300],[1046,300],[1046,460],[702,460],[702,780],[1218,780],[1218,300],[1562,300],[1562,620],[1734,620],[1734,890]])}};
-// según el tiempo de la partida hay más o menos niveles: cada nivel estrena laberinto y el último es siempre el doble bucle
-function cyMazes(n){if(n<=1)return['orig'];const pool=['orig','espiral','zigzag','cruces','serpentina'],out=[];for(let k=0;k<n-1;k++)out.push(pool[k%pool.length]);out.push('doble');return out;}
+// según el tiempo de la partida hay más o menos niveles: cada nivel estrena laberinto (los del medio, al azar), el primero es el de siempre y el último el doble bucle
+function cyMazes(n){if(n<=1)return['orig'];const pool=['espiral','zigzag','cruces','serpentina','nevada','lluvia','viento','niebla'].sort(()=>Math.random()-.5),out=['orig'];for(let k=0;k<n-2;k++)out.push(pool[k%pool.length]);out.push('doble');return out;}
 function labyPt(f){
   const T=LABY_LEN[LABY_LEN.length-1],d=Math.max(0,Math.min(1,f))*T;let k=1;while(k<LABY.length-1&&LABY_LEN[k]<d)k++;
   const a=LABY[k-1],b=LABY[k],t=(d-LABY_LEN[k-1])/((LABY_LEN[k]-LABY_LEN[k-1])||1);
