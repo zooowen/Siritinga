@@ -1269,7 +1269,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
       <button class="btn big" onclick="goTeacher()">Soy el maestro</button>
     </div>
   </div>
-  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 139 · 08/12/2026 · Cíclope: cuatro laberintos más con tiempo animado (nevada, lluvia, viento y niebla); los del medio salen al azar.</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
+  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 140 · 08/12/2026 · Cíclope pegado a la clase: empieza muy cerca y, si se falla, os alcanza; si os atrapa, volvéis a la entrada del laberinto en el que estáis.</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
 </section>
 
 <!-- CRÉDITOS -->
@@ -5704,7 +5704,7 @@ function onAnswer(p,ok){
         const lv0=cyLevel(C);C.pos=Math.min(C.levels*C.L,C.pos+step);const lv1=cyLevel(C);
         msg=(fast?'🔥 ¡Racha de '+p.streak+'! ':'🏃 ')+'¡Tu clase avanza por el laberinto!';
         if(C.pos>=C.levels*C.L){C.done=true;C.finished=1;allP().forEach(x=>{x.gold+=100;hsend(x,{t:'hit',text:'🏛️ ¡Habéis encontrado la salida del laberinto! '+pm(100)+' para todos',gold:x.gold});});msg+='<br>🏛️ <b>¡Toda la clase ha escapado del cíclope!</b>';addFeed('🏛️ <b>¡La clase ha encontrado la salida del laberinto!</b>');}
-        else if(lv1>lv0){C.cyp=Math.min(C.cyp,(lv1-1)*C.L-18);C.calm=Date.now()+5000;msg+='<br>⭐ <b>¡Nivel '+lv0+' superado!</b> La clase está en el nivel '+lv1+' de '+C.levels+'.';addFeed('⭐ La clase llega al nivel '+lv1);}
+        else if(lv1>lv0){C.cyp=Math.min(C.cyp,(lv1-1)*C.L-9);C.calm=Date.now()+5000;msg+='<br>⭐ <b>¡Nivel '+lv0+' superado!</b> La clase está en el nivel '+lv1+' de '+C.levels+'.';addFeed('⭐ La clase llega al nivel '+lv1);}
         cySync();
       }else msg='🏛️ Ya habéis salido del laberinto. ¡Sigue sumando oro!';
     }else p.streak=0;
@@ -5988,7 +5988,7 @@ function renderPanel(){
     <div class="meter"><div style="width:${trip}%;background:linear-gradient(90deg,#7ee2a8,#22b573)"></div><span>Viaje a Siritinga: ${Math.floor(trip)} % · si llegáis con saboteadores a bordo, ganan ellos</span></div>
     <div class="meter" style="margin-top:8px"><div style="width:${H.water}%;background:linear-gradient(90deg,#9fd0ff,#2f7fe8)"></div><span>Agua en la bodega: ${Math.floor(H.water)} % · al 100 % el galeón se hunde</span></div>`;
   }else if(H.mode==='ciclope'){
-    const C=H.cy,ps=allP(),OFF=30,lv=cyLevel(C),B0=(lv-1)*C.L,F=v=>Math.max(0,Math.min(1,(v-B0+OFF)/(C.L+OFF)));  // se ve solo el nivel en el que está la clase: así el cíclope avanza a ojos vista
+    const C=H.cy,ps=allP(),OFF=14,lv=cyLevel(C),B0=(lv-1)*C.L,F=v=>Math.max(0,Math.min(1,(v-B0+OFF)/(C.L+OFF)));  // se ve solo el nivel en el que está la clase: así el cíclope avanza a ojos vista
     const box=$('cyRunners');
     if(box.dataset.lv!==String(lv)+(C.done?'d':'')){box.dataset.lv=String(lv)+(C.done?'d':'');
       const mz=LABYS[(C.mazes||[])[lv-1]]||LABYS.orig,sc=box.parentNode;labySet(mz.pts);
@@ -6003,7 +6003,8 @@ function renderPanel(){
       const q=labyPt(F(p.pos||0)),along=((i%7)-3)*16*(q.dx<0?1:-1)+(i%7===3?0:0),across=((Math.floor(i/7)%3)-1)*12;
       el.style.left=`calc(${q.x/10}% + ${q.dir?across:along}px)`;el.style.top=`calc(${q.y/4.2}% + ${q.dir?along:across}px)`;el.classList.toggle('left',q.dx<0);
       el.style.zIndex=10+Math.round(q.y/10);el.style.opacity=p.conn?1:.4;});
-    {const m=$('cyMon'),q=labyPt(F(C.cyp-3));worst=!C.done;m.style.left=q.x/10+'%';m.style.top=q.y/4.2+'%';m.classList.toggle('left',q.dx<0);m.style.opacity=worst?1:.5;}
+    {const lst=cyLast(),rr=C.pos-((lst&&lst.lag)||0),m=$('cyMon'),q=labyPt(F(rr-Math.max(0,rr-C.cyp)*0.6-1));  // en pantalla se dibuja un poco más pegado, para que se le sienta detrás
+worst=!C.done;m.style.left=q.x/10+'%';m.style.top=q.y/4.2+'%';m.classList.toggle('left',q.dx<0);m.style.opacity=worst?1:.5;}
     const n=C.answers%C.every,fr=C.mini?7:Math.min(6,Math.floor(n/C.every*7));
     if($('cyCarrot').dataset.f!==String(fr)){$('cyCarrot').dataset.f=fr;$('cyCarrot').src=IMG['zanahoria'+fr];}
     $('cyProg').innerHTML=C.mini?`<div class="meter"><div style="width:${Math.max(0,(C.mini.until-Date.now())/150)}%;background:linear-gradient(90deg,#ffd27a,#e08a00)"></div><span>${CY_MINI_TXT[C.mini.kind||'cocos'].ic} ${CY_MINI_TXT[C.mini.kind||'cocos'].t} ${Object.values(C.mini.hits).reduce((s,x)=>s+x,0)} ${CY_MINI_TXT[C.mini.kind||'cocos'].u} · ${mmss(C.mini.until-Date.now())}</span></div>`
@@ -6207,7 +6208,7 @@ function checkSab(){
 function cyLevels(durMs){const m=durMs/60000;return Math.max(2,Math.min(10,Math.round(m*0.55)));}
 function cyLevel(p){return Math.min(H.cy.levels,Math.floor((p.pos||0)/H.cy.L)+1);}
 function cyInit(){
-  H.cy={L:60,levels:H.tarea?Math.max(2,Math.min(6,Math.round(H.n/6))):cyLevels(H.dur),answers:0,mazes:null,every:H.tarea?10:30,finished:0,mini:null,last:Date.now(),start:Date.now(),gapAt:0,pos:0,cyp:-18,done:false,caught:0,warnAt:0,calm:Date.now()+4000,miniN:0,sprintUntil:0,nextSprint:Date.now()+(H.tarea?20000:35000),farAt:0};
+  H.cy={L:60,levels:H.tarea?Math.max(2,Math.min(6,Math.round(H.n/6))):cyLevels(H.dur),answers:0,mazes:null,every:H.tarea?10:30,finished:0,mini:null,last:Date.now(),start:Date.now(),gapAt:0,pos:0,cyp:-9,done:false,caught:0,warnAt:0,calm:Date.now()+4000,miniN:0,sprintUntil:0,nextSprint:Date.now()+(H.tarea?20000:35000),farAt:0};
   H.cy.mazes=cyMazes(H.cy.levels);H.cy.mazes.forEach(k=>{if(LABYS[k].img){const im=new Image();im.src=LABYS[k].img;}});
   allP().forEach(p=>{p.streak=0;p.caughtN=0;p.lag=0;});cySync();
 }
@@ -6222,20 +6223,20 @@ function cyStep(){
   if(!C.done&&allP().some(p=>p.conn||H.local)){
     const lv=cyLevel(C),last=cyLast(),rear=C.pos-((last&&last.lag)||0),gap=rear-C.cyp,base=Math.min(1.1,0.6+0.08*(lv-1));
     // el cíclope no se queda atrás: cuanto más os alejáis, más deprisa os persigue (salvo unos segundos de respiro tras subir de nivel o los cocos)
-    let mul=1;if(now>C.calm)mul+=Math.max(0,gap-12)/10;
-    if(gap<8)mul*=0.8;   // cuando ya os tiene encima, aprieta un poco menos: tensión, pero no atrapa cada dos por tres
+    let mul=1;if(now>C.calm)mul+=Math.max(0,gap-6)/5;
+    if(gap<3)mul*=0.75;   // cuando ya os tiene encima, aprieta un poco menos: tensión, pero no atrapa cada dos por tres
     if(C.sprintUntil>now)mul*=1.9;
-    else if(now>C.nextSprint&&now>C.calm&&gap>7){C.sprintUntil=now+5000;C.nextSprint=now+(H.tarea?25000:40000)+Math.random()*20000;
+    else if(now>C.nextSprint&&now>C.calm&&gap>4){C.sprintUntil=now+5000;C.nextSprint=now+(H.tarea?25000:40000)+Math.random()*20000;
       addFeed('👃 <b>¡El cíclope os ha olido y echa a correr!</b>');smSnd&&smSnd('thunder');
       allP().forEach(p=>hsend(p,{t:'hit',text:'👃 ¡El cíclope os ha olido y echa a correr! ¡Contestad rápido!'}));}
-    if(gap>30&&now>C.calm&&now-C.farAt>15000){C.farAt=now;addFeed('👣 El cíclope acelera el paso: ¡no os confiéis!');}
+    if(gap>16&&now>C.calm&&now-C.farAt>15000){C.farAt=now;addFeed('👣 El cíclope acelera el paso: ¡no os confiéis!');}
     C.cyp+=base*Math.min(4,mul)*dt;
     if(C.cyp>=rear){
       const who=last&&last.lag?last.name:'';
-      C.caught++;C.pos=0;C.cyp=-18;C.calm=now+5000;C.sprintUntil=0;
+      C.caught++;C.pos=(cyLevel(C)-1)*C.L;C.cyp=C.pos-10;C.calm=now+5000;C.sprintUntil=0;
       allP().forEach(p=>{const lose=Math.floor(p.gold*0.1);p.gold-=lose;p.streak=0;p.lag=0;hsend(p,{t:'caught',lose,gold:p.gold,group:true,who});});
       addFeed('👁️ <b>¡El cíclope ha atrapado '+(who?'a '+esc(who)+' y a toda la clase':'a la clase')+'!</b> Volvéis a la entrada del laberinto');
-    }else if(rear-C.cyp<6&&now-C.warnAt>8000&&last){C.warnAt=now;
+    }else if(rear-C.cyp<4&&now-C.warnAt>8000&&last){C.warnAt=now;
       addFeed('😱 <b>¡El cíclope está a punto de atrapar a '+esc(last.name)+'!</b>');
       allP().forEach(p=>hsend(p,{t:'hit',text:p===last?'😱 ¡El cíclope está detrás de ti! ¡Contesta rápido y bien!':'😱 ¡El cíclope casi atrapa a '+last.name+'! ¡Ayudad a la clase a avanzar!'}));}
     cySync();if(!H.local)renderBoard();
