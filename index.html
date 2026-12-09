@@ -593,7 +593,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
 .podtitle{color:#fff;-webkit-text-stroke:3px var(--wood2);paint-order:stroke fill;font-size:44px;text-shadow:0 5px 0 rgba(0,0,0,.3);margin-top:10px}
 .podium{gap:22px;margin-bottom:10px}
 .pod{width:200px}
-.pod .avwrap{display:inline-block;border-radius:50%;padding:6px;background:radial-gradient(circle,#fff6c4,#ffc83d);box-shadow:0 0 0 5px var(--wood2),0 0 30px rgba(255,200,61,.8)}
+.pod .avwrap{display:inline-block;filter:drop-shadow(0 6px 8px rgba(0,0,0,.45)) drop-shadow(0 0 18px rgba(255,214,90,.55))}
 .pod .nm{font-size:30px;color:#fff;-webkit-text-stroke:3px var(--wood2);paint-order:stroke fill;text-shadow:0 4px 0 rgba(0,0,0,.3);margin-top:6px}
 .pod .gd{font-weight:800;font-size:20px}
 .pod .blk{font-family:"Lilita One",sans-serif;font-weight:400;color:#fff;-webkit-text-stroke:3px rgba(0,0,0,.35);paint-order:stroke fill;border:4px solid var(--wood2);border-bottom:0}
@@ -1201,9 +1201,9 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
 .vlane.lead .vpos{background:#ffe27a;transform:scale(1.15)}.vlane.lead .vboat .vship{filter:drop-shadow(0 0 10px rgba(255,230,90,.95)) drop-shadow(0 6px 4px rgba(0,40,80,.35))}
 .vrace.sprint .vboat .vship{animation-duration:.7s}.vrace.sprint{box-shadow:0 0 0 4px #e8492f,0 0 24px rgba(232,73,47,.6)}
 .vboat{transition:left 1.4s cubic-bezier(.25,.8,.3,1)}
-.tpod .tp{max-width:320px}.tcrew{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 8px;margin:0 0 8px;padding:6px;border-radius:14px;background:color-mix(in srgb,var(--c) 14%,#fff);border:2px solid var(--c)}
-.tcrew .tm{display:flex;flex-direction:column;align-items:center;width:64px}.tcrew .tav{width:44px;height:44px;display:block}.tcrew .tav svg{width:44px;height:44px}
-.tcrew em{font-style:normal;font-weight:800;font-size:13px;line-height:1.1;color:#1f1640;max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tpod .tp{max-width:320px}.tcrew{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 8px;margin:0 0 8px;padding:2px}
+.tcrew .tm{display:flex;flex-direction:column;align-items:center;width:64px}.tcrew .tav{width:52px;height:52px;display:block;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4))}.tcrew .tav svg{width:52px;height:52px}
+.tcrew em{font-style:normal;font-weight:800;font-size:13px;line-height:1.1;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #modeFin.gf{position:fixed;inset:0;z-index:99990;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#3a4f86,#0b1024 75%);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .gfRays{position:absolute;left:50%;top:42%;width:240vmax;height:240vmax;margin:-120vmax 0 0 -120vmax;background:repeating-conic-gradient(from 0deg,rgba(255,215,90,.22) 0 10deg,transparent 10deg 20deg);opacity:0;animation:gfSpin 28s linear infinite;transition:opacity 1s}
 .gf.act2 .gfRays{opacity:1}@keyframes gfSpin{to{transform:rotate(360deg)}}
@@ -1267,7 +1267,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
       <button class="btn big" onclick="goTeacher()">Soy el maestro</button>
     </div>
   </div>
-  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 136 · 08/12/2026 · Cíclope: la clase empieza un poco más cerca del cíclope, para que haya emoción desde el principio.</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
+  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 137 · 08/12/2026 · Podios sin cuadros alrededor de los personajes; el cíclope empieza más cerca.</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
 </section>
 
 <!-- CRÉDITOS -->
@@ -6427,7 +6427,7 @@ function endGameRest(title,sub,perTitle){
   saveClasses();
   $('endTitle').innerHTML=title;$('endSub').textContent=sub;
   const cols=['#c0c0c0','#ffc83d','#cd7f32'],hs=[150,200,110],order=[1,0,2];
-  $('podium').innerHTML=order.map(i=>rr[i]?'<div class="pod"><span class="avwrap">'+avatarSVG(rr[i].av,i===0?130:110)+'</span><div class="nm">'+esc(rr[i].name)+'</div><div class="gd">⭐ '+fmt(rr[i].gold)+' puntos</div><div class="blk" style="height:'+hs[order.indexOf(i)]+'px;background:'+cols[order.indexOf(i)]+'">'+(i+1)+'</div></div>':'').join('');
+  $('podium').innerHTML=order.map(i=>rr[i]?'<div class="pod"><span class="avwrap">'+avatarBare(rr[i].av,i===0?150:125)+'</span><div class="nm">'+esc(rr[i].name)+'</div><div class="gd">⭐ '+fmt(rr[i].gold)+' puntos</div><div class="blk" style="height:'+hs[order.indexOf(i)]+'px;background:'+cols[order.indexOf(i)]+'">'+(i+1)+'</div></div>':'').join('');
   H.final=rr.slice();renderFinal('pts');
   // expedición
   const cls=clsById(H.cls),before=cls.exp||0,gain=rr.reduce((s,p)=>s+Math.min(1000,p.gold),0),after=before+gain;
@@ -6438,7 +6438,7 @@ function endGameRest(title,sub,perTitle){
   $('endMap').innerHTML=mapSVG(after,{marks:true})+'<div class="mapinfo"><span>'+msg+'</span><span>'+(nx?'Próxima parada: <b>'+nx.n+'</b> (faltan '+fmt(nx.need-after)+')':'')+'</span></div>';
   const winK=H.teams?Object.keys(H.teams).find(k=>title.includes(H.teams[k].name)):null,porEq=!!(H.teams&&Object.keys(GT).some(g=>H.teams[g]));
   if(porEq){const ks=Object.keys(H.teams).filter(k=>GT[k]).sort((a,b)=>(b===winK)-(a===winK)||GT[b].pts-GT[a].pts),hs=[190,140,110,90,80,70];
-    $('podium').innerHTML='<div class="tpod">'+ks.map((k,i)=>`<div class="tp" style="--c:${H.teams[k].color}">${k===winK?'<span class="crown">👑</span>':''}<b>${esc(H.teams[k].name)}</b><small>${GT[k].n} ${GT[k].n===1?'jugador':'jugadores'} · ⭐ ${fmt(GT[k].pts)}</small><div class="tcrew">${allP().filter(p=>groupOf(p)===k).sort((a,b)=>b.gold-a.gold).map(p=>`<span class="tm"><span class="tav">${avatarSVG(p.av,44)}</span><em>${esc(p.name)}</em></span>`).join('')}</div><div class="blk" style="height:${hs[i]||70}px">${winK?(k===winK?1:i+1):'='}</div></div>`).join('')+'</div>';}
+    $('podium').innerHTML='<div class="tpod">'+ks.map((k,i)=>`<div class="tp" style="--c:${H.teams[k].color}">${k===winK?'<span class="crown">👑</span>':''}<b>${esc(H.teams[k].name)}</b><small>${GT[k].n} ${GT[k].n===1?'jugador':'jugadores'} · ⭐ ${fmt(GT[k].pts)}</small><div class="tcrew">${allP().filter(p=>groupOf(p)===k).sort((a,b)=>b.gold-a.gold).map(p=>`<span class="tm"><span class="tav">${avatarBare(p.av,52)}</span><em>${esc(p.name)}</em></span>`).join('')}</div><div class="blk" style="height:${hs[i]||70}px">${winK?(k===winK?1:i+1):'='}</div></div>`).join('')+'</div>';}
   if(typeof TEST!=='undefined'&&TEST&&TEST.solo){TEST.view='host';testSwitchBtn();}
   show('s-hend');if(H.local)finale(title.replace(/<[^>]+>/g,''),true);
 }
