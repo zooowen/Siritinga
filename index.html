@@ -206,7 +206,7 @@ input.left,.edq input{text-align:left}
 .cylv.end{border-left-color:transparent;font-size:40px;top:30%;transform:translateX(-20px)}
 .cyrun svg{border-radius:50%;box-shadow:0 0 0 4px var(--ring,#2ec27e)}
 
-.cymon.hit svg{animation:shake .3s infinite}
+.cymon.hit .cysvg{animation:shake .3s infinite}
 @keyframes shake{0%,100%{transform:translateX(0)}50%{transform:translateX(6px) rotate(3deg)}}
 .musicbtn{position:fixed;left:10px;bottom:10px;z-index:8;width:52px;height:52px;border-radius:50%;background:#fff;font-size:26px;box-shadow:0 4px 0 rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center}
 .musicbtn.off{opacity:.75}
@@ -613,11 +613,11 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
 .cyrun.danger .runbody{animation-duration:.2s}
 .cyrun.safe .runbody{animation:wave 1.2s ease-in-out infinite}.cyrun.safe .dust{display:none}
 @keyframes wave{50%{transform:translateY(-6px) rotate(4deg)}}
-.cymon svg{animation:stomp .5s ease-in-out infinite;transform-origin:50% 100%;overflow:visible}
+.cymon .cysvg{animation:stomp .5s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes stomp{0%,100%{transform:translateY(0) rotate(-3deg)}25%{transform:translateY(-10px) rotate(0)}50%{transform:translateY(0) rotate(3deg)}75%{transform:translateY(-10px) rotate(0)}}
 .cymon::after{content:'';position:absolute;left:10px;bottom:-4px;width:110px;height:16px;border-radius:50%;background:radial-gradient(rgba(255,255,255,.9),rgba(255,255,255,0) 70%);animation:dust 0.5s ease-out infinite}
-.cymon.hit svg{animation:shake .25s infinite}
-.cymon.rage svg{animation:stomp .22s ease-in-out infinite;filter:drop-shadow(0 0 14px #ff3b3b) drop-shadow(0 0 4px #ff3b3b)}
+.cymon.hit .cysvg{animation:shake .25s infinite}
+.cymon.rage .cysvg{animation:stomp .22s ease-in-out infinite;filter:drop-shadow(0 0 14px #ff3b3b) drop-shadow(0 0 4px #ff3b3b)}
 /* estantería de muñecos */
 .shelfwrap{margin:4px 0 12px}
 .shelf{display:flex;flex-wrap:wrap;gap:8px 4px;padding:12px 12px 0;border-radius:14px;background:linear-gradient(#5b3412,#4a2a0c);box-shadow:inset 0 6px 14px rgba(0,0,0,.45);min-height:150px;align-items:flex-end;background-image:repeating-linear-gradient(transparent 0 140px,#8a5524 140px 156px,#3b1d06 156px 160px)}
@@ -1269,7 +1269,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
       <button class="btn big" onclick="goTeacher()">Soy el maestro</button>
     </div>
   </div>
-  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 140 · 08/12/2026 · Cíclope pegado a la clase: empieza muy cerca y, si se falla, os alcanza; si os atrapa, volvéis a la entrada del laberinto en el que estáis.</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
+  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 141 · 08/12/2026 · Nuevo cíclope morado animado que corre de verdad.</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
 </section>
 
 <!-- CRÉDITOS -->
@@ -2465,7 +2465,9 @@ function avatarSVG(av,size=96){
 
 /* ---------- EL CÍCLOPE (ilustración de Óscar Robles Braojos) ---------- */
 function cyclopsSVG(size=200){
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 334" width="${size*1.3}" height="${size}" aria-hidden="true"><image href="${IMG.ciclope}" width="440" height="334"/></svg>`;
+  // cíclope morado animado (corre de verdad: 6 fotogramas)
+  const h=Math.round(size*1.15),w=Math.round(h*447/480);
+  return `<img class="cysvg" src="img/ciclope.webp" width="${w}" height="${h}" alt="" aria-hidden="true" draggable="false" style="display:block;overflow:visible">`;
 }
 
 
