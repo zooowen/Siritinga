@@ -199,6 +199,21 @@ input.left,.edq input{text-align:left}
 .mspr span{font-size:66px;display:block;animation:stomp .4s ease-in-out infinite}
 .mspr.bad{z-index:4}
 .mspr.sun span{font-size:74px;animation:sunpop 1.15s ease-out forwards;filter:drop-shadow(0 0 16px #fff6a8)}
+
+.mspr span.still{animation:none}
+.mspr.hole{width:26%;height:24%;border-radius:50%;background:radial-gradient(ellipse at 50% 70%,#3d2a14 0 55%,#6b4a24 56% 70%,transparent 71%);display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.mspr.hole span.up{font-size:58px;animation:popup .25s ease-out}
+@keyframes popup{from{transform:translateY(70%)}to{transform:none}}
+.mspr.drum span{font-size:120px}
+.mspr.drum{transition:left .5s ease,top .5s ease}
+.mspr.drum.bang span{animation:bang .15s}
+@keyframes bang{50%{transform:scale(1.18)}}
+.mspr.torch span{font-size:64px;filter:drop-shadow(0 0 18px #ffb347);transition:filter .2s,opacity .2s}
+.mspr.torch::after{content:'';display:block;width:10px;height:46px;margin:-6px auto 0;background:#6b4a24;border-radius:4px}
+.mspr.torch.off span{opacity:.18;filter:grayscale(1)}
+.mspr.knot{width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:#c0392b;color:#fff;font:800 32px/64px system-ui,sans-serif;text-align:center;box-shadow:0 4px 0 #7b2318,0 0 0 4px #fff}
+.mspr.knot.ok{background:#22b573;box-shadow:0 4px 0 #157a4c,0 0 0 4px #fff}
+.mspr.knot.no{animation:shake .3s}
 @keyframes sunpop{0%{transform:scale(.2);opacity:0}20%{transform:scale(1.1);opacity:1}75%{opacity:1}100%{transform:scale(.6);opacity:0}}
 @keyframes cocofly{from{transform:translate(30px,60px) scale(.6);opacity:1}to{transform:translate(40px,0) scale(1.3);opacity:0}}
 .cylv{position:absolute;top:47%;bottom:4%;border-left:4px dashed rgba(91,67,38,.45);transform:translateX(-2px)}
@@ -1269,7 +1284,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
       <button class="btn big" onclick="goTeacher()">Soy el maestro</button>
     </div>
   </div>
-  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 141 · 08/12/2026 · Nuevo cíclope morado animado que corre de verdad.</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
+  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 142 · 09/12/2026 · Cíclope: cinco minijuegos nuevos (rocas, uvas, tambores, antorchas e hilo de Ariadna) que salen al azar; antorchas y Ariadna, al llegar a un laberinto nuevo.</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
 </section>
 
 <!-- CRÉDITOS -->
@@ -5706,7 +5721,8 @@ function onAnswer(p,ok){
         const lv0=cyLevel(C);C.pos=Math.min(C.levels*C.L,C.pos+step);const lv1=cyLevel(C);
         msg=(fast?'🔥 ¡Racha de '+p.streak+'! ':'🏃 ')+'¡Tu clase avanza por el laberinto!';
         if(C.pos>=C.levels*C.L){C.done=true;C.finished=1;allP().forEach(x=>{x.gold+=100;hsend(x,{t:'hit',text:'🏛️ ¡Habéis encontrado la salida del laberinto! '+pm(100)+' para todos',gold:x.gold});});msg+='<br>🏛️ <b>¡Toda la clase ha escapado del cíclope!</b>';addFeed('🏛️ <b>¡La clase ha encontrado la salida del laberinto!</b>');}
-        else if(lv1>lv0){C.cyp=Math.min(C.cyp,(lv1-1)*C.L-9);C.calm=Date.now()+5000;msg+='<br>⭐ <b>¡Nivel '+lv0+' superado!</b> La clase está en el nivel '+lv1+' de '+C.levels+'.';addFeed('⭐ La clase llega al nivel '+lv1);}
+        else if(lv1>lv0){C.cyp=Math.min(C.cyp,(lv1-1)*C.L-9);C.calm=Date.now()+5000;msg+='<br>⭐ <b>¡Nivel '+lv0+' superado!</b> La clase está en el nivel '+lv1+' de '+C.levels+'.';addFeed('⭐ La clase llega al nivel '+lv1);
+          const lk=CY_MINI_LV[Math.floor(Math.random()*CY_MINI_LV.length)];setTimeout(()=>startMini(lk),1500);}
         cySync();
       }else msg='🏛️ Ya habéis salido del laberinto. ¡Sigue sumando oro!';
     }else p.streak=0;
@@ -6010,7 +6026,7 @@ worst=!C.done;m.style.left=q.x/10+'%';m.style.top=q.y/4.2+'%';m.classList.toggle
     const n=C.answers%C.every,fr=C.mini?7:Math.min(6,Math.floor(n/C.every*7));
     if($('cyCarrot').dataset.f!==String(fr)){$('cyCarrot').dataset.f=fr;$('cyCarrot').src=IMG['zanahoria'+fr];}
     $('cyProg').innerHTML=C.mini?`<div class="meter"><div style="width:${Math.max(0,(C.mini.until-Date.now())/150)}%;background:linear-gradient(90deg,#ffd27a,#e08a00)"></div><span>${CY_MINI_TXT[C.mini.kind||'cocos'].ic} ${CY_MINI_TXT[C.mini.kind||'cocos'].t} ${Object.values(C.mini.hits).reduce((s,x)=>s+x,0)} ${CY_MINI_TXT[C.mini.kind||'cocos'].u} · ${mmss(C.mini.until-Date.now())}</span></div>`
-      :`<div class="meter"><div style="width:${n/C.every*100}%;background:linear-gradient(90deg,#9fd0ff,#2f7fe8)"></div><span>Respuestas de la clase: ${n} de ${C.every} para el próximo juego: ${CY_MINI_TXT[CY_MINI[(C.miniN||0)%CY_MINI.length]].ic} ${CY_MINI_TXT[CY_MINI[(C.miniN||0)%CY_MINI.length]].t.replace(/[¡!]/g,'')}</span></div>`;
+      :`<div class="meter"><div style="width:${n/C.every*100}%;background:linear-gradient(90deg,#9fd0ff,#2f7fe8)"></div><span>Respuestas de la clase: ${n} de ${C.every} para el próximo juego: ${(()=>{if(!C.nextMini)C.nextMini=cyPickMini(C);const X=CY_MINI_TXT[C.nextMini];return X.ic+' '+X.t.replace(/[¡!]/g,'');})()}</span></div>`;
     $('cyMon').classList.toggle('hit',!!C.mini);$('cyMon').classList.toggle('rage',!C.mini&&C.sprintUntil>Date.now());
   }else if(H.mode==='bandera'){
     const t=H.teams,now=Date.now(),sh=H.lastShot&&now-H.lastShot.at<1600?H.lastShot:null,bm=H.boom&&now-H.boom.at<3200?H.boom:null;
@@ -6228,7 +6244,7 @@ function cyStep(){
     let mul=1;if(now>C.calm)mul+=Math.max(0,gap-6)/5;
     if(gap<3)mul*=0.75;   // cuando ya os tiene encima, aprieta un poco menos: tensión, pero no atrapa cada dos por tres
     if(C.sprintUntil>now)mul*=1.9;
-    else if(now>C.nextSprint&&now>C.calm&&gap>4){C.sprintUntil=now+5000;C.nextSprint=now+(H.tarea?25000:40000)+Math.random()*20000;
+    else if(!C.mini&&now>C.nextSprint&&now>C.calm&&gap>4){C.sprintUntil=now+5000;C.nextSprint=now+(H.tarea?25000:40000)+Math.random()*20000;
       addFeed('👃 <b>¡El cíclope os ha olido y echa a correr!</b>');smSnd&&smSnd('thunder');
       allP().forEach(p=>hsend(p,{t:'hit',text:'👃 ¡El cíclope os ha olido y echa a correr! ¡Contestad rápido!'}));}
     if(gap>16&&now>C.calm&&now-C.farAt>15000){C.farAt=now;addFeed('👣 El cíclope acelera el paso: ¡no os confiéis!');}
@@ -6246,14 +6262,22 @@ function cyStep(){
   if(now-C.gapAt>2000){C.gapAt=now;allP().forEach(cySendGap);}
 }
 function cyLoop(){if(!H||H.state!=='playing')return;cyStep();setTimeout(cyLoop,250);}
-const CY_MINI=['cocos','ovejas','sol'];
+const CY_MINI=['cocos','ovejas','sol','rocas','uvas','tambor'];
 const CY_MINI_TXT={
   cocos:{ic:'🥥',t:'¡Lluvia de cocos!',sub:'¡Toca al cíclope todas las veces que puedas!',u:'cocos',res:n=>'La clase ha lanzado '+n+' cocos al cíclope.',back:b=>'El cíclope retrocede '+b+' pasos.'},
   ovejas:{ic:'🐑',t:'¡Escondeos entre las ovejas!',sub:'Toca las ovejas para esconderte entre ellas. ¡Ojo: no toques al cíclope!',u:'ovejas',res:n=>'La clase se ha escondido entre '+n+' ovejas.',back:b=>'El cíclope, despistado, retrocede '+b+' pasos.'},
-  sol:{ic:'🪞',t:'¡Deslumbra al cíclope!',sub:'Toca los reflejos de sol antes de que desaparezcan.',u:'destellos',res:n=>'La clase ha lanzado '+n+' destellos al ojo del cíclope.',back:b=>'El cíclope, deslumbrado, retrocede '+b+' pasos.'}};
-function startMini(){
+  sol:{ic:'🪞',t:'¡Deslumbra al cíclope!',sub:'Toca los reflejos de sol antes de que desaparezcan.',u:'destellos',res:n=>'La clase ha lanzado '+n+' destellos al ojo del cíclope.',back:b=>'El cíclope, deslumbrado, retrocede '+b+' pasos.'},
+  rocas:{ic:'🪨',t:'¡Que no caigan las rocas!',sub:'El cíclope tira rocas desde lo alto: tócalas antes de que lleguen al suelo.',u:'rocas',res:n=>'La clase ha parado '+n+' rocas.',back:b=>'El cíclope, sin rocas, retrocede '+b+' pasos.'},
+  uvas:{ic:'🍇',t:'¡Uvas para el cíclope!',sub:'Toca las uvas para distraerlo. ¡Cuidado con las abejas!',u:'racimos',res:n=>'La clase ha tirado '+n+' racimos de uvas al cíclope.',back:b=>'El cíclope se para a comer y retrocede '+b+' pasos.'},
+  tambor:{ic:'🥁',t:'¡Tambores de guerra!',sub:'Toca el tambor sin parar para asustar al cíclope. ¡Ojo, que se mueve!',u:'golpes',res:n=>'La clase ha dado '+n+' golpes de tambor.',back:b=>'El cíclope, asustado, retrocede '+b+' pasos.'},
+  antorchas:{ic:'🔥',t:'¡Enciende las antorchas!',sub:'Nuevo laberinto y está oscuro: el viento apaga las antorchas, tócalas para encenderlas.',u:'antorchas',res:n=>'La clase ha encendido '+n+' antorchas.',back:b=>'Con tanta luz, el cíclope retrocede '+b+' pasos.'},
+  ariadna:{ic:'🧶',t:'¡El hilo de Ariadna!',sub:'Nuevo laberinto: toca los números en orden, del 1 al 5, para encontrar el camino.',u:'nudos',res:n=>'La clase ha seguido el hilo de Ariadna '+n+' veces.',back:b=>'El cíclope se lía con el hilo y retrocede '+b+' pasos.'}};
+const CY_MINI_LV=['antorchas','ariadna'];  // los que salen al llegar a un laberinto nuevo
+function cyPickMini(C){const pool=CY_MINI.filter(k=>k!==C.lastMini);return pool[Math.floor(Math.random()*pool.length)];}
+function startMini(force){
   const C=H.cy;if(!C||C.mini||H.state!=='playing')return;
-  const kind=CY_MINI[(C.miniN||0)%CY_MINI.length];C.miniN=(C.miniN||0)+1;
+  const kind=(typeof force==='string'&&CY_MINI_TXT[force])?force:(C.nextMini||cyPickMini(C));
+  if(kind===C.nextMini||!force)C.nextMini=null;C.lastMini=kind;C.miniN=(C.miniN||0)+1;
   C.mini={until:Date.now()+15000,hits:{},kind};H.endsAt+=15000;
   addFeed(CY_MINI_TXT[kind].ic+' <b>'+CY_MINI_TXT[kind].t+'</b>');
   allP().forEach(p=>{p.phase='mini';hsend(p,{t:'mini',secs:15,kind});});
@@ -6267,7 +6291,7 @@ function endMini(){
   allP().forEach(p=>{const h=m.hits[p.key]||0;p.gold+=h*2;
     hsend(p,{t:'msg',title:X.ic+' ¡'+h+' '+X.u+'!',text:X.res(total)+' '+(C.done?'':X.back(back)+' ')+pm(h*2)+'.'});});
   addFeed(X.ic+' '+X.res(total));
-  C.last=Date.now();renderBoard();
+  C.last=Date.now();if(!C.nextMini)C.nextMini=cyPickMini(C);renderBoard();
   setTimeout(()=>{if(H.state!=='playing')return;allP().forEach(p=>{p.phase='idle';sendQuestion(p);});},3000);
 }
 
@@ -6924,6 +6948,40 @@ function startMiniClient(secs,kind){
         if(bad){add(-3);pop(x,yy,'😱');el.classList.add('caughtme');try{navigator.vibrate&&navigator.vibrate(120);}catch(_){} }else{add(1);pop(x,yy,'✨');}
         el.remove();};
       setTimeout(()=>el.remove(),dur*1000+400);},430);
+  }else if(kind==='rocas'){
+    tg.style.display='none';tg.onpointerdown=null;ar.style.background='linear-gradient(#9cc8e6,#e8d3a3 70%,#c9a46a)';
+    MINI.g=setInterval(()=>{if(!MINI||MINI.left<=0)return;const el=document.createElement('div'),dur=1.9+Math.random()*1.2;el.className='mspr';el.innerHTML='<span class="still">🪨</span>';
+      el.style.left=Math.random()*(ar.clientWidth-80)+'px';el.style.top='-80px';ar.appendChild(el);
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.transition='top '+dur+'s cubic-bezier(.5,0,1,1)';el.style.top=(ar.clientHeight-40)+'px';}));
+      el.onpointerdown=e=>{e.preventDefault();if(el.dataset.done)return;el.dataset.done=1;const r=el.getBoundingClientRect(),a=ar.getBoundingClientRect();add(1);pop((r.left-a.left)+'px',(r.top-a.top)+'px','💥');el.remove();};
+      setTimeout(()=>{if(!el.dataset.done){el.dataset.done=1;el.innerHTML='<span class="still">💨</span>';setTimeout(()=>el.remove(),300);}},dur*1000);},480);
+  }else if(kind==='uvas'){
+    tg.style.display='none';tg.onpointerdown=null;ar.style.background='linear-gradient(#8fcf6a,#5f9e3e)';
+    const holes=[];for(let i=0;i<9;i++){const h=document.createElement('div');h.className='mspr hole';h.style.left=(8+(i%3)*31)+'%';h.style.top=(10+Math.floor(i/3)*30)+'%';ar.appendChild(h);holes.push(h);}
+    MINI.g=setInterval(()=>{if(!MINI||MINI.left<=0)return;const free=holes.filter(h=>!h.dataset.it);if(!free.length)return;const h=free[Math.floor(Math.random()*free.length)],bee=Math.random()<0.22;
+      h.dataset.it=bee?'b':'u';h.innerHTML='<span class="up">'+(bee?'🐝':'🍇')+'</span>';
+      const clear=()=>{h.dataset.it='';h.innerHTML='';h.onpointerdown=null;};
+      h.onpointerdown=e=>{e.preventDefault();if(!h.dataset.it)return;if(h.dataset.it==='b'){add(-2);pop(h.style.left,h.style.top,'😖');try{navigator.vibrate&&navigator.vibrate(120);}catch(_){}}else{add(1);pop(h.style.left,h.style.top,'😋');}clear();};
+      setTimeout(()=>{if(h.innerHTML)clear();},bee?1300:950);},430);
+  }else if(kind==='tambor'){
+    tg.style.display='none';tg.onpointerdown=null;ar.style.background='radial-gradient(circle,#c0392b,#5a1a12)';
+    const d=document.createElement('div');d.className='mspr drum';d.innerHTML='<span class="still">🥁</span>';ar.appendChild(d);
+    const mv=()=>{d.style.left=Math.random()*(ar.clientWidth-150)+'px';d.style.top=Math.random()*(ar.clientHeight-150)+'px';};mv();
+    d.onpointerdown=e=>{e.preventDefault();if(!MINI||MINI.left<=0)return;add(1);d.classList.remove('bang');void d.offsetWidth;d.classList.add('bang');if(MINI.n%6===0)pop(d.style.left,d.style.top,'💢');};
+    MINI.g=setInterval(mv,1700);
+  }else if(kind==='antorchas'){
+    tg.style.display='none';tg.onpointerdown=null;ar.style.background='radial-gradient(circle at 50% 40%,#3b2a4a,#0d0a14)';
+    const ts=[];for(let i=0;i<8;i++){const t=document.createElement('div');t.className='mspr torch off';t.style.left=(6+(i%4)*24)+'%';t.style.top=(12+Math.floor(i/4)*44)+'%';t.innerHTML='<span class="still">🔥</span>';ar.appendChild(t);ts.push(t);
+      t.onpointerdown=e=>{e.preventDefault();if(!MINI||MINI.left<=0||!t.classList.contains('off'))return;t.classList.remove('off');add(1);pop(t.style.left,t.style.top,'✨');};}
+    MINI.g=setInterval(()=>{if(!MINI||MINI.left<=0)return;const on=ts.filter(t=>!t.classList.contains('off'));for(let k=0;k<2&&on.length;k++){on.splice(Math.floor(Math.random()*on.length),1)[0].classList.add('off');}},650);
+  }else if(kind==='ariadna'){
+    tg.style.display='none';tg.onpointerdown=null;ar.style.background='linear-gradient(135deg,#f3e2b8,#d9b97a)';
+    let next=1;const deal=()=>{ar.querySelectorAll('.knot').forEach(e=>e.remove());next=1;const used=[];
+      for(let i=1;i<=5;i++){let x,y,tries=0;do{x=12+Math.random()*76;y=12+Math.random()*72;tries++;}while(tries<40&&used.some(u=>Math.hypot(u[0]-x,(u[1]-y)*.8)<17));used.push([x,y]);
+        const k=document.createElement('div');k.className='mspr knot';k.style.left=x+'%';k.style.top=y+'%';k.textContent=i;ar.appendChild(k);
+        k.onpointerdown=e=>{e.preventDefault();if(!MINI||MINI.left<=0||k.classList.contains('ok'))return;
+          if(+k.textContent===next){k.classList.add('ok');k.textContent='✓';next++;add(1);if(next>5)setTimeout(deal,250);}else{k.classList.remove('no');void k.offsetWidth;k.classList.add('no');}};}};
+    deal();
   }else{
     tg.style.display='none';tg.onpointerdown=null;ar.style.background='radial-gradient(circle at 50% 120%,#ffd27a,#7a4b1e 70%)';
     MINI.g=setInterval(()=>{if(!MINI||MINI.left<=0)return;const el=document.createElement('div');el.className='mspr sun';el.innerHTML='<span>☀️</span>';
