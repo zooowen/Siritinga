@@ -1287,7 +1287,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
       <button class="btn big" onclick="goTeacher()">Soy el maestro</button>
     </div>
   </div>
-  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 145 · 09/12/2026 · Cíclope: sigue avanzando durante los minijuegos y, si alguien falla 3 seguidas contestando a lo loco, se llena de energía ⚡ y corre muchísimo más.</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
+  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 146 · 10/12/2026 · ¡Los 72 personajes ahora se mueven! (animaciones de Óscar).</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
 </section>
 
 <!-- CRÉDITOS -->
@@ -2458,8 +2458,11 @@ const BODYK={11:'capa',12:'capa',253:'capa',300:'capa',293:'capa',18:'cuello',19
 function bodyKind(x){return BODYK[x]||'pecho';}
 function wearImg(x){if(typeof x==='number')return IMG['u'+String(x).padStart(3,'0')];return null;}
 function wearEmo(x){const s=(typeof SEAS_ITEMS!=='undefined'?SEAS_ITEMS:[]).find(z=>z.id===x);return s?s.e:'';}
+/* personajes animados (GIF de Óscar → WebP recortado, 16 fotogramas): se usan en todas las pantallas; en el canvas del pilla-pilla va la imagen fija */
+const AVANIM={"p_granjera": 0.794, "p_granjero": 0.727, "p_cocinera": 0.728, "p_cocinero": 0.775, "p_superheroina": 0.839, "p_superheroe": 0.874, "p_vaquera": 0.774, "p_vaquero": 0.735, "p_pirata": 0.729, "p_pirata2": 0.748, "p_maga": 0.761, "p_mago": 0.742, "p_bombera": 0.863, "p_bombero": 0.941, "p_medica": 0.81, "p_medico": 0.765, "p_cientifica": 0.842, "p_cientifico": 0.803, "p_astronauta": 0.872, "p_astronauta2": 0.81, "p_piloto": 0.813, "explorador_bien": 0.781, "p_caballera": 0.774, "p_caballero": 0.813, "p_payasa": 0.851, "p_payaso": 0.974, "p_romana": 0.844, "p_romano": 0.836, "p_vikinga": 0.773, "p_vikingo": 0.805, "p_gaitera": 0.788, "p_gaitero": 0.723, "p_faraona": 0.794, "p_faraon": 0.794, "p_luchadora": 0.877, "p_luchador": 0.819, "a_osococinero": 0.832, "a_lobosuper": 0.884, "a_monopayaso": 0.839, "a_gatopirata": 0.742, "a_elefanteastronauta": 1.211, "a_serpientemaga": 0.667, "a_lobobombero": 1.026, "a_lobomedico": 0.779, "a_tigrevaquero": 1.013, "a_osojardinero": 0.831, "a_lobofutbolista": 1.098, "a_lobopintor": 0.876, "a_lobodetective": 0.883, "a_monopiloto": 0.854, "a_gatocaballero": 0.852, "a_serpientemariposa": 0.786, "a_tigrevikingo": 0.895, "a_elefanterey": 1.053, "c_yeti": 1.026, "c_golem": 1.077, "c_nimbo": 0.871, "c_ajolote": 0.837, "c_dragon": 0.849, "c_grifo": 0.861, "c_ciclope": 1.013, "c_arboreo": 1.11, "c_cristalino": 0.855, "c_pegaso": 0.857, "c_hidra": 0.987, "c_basilisco": 1.05, "c_tortuga": 1.175, "c_zorrosolar": 1.0, "c_unicornio": 0.904, "c_fenix": 0.77, "c_kraken": 0.851, "c_lobolunar": 1.012};  // proporción ancho/alto de cada animación
+let AV_STATIC=false;
 function avatarSVG(av,size=96){
-  av=cleanAv(av);const src=IMG[av.kind],c0=val(COLORS,av.color),bg=shade(c0,0.62),W=av.wear||{};
+  av=cleanAv(av);const src=IMG[av.kind],anim=!AV_STATIC&&AVANIM[av.kind]?'img/av/'+av.kind+'.webp':'',c0=val(COLORS,av.color),bg=shade(c0,0.62),W=av.wear||{};
   const frame=av.equip.frame==='marco'?`<rect x="2" y="2" width="116" height="116" rx="26" fill="none" stroke="#f5c518" stroke-width="6"/><rect x="2" y="2" width="116" height="116" rx="26" fill="none" stroke="#fff3a0" stroke-width="2" stroke-dasharray="3 9"/>`:'';
   const glow=av.fx==='brillo'?`<rect x="0" y="0" width="120" height="120" rx="28" fill="none" stroke="#c9a6ff" stroke-width="5"><animate attributeName="stroke" values="#c9a6ff;#7ff0ff;#ffe27a;#c9a6ff" dur="3s" repeatCount="indefinite"/></rect>`:'';
   let body='',over='';const A=ANCH[av.kind];
@@ -2467,13 +2470,13 @@ function avatarSVG(av,size=96){
   if(A){
     const [x0,y0,x1,y1,hx,hw,bx,bw,fx,fw,mx,my]=A,h=y1-y0,s=Math.min(112/h,112/(x1-x0)),ox=60-(x1-x0)*s/2,oy=116-h*s;
     const X=x=>ox+(x-x0)*s,Y=y=>oy+(y-y0)*s;
-    body=`<image href="${src}" x="${ox-x0*s}" y="${oy-y0*s}" width="${(ANCHW[av.kind]||0)*s}" height="${(ANCHH[av.kind]||0)*s}"/>`;
+    body=anim?(()=>{const hh=h*s*1.04,ww=hh*AVANIM[av.kind],cx=ox+(x1-x0)*s/2;return `<image href="${anim}" x="${cx-ww/2}" y="${oy+h*s-hh}" width="${ww}" height="${hh}"/>`;})():`<image href="${src}" x="${ox-x0*s}" y="${oy-y0*s}" width="${(ANCHW[av.kind]||0)*s}" height="${(ANCHH[av.kind]||0)*s}"/>`;
     if(W.cue!=null)over+=put(W.cue,X(bx),Y(y0+h*.3),Math.max(26,bw*s*.62),false);
     if(W.pie!=null)over+=put(W.pie,X(fx),Y(y1)+3,Math.max(22,fw*s*.8),true);
     if(W.cab!=null)over+=put(W.cab,X(hx),A[12]!=null?Y(A[12]-hw*.28):Y(y0+h*.16),Math.max(26,hw*s*.82),true);
     if(W.obj!=null)over+=put(W.obj,Math.min(108,X(mx)),Y(my)-14,30,false);
   }else{
-    body=`<image href="${src}" x="6" y="6" width="108" height="108" preserveAspectRatio="xMidYMid slice"/>`;
+    body=anim?`<image href="${anim}" x="6" y="6" width="108" height="108" preserveAspectRatio="xMidYMax meet"/>`:`<image href="${src}" x="6" y="6" width="108" height="108" preserveAspectRatio="xMidYMid slice"/>`;
     const pos={cab:[30,4],obj:[86,86],cue:[4,86],pie:[86,4]};
     Object.entries(W).forEach(([k,x])=>{const [px,py]=pos[k];over+=put(x,px+14,py,28,false);});
   }
@@ -4375,7 +4378,7 @@ function tolOverlay(g,V){g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,g.canvas.wi
   [['azul','#2f7fe8'],['rojo','#e04848']].forEach(([k,c])=>{const b=TOL.bases[k];g.fillStyle=c+'2a';g.fillRect(b.x,b.y,b.w,b.h);g.strokeStyle=c;g.lineWidth=4;g.strokeRect(b.x,b.y,b.w,b.h);});}
 const TT={frz:['❄️','Congelar','Congela 4 s al rival más cercano'],slw:['🐌','Ralentizar','Los rivales cercanos van lentos 6 s'],bst:['⚡','Turbo','Corres más rápido 6 s'],ally:['🤝','Turbo amigo','Tu compañero más cercano corre más rápido 6 s'],shd:['🛡️','Escudo','No te pueden pillar en 6 s'],nrg:['🔋','Regalar energía','+30 de energía al compañero que menos tiene']};
 const AVIMG={};
-function avImg(key,av){const k=key+'|'+JSON.stringify(av||{});if(AVIMG[k])return AVIMG[k];const i=new Image();try{i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(avatarSVG(av||{},200).replace(/<rect x="0" y="0" width="120" height="120" rx="28"[^>]*\/>/,''));}catch(e){}AVIMG[k]=i;return i;}
+function avImg(key,av){const k=key+'|'+JSON.stringify(av||{});if(AVIMG[k])return AVIMG[k];const i=new Image();try{AV_STATIC=true;i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(avatarSVG(av||{},200).replace(/<rect x="0" y="0" width="120" height="120" rx="28"[^>]*\/>/,''));}catch(e){}AV_STATIC=false;AVIMG[k]=i;return i;}
 const TGW={};/* dirección y paso de cada personaje */
 function tagDraw(cv,ps,coins,meKey,fx,V){const g=cv.getContext('2d');tolOverlay(g,V);const now=Date.now(),S=V?V.size:110;
   coins.forEach(([x,y])=>{g.fillStyle='#f4c430';g.strokeStyle='#b8860b';g.lineWidth=3;g.beginPath();g.arc(x,y,11,0,Math.PI*2);g.fill();g.stroke();g.fillStyle='#fff6c0';g.beginPath();g.arc(x-3,y-3,3,0,Math.PI*2);g.fill();});
