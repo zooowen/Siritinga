@@ -369,11 +369,13 @@ function makeView(box,o){const T=window.THREE;if(!T)return null;let R;
     const ring=new T.Mesh(ringG,new T.MeshBasicMaterial({color:p.team==='rojo'?0xe04848:0x2f7fe8,side:T.DoubleSide,transparent:true,opacity:.95,depthTest:false}));ring.rotation.x=-Math.PI/2;ring.scale.set(S*.42,S*.42,1);ring.renderOrder=9;
     const halo=new T.Mesh(new T.CircleGeometry(1,24),new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.28,depthTest:false}));halo.rotation.x=-Math.PI/2;halo.scale.set(S*.36,S*.36,1);halo.renderOrder=8;
     scene.add(halo,ring,sp,lb);c=chars[p.key]={sp,lb,ring,halo,cv,tx,lbT,img:null,drawn:false,dir:1,back:false,team:p.team,mvx:0,mvz:0,ph:0,mv:0,x:p.x,y:p.y,lk:'',me:null,meRing:null};return c;}
-  function paint(c,img,dir,back){const g=c.cv.getContext('2d');g.clearRect(0,0,256,256);g.save();if(dir<0){g.translate(256,0);g.scale(-1,1);}g.drawImage(img,0,0,256,256);g.restore();
+  function paintAv(c,p,fr){const g=c.cv.getContext('2d');g.clearRect(0,0,256,256);g.save();if(c.dir<0){g.translate(256,0);g.scale(-1,1);}const ok=window.avDrawTo(g,p.key,p.av,0,0,256,fr);g.restore();if(!ok)return false;backTint(c,g,c.back);c.tx.needsUpdate=true;return true;}
+  function paint(c,img,dir,back){const g=c.cv.getContext('2d');g.clearRect(0,0,256,256);g.save();if(dir<0){g.translate(256,0);g.scale(-1,1);}g.drawImage(img,0,0,256,256);g.restore();backTint(c,g,back);c.tx.needsUpdate=true;}
+  function backTint(c,g,back){
     if(back){/* vista de espaldas: silueta en sombra con capa del color del equipo */
       g.save();g.globalCompositeOperation='source-atop';g.fillStyle='rgba(40,28,22,.55)';g.fillRect(0,0,256,256);const hg=g.createLinearGradient(0,0,0,118);hg.addColorStop(0,'rgba(58,36,22,.97)');hg.addColorStop(.85,'rgba(70,44,26,.95)');hg.addColorStop(1,'rgba(70,44,26,0)');g.fillStyle=hg;g.fillRect(0,0,256,118);
       const tc=c.team==='rojo'?'224,72,72':'47,127,232',gr=g.createLinearGradient(0,96,0,250);gr.addColorStop(0,`rgba(${tc},0)`);gr.addColorStop(.18,`rgba(${tc},.85)`);gr.addColorStop(1,`rgba(${tc},.95)`);
-      g.fillStyle=gr;g.fillRect(50,96,156,160);g.fillStyle='rgba(255,255,255,.18)';g.fillRect(122,110,12,130);g.restore();}c.tx.needsUpdate=true;}
+      g.fillStyle=gr;g.fillRect(50,96,156,160);g.fillStyle='rgba(255,255,255,.18)';g.fillRect(122,110,12,130);g.restore();}}
   function resize(){const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;if(R._w!==w||R._h!==h){R._w=w;R._h=h;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}}
   let camYaw=null,camDist=80;
   function walkable(x,z){const TL=(typeof TOL!=='undefined')?TOL:null;if(!TL)return true;const cx=Math.floor(x/TL.C),cz=Math.floor(z/TL.C);return cx>=0&&cz>=0&&cx<TL.gw&&cz<TL.gh&&TL.g[cz*TL.gw+cx]===1;}
@@ -408,8 +410,11 @@ function makeView(box,o){const T=window.THREE;if(!T)return null;let R;
       const dx=p.x-c.x,dz=p.y-c.y,d=Math.hypot(dx,dz);if(d>.3){c.mvx=c.mvx*.7+dx/d*.3;c.mvz=c.mvz*.7+dz/d*.3;c.ph+=d*.09;c.mv=now;}c.x=p.x;c.y=p.y;
       let nd=c.dir,nb=false;if(tp){const fw=c.mvx*fx_+c.mvz*fz_,lt=c.mvx*rx_+c.mvz*rz_;if(me)nb=true;else if(now-c.mv<400)nb=fw>.25;if(Math.abs(lt)>.2)nd=(lt<0?-1:1)*(nb?-1:1);}else if(Math.abs(dx)>.3&&d>.3)nd=dx<0?-1:1;
       if(nd!==c.dir||nb!==c.back){c.dir=nd;c.back=nb;c.drawn=false;}
-      const img=window.avImg?avImg(p.key,p.av):null;if(img&&img.complete&&img.naturalWidth&&(!c.drawn||c.img!==img)){c.img=img;paint(c,img,c.dir,c.back);c.drawn=true;}
-      const walking=now-c.mv<160&&!(p.fl&1),bob=walking?Math.abs(Math.sin(c.ph))*S*.08:0;
+      const walking=now-c.mv<160&&!(p.fl&1);
+      if(window.avDrawTo){/* personaje animado: se repinta cada fotograma mientras camina */const fr=(now-c.mv<400&&!(p.fl&1))?Math.floor(now/60)%16:0;
+        if(!c.drawn||c.fr!==fr){if(paintAv(c,p,fr)){c.fr=fr;c.drawn=true;}}}
+      else{const img=window.avImg?avImg(p.key,p.av):null;if(img&&img.complete&&img.naturalWidth&&(!c.drawn||c.img!==img)){c.img=img;paint(c,img,c.dir,c.back);c.drawn=true;}}
+      const bob=walking?Math.abs(Math.sin(c.ph))*S*.08:0;
       c.sp.position.set(p.x,bob+1,p.y+ZO);c.sp.material.rotation=walking?Math.sin(c.ph)*.08:0;
       c.ring.position.set(p.x,0.6,p.y+ZO);c.halo.position.set(p.x,0.4,p.y+ZO);
       c.sp.material.color.set(p.fl&1?0x9fdcff:0xffffff);c.sp.material.opacity=(p.fl&32)?0.55:1;effects(c,p,now,ZO);if(me)meHidden=!!(p.fl&32);

@@ -1287,7 +1287,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
       <button class="btn big" onclick="goTeacher()">Soy el maestro</button>
     </div>
   </div>
-  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 146 · 10/12/2026 · ¡Los 72 personajes ahora se mueven! (animaciones de Óscar).</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
+  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 147 · 10/12/2026 · Los personajes también se mueven en los juegos de movimiento: Toletum (2D y 3D), el laberinto del cíclope y los tableros.</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
 </section>
 
 <!-- CRÉDITOS -->
@@ -2460,7 +2460,24 @@ function wearImg(x){if(typeof x==='number')return IMG['u'+String(x).padStart(3,'
 function wearEmo(x){const s=(typeof SEAS_ITEMS!=='undefined'?SEAS_ITEMS:[]).find(z=>z.id===x);return s?s.e:'';}
 /* personajes animados (GIF de Óscar → WebP recortado, 16 fotogramas): se usan en todas las pantallas; en el canvas del pilla-pilla va la imagen fija */
 const AVANIM={"p_granjera": 0.794, "p_granjero": 0.727, "p_cocinera": 0.728, "p_cocinero": 0.775, "p_superheroina": 0.839, "p_superheroe": 0.874, "p_vaquera": 0.774, "p_vaquero": 0.735, "p_pirata": 0.729, "p_pirata2": 0.748, "p_maga": 0.761, "p_mago": 0.742, "p_bombera": 0.863, "p_bombero": 0.941, "p_medica": 0.81, "p_medico": 0.765, "p_cientifica": 0.842, "p_cientifico": 0.803, "p_astronauta": 0.872, "p_astronauta2": 0.81, "p_piloto": 0.813, "explorador_bien": 0.781, "p_caballera": 0.774, "p_caballero": 0.813, "p_payasa": 0.851, "p_payaso": 0.974, "p_romana": 0.844, "p_romano": 0.836, "p_vikinga": 0.773, "p_vikingo": 0.805, "p_gaitera": 0.788, "p_gaitero": 0.723, "p_faraona": 0.794, "p_faraon": 0.794, "p_luchadora": 0.877, "p_luchador": 0.819, "a_osococinero": 0.832, "a_lobosuper": 0.884, "a_monopayaso": 0.839, "a_gatopirata": 0.742, "a_elefanteastronauta": 1.211, "a_serpientemaga": 0.667, "a_lobobombero": 1.026, "a_lobomedico": 0.779, "a_tigrevaquero": 1.013, "a_osojardinero": 0.831, "a_lobofutbolista": 1.098, "a_lobopintor": 0.876, "a_lobodetective": 0.883, "a_monopiloto": 0.854, "a_gatocaballero": 0.852, "a_serpientemariposa": 0.786, "a_tigrevikingo": 0.895, "a_elefanterey": 1.053, "c_yeti": 1.026, "c_golem": 1.077, "c_nimbo": 0.871, "c_ajolote": 0.837, "c_dragon": 0.849, "c_grifo": 0.861, "c_ciclope": 1.013, "c_arboreo": 1.11, "c_cristalino": 0.855, "c_pegaso": 0.857, "c_hidra": 0.987, "c_basilisco": 1.05, "c_tortuga": 1.175, "c_zorrosolar": 1.0, "c_unicornio": 0.904, "c_fenix": 0.77, "c_kraken": 0.851, "c_lobolunar": 1.012};  // proporción ancho/alto de cada animación
-let AV_STATIC=false;
+let AV_STATIC=false,AV_NOBODY=false;
+/* rectángulo (en unidades del viewBox del avatar, 0..120) donde va el cuerpo animado */
+function avAnimRect(kind){const ar=AVANIM[kind]||1,A=ANCH[kind];
+  if(A){const [x0,y0,x1,y1]=A,h=y1-y0,s=Math.min(112/h,112/(x1-x0)),ox=60-(x1-x0)*s/2,oy=116-h*s,hh=h*s*1.04,ww=hh*ar,cx=ox+(x1-x0)*s/2;return {x:cx-ww/2,y:oy+h*s-hh,w:ww,h:hh};}
+  return ar>=1?{x:6,y:6+108-108/ar,w:108,h:108/ar}:{x:6+(108-108*ar)/2,y:6,w:108*ar,h:108};}
+/* para los juegos que dibujan en canvas (Toletum 2D y 3D): hoja de 16 fotogramas + accesorios encima */
+const AVSHEET={},AVOVER={};
+function avSheet(kind){if(!AVANIM[kind])return null;let i=AVSHEET[kind];if(!i){i=AVSHEET[kind]=new Image();i.src='img/av/sheet/'+kind+'.webp';}return i.complete&&i.naturalWidth?i:null;}
+function avOver(key,av){const k=key+'|'+JSON.stringify(av||{});if(AVOVER[k])return AVOVER[k];const i=new Image();AV_STATIC=true;AV_NOBODY=true;
+  try{i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(avatarSVG(av||{},200).replace(/<rect x="0" y="0" width="120" height="120" rx="28"[^>]*\/>/,''));}catch(e){}AV_STATIC=false;AV_NOBODY=false;AVOVER[k]=i;return i;}
+function avDrawTo(g,key,av,x,y,S,fr){av=cleanAv(av);const sh=avSheet(av.kind);
+  if(sh){const ov=avOver(key,av),r=avAnimRect(av.kind),n=16,fw=sh.naturalWidth/n,u=S/124;
+    if(ov.complete&&ov.naturalWidth)g.drawImage(ov,x,y,S,S);   // sombra del suelo (y accesorios de detrás)
+    g.drawImage(sh,((fr|0)%n)*fw,0,fw,sh.naturalHeight,x+(r.x+2)*u,y+(r.y+2)*u,r.w*u,r.h*u);
+    if(ov.complete&&ov.naturalWidth&&Object.keys(av.wear||{}).length)g.drawImage(ov,x,y,S,S);
+    return true;}
+  const im=avImg(key,av);if(im.complete&&im.naturalWidth){g.drawImage(im,x,y,S,S);return true;}return false;}
+window.avDrawTo=avDrawTo;
 function avatarSVG(av,size=96){
   av=cleanAv(av);const src=IMG[av.kind],anim=!AV_STATIC&&AVANIM[av.kind]?'img/av/'+av.kind+'.webp':'',c0=val(COLORS,av.color),bg=shade(c0,0.62),W=av.wear||{};
   const frame=av.equip.frame==='marco'?`<rect x="2" y="2" width="116" height="116" rx="26" fill="none" stroke="#f5c518" stroke-width="6"/><rect x="2" y="2" width="116" height="116" rx="26" fill="none" stroke="#fff3a0" stroke-width="2" stroke-dasharray="3 9"/>`:'';
@@ -2470,13 +2487,13 @@ function avatarSVG(av,size=96){
   if(A){
     const [x0,y0,x1,y1,hx,hw,bx,bw,fx,fw,mx,my]=A,h=y1-y0,s=Math.min(112/h,112/(x1-x0)),ox=60-(x1-x0)*s/2,oy=116-h*s;
     const X=x=>ox+(x-x0)*s,Y=y=>oy+(y-y0)*s;
-    body=anim?(()=>{const hh=h*s*1.04,ww=hh*AVANIM[av.kind],cx=ox+(x1-x0)*s/2;return `<image href="${anim}" x="${cx-ww/2}" y="${oy+h*s-hh}" width="${ww}" height="${hh}"/>`;})():`<image href="${src}" x="${ox-x0*s}" y="${oy-y0*s}" width="${(ANCHW[av.kind]||0)*s}" height="${(ANCHH[av.kind]||0)*s}"/>`;
+    body=AV_NOBODY?'':anim?(()=>{const r=avAnimRect(av.kind);return `<image href="${anim}" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}"/>`;})():`<image href="${src}" x="${ox-x0*s}" y="${oy-y0*s}" width="${(ANCHW[av.kind]||0)*s}" height="${(ANCHH[av.kind]||0)*s}"/>`;
     if(W.cue!=null)over+=put(W.cue,X(bx),Y(y0+h*.3),Math.max(26,bw*s*.62),false);
     if(W.pie!=null)over+=put(W.pie,X(fx),Y(y1)+3,Math.max(22,fw*s*.8),true);
     if(W.cab!=null)over+=put(W.cab,X(hx),A[12]!=null?Y(A[12]-hw*.28):Y(y0+h*.16),Math.max(26,hw*s*.82),true);
     if(W.obj!=null)over+=put(W.obj,Math.min(108,X(mx)),Y(my)-14,30,false);
   }else{
-    body=anim?`<image href="${anim}" x="6" y="6" width="108" height="108" preserveAspectRatio="xMidYMax meet"/>`:`<image href="${src}" x="6" y="6" width="108" height="108" preserveAspectRatio="xMidYMid slice"/>`;
+    body=AV_NOBODY?'':anim?`<image href="${anim}" x="6" y="6" width="108" height="108" preserveAspectRatio="xMidYMax meet"/>`:`<image href="${src}" x="6" y="6" width="108" height="108" preserveAspectRatio="xMidYMid slice"/>`;
     const pos={cab:[30,4],obj:[86,86],cue:[4,86],pie:[86,4]};
     Object.entries(W).forEach(([k,x])=>{const [px,py]=pos[k];over+=put(x,px+14,py,28,false);});
   }
@@ -2494,7 +2511,7 @@ function cyclopsSVG(size=200){
 
 /* avatar ligero para listas y tableros de la pantalla del maestro (la imagen se carga una sola vez como clase CSS) */
 let AVCSS=false;
-function avCss(){if(AVCSS)return;AVCSS=true;const st=document.createElement('style');st.textContent=CHARS.map(c=>`.avi-${c[1]}{background-image:url(${IMG[c[1]]})}`).join('');document.head.appendChild(st);}
+function avCss(){if(AVCSS)return;AVCSS=true;const st=document.createElement('style');st.textContent=CHARS.map(c=>`.avi-${c[1]}{background-image:url(${AVANIM[c[1]]?'img/av/'+c[1]+'.webp':IMG[c[1]]})}`).join('');document.head.appendChild(st);}
 function avatarLite(av,size=30){
   avCss();av=cleanAv(av);const card=false,c0=val(COLS_AV(),av.color);
   return `<span class="avl${av.equip.frame?' fr':''}" style="width:${size}px;height:${size}px;background-color:${shade(c0,.62)}"><i class="avi-${av.kind}${card?' card':''}"></i></span>`;
@@ -4393,9 +4410,8 @@ function tagDraw(cv,ps,coins,meKey,fx,V){const g=cv.getContext('2d');tolOverlay(
     g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(p.x,fy,S*.32,S*.11,0,0,Math.PI*2);g.fill();
     g.strokeStyle=col;g.lineWidth=Math.max(3,S*.06);g.beginPath();g.ellipse(p.x,fy,S*.36,S*.13,0,0,Math.PI*2);g.stroke();
     if(me){g.strokeStyle='rgba(255,225,60,.95)';g.lineWidth=Math.max(3,S*.05);g.beginPath();g.ellipse(p.x,fy,S*.46+Math.sin(now/150)*S*.03,S*.17,0,0,Math.PI*2);g.stroke();}
-    const im=avImg(p.key,p.av);
-    if(im.complete&&im.naturalWidth){g.save();g.translate(p.x,fy-bob);g.rotate(tilt);g.scale(w.dir,1);g.drawImage(im,-S/2,-S*.98,S,S);g.restore();}
-    else{g.fillStyle=col;g.beginPath();g.arc(p.x,fy-S*.4,S*.3,0,Math.PI*2);g.fill();}
+    g.save();g.translate(p.x,fy-bob);g.rotate(tilt*.5);g.scale(w.dir,1);const okd=avDrawTo(g,p.key,p.av,-S/2,-S*.98,S,walking||now-w.mv<400?Math.floor(now/60):0);g.restore();
+    if(!okd){g.fillStyle=col;g.beginPath();g.arc(p.x,fy-S*.4,S*.3,0,Math.PI*2);g.fill();}
     const fs=V?Math.max(14,S*.22):Math.round(S*.3),top=Math.max(fs+4,fy-S-bob);
     if(p.fl&1){g.fillStyle='rgba(150,220,255,.5)';g.beginPath();g.ellipse(p.x,fy-S*.45,S*.42,S*.55,0,0,Math.PI*2);g.fill();}
     if(p.fl&8){g.strokeStyle='#7ee2ff';g.lineWidth=Math.max(3,S*.05);g.beginPath();g.ellipse(p.x,fy-S*.45,S*.46,S*.6,0,0,Math.PI*2);g.stroke();}
@@ -4446,7 +4462,7 @@ function tolSplash(ms,src){if(document.getElementById('tolSplash'))return;const 
 function tag3dLoad(cb){if(window.TOL3D&&window.THREE){cb(true);return;}if(tag3dLoad.q){tag3dLoad.q.push(cb);return;}tag3dLoad.q=[cb];
   const done=ok=>{const q=tag3dLoad.q;tag3dLoad.q=null;q.forEach(f=>{try{f(ok);}catch(e){}});};
   const add=(src,next)=>{const sc=document.createElement('script');sc.src=src;sc.onload=next;sc.onerror=()=>done(false);document.head.appendChild(sc);};
-  add('js/three.min.js',()=>add('js/tol3d.js?v=127',()=>{if(!(window.TOL3D&&window.THREE)){done(false);return;}if(TOL3D.preload)TOL3D.preload(()=>done(true));else done(true);}));}
+  add('js/three.min.js',()=>add('js/tol3d.js?v=147',()=>{if(!(window.TOL3D&&window.THREE)){done(false);return;}if(TOL3D.preload)TOL3D.preload(()=>done(true));else done(true);}));}
 function tagPs(){const now=Date.now();return allP().map(p=>({key:p.key,name:p.name,av:p.av,team:p.team,x:p.tx||0,y:p.ty||0,fl:tagFlags(p,now)}));}
 function tagHostDraw(){const cv=$('tagCv');if(!cv||!H||H.mode!=='tag'){if(H&&H.bg)H.bg.raf=0;return;}const B=H.bg;
   if(B.v3)B.v3.render(tagPs(),B.coins,null,B.fx,null,B.items);else tagDraw(cv,tagPs(),B.coins,null,B.fx);
@@ -6105,7 +6121,7 @@ function renderPanel(){
     ps.forEach((p,i)=>{let el=box.querySelector('[data-k="'+CSS.escape(p.key)+'"]');
       if(!el){el=document.createElement('div');el.className='cyrun';el.dataset.k=p.key;box.appendChild(el);}
       const sig=JSON.stringify(p.av)+p.name;if(el.dataset.sig!==sig){el.dataset.sig=sig;const k=cleanAv(p.av).kind;
-        el.innerHTML='<div class="runbody" style="animation-delay:-'+(Math.random()*.4).toFixed(2)+'s">'+'<img src="'+IMG[k]+'" alt="">'+'</div><i class="dust"></i><span>'+esc(p.name)+'</span>';}
+        el.innerHTML='<div class="runbody" style="animation-delay:-'+(Math.random()*.4).toFixed(2)+'s">'+'<img src="'+(AVANIM[k]?'img/av/'+k+'.webp':IMG[k])+'" alt="">'+'</div><i class="dust"></i><span>'+esc(p.name)+'</span>';}
       const gap=p.pos-p.cyp;el.classList.toggle('safe',!!p.done);el.classList.toggle('danger',!p.done&&gap<=10);el.style.setProperty('--ring',p.done?'#2ec27e':gap>25?'#2ec27e':gap>10?'#e08a00':'#ef4b5f');
       const q=labyPt(F(p.pos||0)),along=((i%7)-3)*16*(q.dx<0?1:-1)+(i%7===3?0:0),across=((Math.floor(i/7)%3)-1)*12;
       el.style.left=`calc(${q.x/10}% + ${q.dir?across:along}px)`;el.style.top=`calc(${q.y/4.2}% + ${q.dir?along:across}px)`;el.classList.toggle('left',q.dx<0);
