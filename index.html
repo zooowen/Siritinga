@@ -1287,7 +1287,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
       <button class="btn big" onclick="goTeacher()">Soy el maestro</button>
     </div>
   </div>
-  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 147 · 10/12/2026 · Los personajes también se mueven en los juegos de movimiento: Toletum (2D y 3D), el laberinto del cíclope y los tableros.</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
+  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 148 · 10/12/2026 · Los personajes también se mueven en los juegos de movimiento: Toletum (2D y 3D), el laberinto del cíclope y los tableros. Al cambiar de laberinto, los rezagados entran con la clase y el cíclope sale justo detrás.</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
 </section>
 
 <!-- CRÉDITOS -->
@@ -5826,7 +5826,7 @@ function onAnswer(p,ok){
         const lv0=cyLevel(C);C.pos=Math.min(C.levels*C.L,C.pos+step);const lv1=cyLevel(C);
         msg=(fast?'🔥 ¡Racha de '+p.streak+'! ':'🏃 ')+'¡Tu clase avanza por el laberinto!';
         if(C.pos>=C.levels*C.L){C.done=true;C.finished=1;allP().forEach(x=>{x.gold+=100;hsend(x,{t:'hit',text:'🏛️ ¡Habéis encontrado la salida del laberinto! '+pm(100)+' para todos',gold:x.gold});});msg+='<br>🏛️ <b>¡Toda la clase ha escapado del cíclope!</b>';addFeed('🏛️ <b>¡La clase ha encontrado la salida del laberinto!</b>');}
-        else if(lv1>lv0){C.cyp=Math.min(C.cyp,(lv1-1)*C.L-9);C.calm=Date.now()+5000;msg+='<br>⭐ <b>¡Nivel '+lv0+' superado!</b> La clase está en el nivel '+lv1+' de '+C.levels+'.';addFeed('⭐ La clase llega al nivel '+lv1);
+        else if(lv1>lv0){const B1=(lv1-1)*C.L;allP().forEach(q=>{q.lag=Math.min(q.lag||0,Math.max(0,C.pos-B1));});/* los rezagados cruzan la puerta con la clase: nadie se queda atascado en la entrada */C.cyp=B1-9;C.calm=Date.now()+2500;msg+='<br>⭐ <b>¡Nivel '+lv0+' superado!</b> La clase está en el nivel '+lv1+' de '+C.levels+'.';addFeed('⭐ La clase llega al nivel '+lv1);
           const lk=CY_MINI_LV[Math.floor(Math.random()*CY_MINI_LV.length)];setTimeout(()=>startMini(lk),1500);}
         cySync();
       }else msg='🏛️ Ya habéis salido del laberinto. ¡Sigue sumando oro!';
