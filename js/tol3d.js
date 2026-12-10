@@ -369,6 +369,7 @@ function makeView(box,o){const T=window.THREE;if(!T)return null;let R;
     const ring=new T.Mesh(ringG,new T.MeshBasicMaterial({color:p.team==='rojo'?0xe04848:0x2f7fe8,side:T.DoubleSide,transparent:true,opacity:.95,depthTest:false}));ring.rotation.x=-Math.PI/2;ring.scale.set(S*.42,S*.42,1);ring.renderOrder=9;
     const halo=new T.Mesh(new T.CircleGeometry(1,24),new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.28,depthTest:false}));halo.rotation.x=-Math.PI/2;halo.scale.set(S*.36,S*.36,1);halo.renderOrder=8;
     scene.add(halo,ring,sp,lb);c=chars[p.key]={sp,lb,ring,halo,cv,tx,lbT,img:null,drawn:false,dir:1,back:false,team:p.team,mvx:0,mvz:0,ph:0,mv:0,x:p.x,y:p.y,lk:'',me:null,meRing:null};return c;}
+  function paintSheet(c,sh,fr,fw){const g=c.cv.getContext('2d');g.clearRect(0,0,256,256);const k=256/320*1.08;g.drawImage(sh,fr*fw,0,fw,fw,(256-320*k)/2,256-4-298*k,320*k,320*k);c.tx.needsUpdate=true;}
   function paintView(c,img){const g=c.cv.getContext('2d');g.clearRect(0,0,256,256);const k=256/320*1.08;g.drawImage(img,(256-320*k)/2,256-4-298*k,320*k,320*k);c.tx.needsUpdate=true;}
   function paintAv(c,p,fr){const g=c.cv.getContext('2d');g.clearRect(0,0,256,256);g.save();if(c.dir<0){g.translate(256,0);g.scale(-1,1);}const ok=window.avDrawTo(g,p.key,p.av,0,0,256,fr);g.restore();if(!ok)return false;backTint(c,g,c.back);c.tx.needsUpdate=true;return true;}
   function paint(c,img,dir,back){const g=c.cv.getContext('2d');g.clearRect(0,0,256,256);g.save();if(dir<0){g.translate(256,0);g.scale(-1,1);}g.drawImage(img,0,0,256,256);g.restore();backTint(c,g,back);c.tx.needsUpdate=true;}
@@ -417,7 +418,10 @@ function makeView(box,o){const T=window.THREE;if(!T)return null;let R;
         if(tp&&me)v=2;else if(now-c.mv<500){v=fw>.45?2:fw<-.45?0:(lt>0?1:3);}
         if(v!==c.view){c.view=v;c.vdrawn=false;}}
       const vimg=window.avViewImg?window.avViewImg(p.av,c.view):null;
-      if(vimg){if(!c.vdrawn||c.vimg!==vimg){paintView(c,vimg);c.vimg=vimg;c.vdrawn=true;}}
+      const bsh=(c.view===2&&now-c.mv<400&&!(p.fl&1)&&window.avBackSheet)?window.avBackSheet(p.av):null;
+      if(bsh){/* caminando de espaldas: animación de 20 fotogramas */const fw=bsh.naturalHeight,n=Math.round(bsh.naturalWidth/fw),fr=Math.floor(now/50)%n;
+        if(c.bfr!==fr||c.vimg!==bsh){paintSheet(c,bsh,fr,fw);c.bfr=fr;c.vimg=bsh;c.vdrawn=false;}}
+      else if(vimg){if(!c.vdrawn||c.vimg!==vimg){paintView(c,vimg);c.vimg=vimg;c.vdrawn=true;}}
       else if(window.avDrawTo){/* personaje animado: se repinta cada fotograma mientras camina */const fr=(now-c.mv<400&&!(p.fl&1))?Math.floor(now/60)%16:0;
         if(!c.drawn||c.fr!==fr){if(paintAv(c,p,fr)){c.fr=fr;c.drawn=true;}}}
       else{const img=window.avImg?avImg(p.key,p.av):null;if(img&&img.complete&&img.naturalWidth&&(!c.drawn||c.img!==img)){c.img=img;paint(c,img,c.dir,c.back);c.drawn=true;}}

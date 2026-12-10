@@ -1288,7 +1288,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
       <button class="btn big" onclick="goTeacher()">Soy el maestro</button>
     </div>
   </div>
-  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 150 · 10/12/2026 · Cíclope: transiciones animadas al pasar de laberinto (puertas de piedra, ojo del cíclope, muros, torbellino de arena y portal). Toletum con vistas 360.</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
+  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 151 · 10/12/2026 · Toletum: los personajes caminan de espaldas con animación de verdad (20 fotogramas).</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
 </section>
 
 <!-- CRÉDITOS -->
@@ -2483,6 +2483,10 @@ window.avDrawTo=avDrawTo;
 const AVVIEW={};
 function avViewImg(av,v){av=cleanAv(av);if(!AVANIM[av.kind])return null;const k=av.kind+'_'+((v|0)&3);let i=AVVIEW[k];if(!i){i=AVVIEW[k]=new Image();i.src='img/av/v/'+k+'.webp';}return i.complete&&i.naturalWidth?i:null;}
 window.avViewImg=avViewImg;
+/* caminando de espaldas (20 fotogramas de 240 px, mismo encuadre de 320 que las vistas 360) */
+const AVBACK={};
+function avBackSheet(av){av=cleanAv(av);if(!AVANIM[av.kind])return null;let i=AVBACK[av.kind];if(!i){i=AVBACK[av.kind]=new Image();i.src='img/av/back/'+av.kind+'.webp';}return i.complete&&i.naturalWidth?i:null;}
+window.avBackSheet=avBackSheet;
 function avatarSVG(av,size=96){
   av=cleanAv(av);const src=IMG[av.kind],anim=!AV_STATIC&&AVANIM[av.kind]?'img/av/'+av.kind+'.webp':'',c0=val(COLORS,av.color),bg=shade(c0,0.62),W=av.wear||{};
   const frame=av.equip.frame==='marco'?`<rect x="2" y="2" width="116" height="116" rx="26" fill="none" stroke="#f5c518" stroke-width="6"/><rect x="2" y="2" width="116" height="116" rx="26" fill="none" stroke="#fff3a0" stroke-width="2" stroke-dasharray="3 9"/>`:'';
@@ -4417,7 +4421,9 @@ function tagDraw(cv,ps,coins,meKey,fx,V){const g=cv.getContext('2d');tolOverlay(
     if(me){g.strokeStyle='rgba(255,225,60,.95)';g.lineWidth=Math.max(3,S*.05);g.beginPath();g.ellipse(p.x,fy,S*.46+Math.sin(now/150)*S*.03,S*.17,0,0,Math.PI*2);g.stroke();}
     {if(now-w.mv<500&&d>.3){w.view=Math.abs(dy)>Math.abs(dx)?(dy<0?2:0):(dx>0?1:3);}}
     const vi=avViewImg(p.av,w.view||0);let okd=false;
-    if(vi){g.save();g.translate(p.x,fy-bob);g.rotate(tilt*.5);const k=S*1.08/320;g.drawImage(vi,-160*k,-298*k,320*k,320*k);g.restore();okd=true;}
+    const bs=(w.view===2&&now-w.mv<400)?avBackSheet(p.av):null;
+    if(bs){g.save();g.translate(p.x,fy);const k=S*1.08/320,fw=bs.naturalHeight,fr=Math.floor(now/50)%Math.round(bs.naturalWidth/fw);g.drawImage(bs,fr*fw,0,fw,fw,-160*k,-298*k,320*k,320*k);g.restore();okd=true;}
+    else if(vi){g.save();g.translate(p.x,fy-bob);g.rotate(tilt*.5);const k=S*1.08/320;g.drawImage(vi,-160*k,-298*k,320*k,320*k);g.restore();okd=true;}
     else{g.save();g.translate(p.x,fy-bob);g.rotate(tilt*.5);g.scale(w.dir,1);okd=avDrawTo(g,p.key,p.av,-S/2,-S*.98,S,walking||now-w.mv<400?Math.floor(now/60):0);g.restore();}
     if(!okd){g.fillStyle=col;g.beginPath();g.arc(p.x,fy-S*.4,S*.3,0,Math.PI*2);g.fill();}
     const fs=V?Math.max(14,S*.22):Math.round(S*.3),top=Math.max(fs+4,fy-S-bob);
@@ -4470,7 +4476,7 @@ function tolSplash(ms,src){if(document.getElementById('tolSplash'))return;const 
 function tag3dLoad(cb){if(window.TOL3D&&window.THREE){cb(true);return;}if(tag3dLoad.q){tag3dLoad.q.push(cb);return;}tag3dLoad.q=[cb];
   const done=ok=>{const q=tag3dLoad.q;tag3dLoad.q=null;q.forEach(f=>{try{f(ok);}catch(e){}});};
   const add=(src,next)=>{const sc=document.createElement('script');sc.src=src;sc.onload=next;sc.onerror=()=>done(false);document.head.appendChild(sc);};
-  add('js/three.min.js',()=>add('js/tol3d.js?v=149',()=>{if(!(window.TOL3D&&window.THREE)){done(false);return;}if(TOL3D.preload)TOL3D.preload(()=>done(true));else done(true);}));}
+  add('js/three.min.js',()=>add('js/tol3d.js?v=151',()=>{if(!(window.TOL3D&&window.THREE)){done(false);return;}if(TOL3D.preload)TOL3D.preload(()=>done(true));else done(true);}));}
 function tagPs(){const now=Date.now();return allP().map(p=>({key:p.key,name:p.name,av:p.av,team:p.team,x:p.tx||0,y:p.ty||0,fl:tagFlags(p,now)}));}
 function tagHostDraw(){const cv=$('tagCv');if(!cv||!H||H.mode!=='tag'){if(H&&H.bg)H.bg.raf=0;return;}const B=H.bg;
   if(B.v3)B.v3.render(tagPs(),B.coins,null,B.fx,null,B.items);else tagDraw(cv,tagPs(),B.coins,null,B.fx);
