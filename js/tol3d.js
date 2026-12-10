@@ -369,6 +369,7 @@ function makeView(box,o){const T=window.THREE;if(!T)return null;let R;
     const ring=new T.Mesh(ringG,new T.MeshBasicMaterial({color:p.team==='rojo'?0xe04848:0x2f7fe8,side:T.DoubleSide,transparent:true,opacity:.95,depthTest:false}));ring.rotation.x=-Math.PI/2;ring.scale.set(S*.42,S*.42,1);ring.renderOrder=9;
     const halo=new T.Mesh(new T.CircleGeometry(1,24),new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.28,depthTest:false}));halo.rotation.x=-Math.PI/2;halo.scale.set(S*.36,S*.36,1);halo.renderOrder=8;
     scene.add(halo,ring,sp,lb);c=chars[p.key]={sp,lb,ring,halo,cv,tx,lbT,img:null,drawn:false,dir:1,back:false,team:p.team,mvx:0,mvz:0,ph:0,mv:0,x:p.x,y:p.y,lk:'',me:null,meRing:null};return c;}
+  function paintView(c,img){const g=c.cv.getContext('2d');g.clearRect(0,0,256,256);const k=256/320*1.08;g.drawImage(img,(256-320*k)/2,256-4-298*k,320*k,320*k);c.tx.needsUpdate=true;}
   function paintAv(c,p,fr){const g=c.cv.getContext('2d');g.clearRect(0,0,256,256);g.save();if(c.dir<0){g.translate(256,0);g.scale(-1,1);}const ok=window.avDrawTo(g,p.key,p.av,0,0,256,fr);g.restore();if(!ok)return false;backTint(c,g,c.back);c.tx.needsUpdate=true;return true;}
   function paint(c,img,dir,back){const g=c.cv.getContext('2d');g.clearRect(0,0,256,256);g.save();if(dir<0){g.translate(256,0);g.scale(-1,1);}g.drawImage(img,0,0,256,256);g.restore();backTint(c,g,back);c.tx.needsUpdate=true;}
   function backTint(c,g,back){
@@ -411,7 +412,13 @@ function makeView(box,o){const T=window.THREE;if(!T)return null;let R;
       let nd=c.dir,nb=false;if(tp){const fw=c.mvx*fx_+c.mvz*fz_,lt=c.mvx*rx_+c.mvz*rz_;if(me)nb=true;else if(now-c.mv<400)nb=fw>.25;if(Math.abs(lt)>.2)nd=(lt<0?-1:1)*(nb?-1:1);}else if(Math.abs(dx)>.3&&d>.3)nd=dx<0?-1:1;
       if(nd!==c.dir||nb!==c.back){c.dir=nd;c.back=nb;c.drawn=false;}
       const walking=now-c.mv<160&&!(p.fl&1);
-      if(window.avDrawTo){/* personaje animado: se repinta cada fotograma mientras camina */const fr=(now-c.mv<400&&!(p.fl&1))?Math.floor(now/60)%16:0;
+      /* vista del personaje según hacia dónde camina respecto a la cámara: 0 frente · 1 mira a la derecha · 2 espalda · 3 mira a la izquierda */
+      {const fw=c.mvx*fx_+c.mvz*fz_,lt=c.mvx*rx_+c.mvz*rz_;let v=c.view==null?0:c.view;
+        if(tp&&me)v=2;else if(now-c.mv<500){v=fw>.45?2:fw<-.45?0:(lt>0?1:3);}
+        if(v!==c.view){c.view=v;c.vdrawn=false;}}
+      const vimg=window.avViewImg?window.avViewImg(p.av,c.view):null;
+      if(vimg){if(!c.vdrawn||c.vimg!==vimg){paintView(c,vimg);c.vimg=vimg;c.vdrawn=true;}}
+      else if(window.avDrawTo){/* personaje animado: se repinta cada fotograma mientras camina */const fr=(now-c.mv<400&&!(p.fl&1))?Math.floor(now/60)%16:0;
         if(!c.drawn||c.fr!==fr){if(paintAv(c,p,fr)){c.fr=fr;c.drawn=true;}}}
       else{const img=window.avImg?avImg(p.key,p.av):null;if(img&&img.complete&&img.naturalWidth&&(!c.drawn||c.img!==img)){c.img=img;paint(c,img,c.dir,c.back);c.drawn=true;}}
       const bob=walking?Math.abs(Math.sin(c.ph))*S*.08:0;
