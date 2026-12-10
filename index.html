@@ -1288,7 +1288,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
       <button class="btn big" onclick="goTeacher()">Soy el maestro</button>
     </div>
   </div>
-  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 152 · 10/12/2026 · Los personajes quedan quietos al elegirlos y en las listas; solo se mueven dentro de los juegos de movimiento (cíclope y Toletum).</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
+  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 153 · 10/12/2026 · Música con más variedad: cada juego mezcla canciones de estilos parecidos, no repite las últimas que sonaron y hay una opción «Mezcla de todas las canciones».</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
 </section>
 
 <!-- CRÉDITOS -->
@@ -1971,6 +1971,7 @@ const LATIN=[
 const MUSIC_THEMES={
   latina:{n:'Ritmos latinos: cumbia, salsa, merengue, tango…',fixed:true},
   auto:{n:'Según el juego (recomendada: música grabada de verdad)'},
+  mezcla:{n:'Mezcla de todas las canciones (máxima variedad)'},
   pirata:{n:'Aventura pirata',q:['Kevin MacLeod adventure','Kevin MacLeod pirate','Kevin MacLeod sea']},
   fiesta:{n:'Fiesta y alegría',q:['Kevin MacLeod happy','Kevin MacLeod upbeat','Kevin MacLeod polka']},
   misterio:{n:'Misterio y espías',q:['Kevin MacLeod mystery','Kevin MacLeod suspense','Kevin MacLeod sneaky']},
@@ -2025,9 +2026,19 @@ const Music=(()=>{
   const vol=()=>{try{const v=parseFloat(localStorage.getItem('siritingaVolumen'));return isNaN(v)?.5:Math.max(0,Math.min(1,v));}catch(e){return .5;}};
   const kind=()=>{try{const k=localStorage.getItem('siritingaMusicaTipo');return MUSIC_THEMES[k]?k:'auto';}catch(e){return 'auto';}};
   const wanted=()=>{const k=kind();if(tense&&k!=='gen'&&k!=='latina')return 'tension';return k==='auto'?(MODE_MUSIC[theme]||'pirata'):k;};
-  const localList=th=>(LOCAL_MUSIC[th]||[]).map(s=>[MUSIC_DIR+s+'.mp3',SONGS[s],'Kevin MacLeod','CC BY 4.0']);
+  // más variedad: cada juego mezcla su lista con la de estilos parecidos, y se evitan las últimas canciones que ya sonaron
+  const MUSIC_NEAR={pirata:['fiesta','epica','selva'],fiesta:['pirata','espacio'],misterio:['miedo','epica'],epica:['vikinga','misterio'],vikinga:['epica','medieval'],medieval:['vikinga','calma','pirata'],selva:['pirata','fiesta','calma'],espacio:['fiesta','epica'],calma:['medieval','selva'],miedo:['misterio','medieval']};
+  const recent=()=>{try{return JSON.parse(localStorage.getItem('siritingaMusicaUltimas')||'[]');}catch(e){return [];}};
+  const markPlayed=id=>{try{const r=recent().filter(x=>x!==id);r.unshift(id);localStorage.setItem('siritingaMusicaUltimas',JSON.stringify(r.slice(0,12)));}catch(e){}};
+  const localList=th=>{let ids;
+    if(th==='mezcla')ids=Object.keys(SONGS);
+    else if(th==='tension'||th==='party')ids=LOCAL_MUSIC[th]||[];
+    else{ids=[...(LOCAL_MUSIC[th]||[])];(MUSIC_NEAR[th]||[]).forEach(n=>(LOCAL_MUSIC[n]||[]).forEach(x=>{if(!ids.includes(x)&&Math.random()<.55)ids.push(x);}));}
+    const r=recent();let fresh=ids.filter(x=>!r.includes(x));if(fresh.length<3)fresh=ids;   // primero las que no han sonado hace poco
+    const rest=ids.filter(x=>!fresh.includes(x));
+    return [...fresh.sort(()=>Math.random()-.5),...rest].map(s=>[MUSIC_DIR+s+'.mp3',SONGS[s],'Kevin MacLeod','CC BY 4.0',s]);};
   async function tracksFor(th){
-    if(LOCAL_MUSIC[th]&&fails<3)return localList(th);
+    if((LOCAL_MUSIC[th]||th==='mezcla')&&fails<3)return localList(th);
     if(th==='latina')return LATIN.map(t=>['https://upload.wikimedia.org/wikipedia/commons/'+t[0],t[1],'Kevin MacLeod','CC BY 3.0']);
     return await commonsTracks(MUSIC_THEMES[th]&&MUSIC_THEMES[th].q?th:'epica');
   }
@@ -2042,8 +2053,8 @@ const Music=(()=>{
     MusicGen.stop();
     if(playing!==th||!list.length){const L=await tracksFor(th);if(my!==token||!on)return;
       if(!L.length){playing='gen';MusicGen.start();MusicGen.setTheme(MUSIC_GEN_OF[theme]||'tesoro');return;} // sin conexión: música del juego
-      list=L.slice().sort(()=>Math.random()-.5);i=0;playing=th;}
-    const t=list[i++%list.length];
+      list=L[0]&&L[0][4]?L.slice():L.slice().sort(()=>Math.random()-.5);i=0;playing=th;}
+    const t=list[i++%list.length];if(t[4])markPlayed(t[4]);
     if(!audio){audio=new Audio();audio.preload='auto';
       audio.addEventListener('ended',()=>on&&next());
       audio.addEventListener('error',()=>{if(!on)return;if(String(audio.src).includes(MUSIC_DIR)){fails++;if(fails>=3){list=[];playing=null;}}setTimeout(next,400);});
