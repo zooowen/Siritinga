@@ -1,5 +1,5 @@
 const {chromium}=require('playwright');
-(async()=>{const b=await chromium.launch();const modes=process.argv.slice(2).length?process.argv.slice(2):['tesoro','fiesta','saboteador','bandera','vikingos','ciclope','navidad','oca','escaleras','mercaderes','flota','tag','conecta','damas','bingo','domino'];
+(async()=>{const b=await chromium.launch();const modes=process.argv.slice(2).length?process.argv.slice(2):['tesoro','fiesta','saboteador','bandera','vikingos','ciclope','navidad','oca','escaleras','mercaderes','flota','tag','conecta','damas','bingo','domino','plataformas'];
 for(const m of modes){const ctx=await b.newContext({viewport:{width:1200,height:800}});const errs=[];await ctx.route(/fonts\.googleapis|unpkg/,r=>r.fulfill({contentType:'text/css',body:''}));
  const h=await ctx.newPage();h.on('pageerror',e=>errs.push('H '+e.message));await h.goto('http://localhost:8765/index.html');await h.waitForTimeout(400);
  const popP=ctx.waitForEvent('page',{timeout:15000}).catch(()=>null);
