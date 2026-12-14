@@ -1288,7 +1288,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
       <button class="btn big" onclick="goTeacher()">Soy el maestro</button>
     </div>
   </div>
-  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 155 · 14/12/2026 · Nuevo banco de Matemáticas: multiplicar números enteros por decimales (5.NBT.7, 92 preguntas).</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
+  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 156 · 14/12/2026 · Saboteador más repartido: quien ha sido saboteador hace poco tiene muchas menos posibilidades de repetir.</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
 </section>
 
 <!-- CRÉDITOS -->
@@ -2567,6 +2567,14 @@ function show0(id){if(id==='s-home'||id==='s-games'||id==='s-pin')gameTheme('');
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function pick(a){return a[Math.floor(Math.random()*a.length)];}
+/* Saboteador más justo: se recuerda (en este ordenador) quién ha sido saboteador en las últimas partidas
+   y se sortea con pesos: quien lo fue hace poco tiene muchas menos papeletas; quien nunca lo ha sido, más. */
+function sabHist(){try{return JSON.parse(localStorage.getItem('siritingaSabHist')||'{}');}catch(e){return {};}}
+function sabWeight(h,key){const r=h[key];if(!r)return 3;const ago=(h._n||0)-r.last;return ago<=1?0.15:ago<=3?0.5:ago<=6?1:2;}
+function sabPick(ps,k){const h=sabHist(),pool=ps.slice(),out=[];
+  while(out.length<k&&pool.length){const w=pool.map(p=>sabWeight(h,p.key));let t=w.reduce((a,b)=>a+b,0)*Math.random(),i=0;for(;i<pool.length-1;i++){t-=w[i];if(t<=0)break;}out.push(pool.splice(i,1)[0]);}
+  return out;}
+function sabRemember(list){if(H&&H.test)return;try{const h=sabHist();h._n=(h._n||0)+1;list.forEach(p=>{const r=h[p.key]||{n:0};r.n++;r.last=h._n;h[p.key]=r;});localStorage.setItem('siritingaSabHist',JSON.stringify(h));}catch(e){}}
 function toast(txt,ms=2800){const t=$('toast');t.textContent=txt;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),ms);}
 const fmt = n => Math.round(n).toLocaleString('es-ES');
 const money = (n,cur) => fmt(n)+' '+(cur==='caramelos'?'caramelos':'monedas');
@@ -6105,7 +6113,7 @@ function startGame(){
   H.state='playing';H.endsAt=Date.now()+H.dur;H.ffEnd=0;try{finPreload(H.mode);}catch(e){}
   if(H.mode==='saboteador'){
     H.prog=0;H.water=0;GAL.cur=0;GAL.target=0;clearInterval(GAL.iv);H.galEnd=0;galPreload();H.glog=[];if($('galSab'))$('modePanel').innerHTML='';
-    let k=H.sabN==='auto'?(ps.length>=9?2:1):+H.sabN;k=Math.max(1,Math.min(k,ps.length-3));shuffle(ps).forEach((p,i)=>p.role=i<k?'sab':'crew');
+    let k=H.sabN==='auto'?(ps.length>=9?2:1):+H.sabN;k=Math.max(1,Math.min(k,ps.length-3));const sabs=sabPick(ps,k);ps.forEach(p=>p.role=sabs.includes(p)?'sab':'crew');sabRemember(sabs);
     allP().forEach(p=>{if(!p.role)p.role='crew';});
     H.meetMax=meetMaxFor(allP().filter(p=>p.role==='sab').length);H.meetUsed=0;
     H.nextMeeting=Date.now()+meetGap();
@@ -6424,7 +6432,7 @@ function endMeeting(){
       const active=allP().filter(p=>p.role==='sab'&&!p.out).length;
       const crewLeft=allP().filter(p=>p.role==='crew'&&!p.out&&p.conn);
       if(false&&!active&&H.endsAt-Date.now()>70000&&crewLeft.length>=3){
-        const nw=pick(crewLeft);nw.role='sab';nw.newSab=true;
+        const nw=sabPick(crewLeft,1)[0];nw.role='sab';nw.newSab=true;
         allP().filter(x=>x!==nw&&x.role==='sab').forEach(x=>hsend(x,{t:'mates',list:sabMates(x),text:nw.name+' se ha pasado a tu bando de saboteadores'}));
         text+=' Pero ¡cuidado!: alguien de la tripulación se ha pasado en secreto al bando del saboteador.';extra='¡Cuidado! Alguien se ha pasado en secreto al bando del saboteador.';
         addFeed('🕵️ Hay un <b>nuevo saboteador</b> a bordo');
