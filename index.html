@@ -599,6 +599,11 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
 .mme{display:inline-flex;align-items:center;gap:8px;font-weight:800;margin-top:4px}.mme img{height:46px}
 .mrich{position:absolute;z-index:3;right:16%;bottom:15%;max-width:26%;background:rgba(255,250,236,.9);border-radius:12px;padding:6px 10px;font-size:clamp(10px,1.1vw,14px);box-shadow:0 3px 0 rgba(0,0,0,.18)}
 .mrich .mrank{font-size:inherit}
+.role{position:relative}.role .rmsg.peekOn{position:absolute;inset:0;z-index:5;pointer-events:none;background:var(--parch,#fbefdd);border-radius:inherit;padding:18px;overflow:auto;justify-content:center}
+.holdBtn{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.holdSecret{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;min-height:150px;justify-content:center}.holdSecret .hsTop{font-weight:800}
+.holdSecret .hsMsg{position:absolute;inset:-6px;z-index:5;pointer-events:none;background:#fff;border-radius:14px;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:10px;user-select:none;-webkit-user-select:none;font-size:21px}
+#hudSab{user-select:none;-webkit-user-select:none;touch-action:none;cursor:pointer}
 .role .rsecret,.role .rmsg{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
 .role .renv{font-size:90px;line-height:1;animation:renv 1.4s ease-in-out infinite}.role .rbottle{width:120px;height:150px;display:block}
 .role .rpic{position:relative}.role .rpic img{height:170px;filter:drop-shadow(0 6px 4px rgba(0,0,0,.3))}.role .rbadge{position:absolute;right:-18px;bottom:6px;font-size:52px}
@@ -6000,7 +6005,7 @@ function onAnswer(p,ok){
       else if(p.out)galLog('🛶','<b>'+esc(p.name)+'</b> rema desde el bote salvavidas');
       else{const a=pick([['🚣','rema con fuerza'],['🧭','ajusta el rumbo con la brújula'],['🔭','vigila desde la cofa'],['⛵','despliega las velas'],['🪣','achica agua con un cubo'],['🧽','friega la cubierta'],['🛢️','revisa los barriles']]);galLog(a[0],'<b>'+esc(p.name)+'</b> '+a[1]);}
     }
-    hsend(p,{t:'result',ok,right,msg,gold:p.gold});
+    hsend(p,{t:'result',ok,right,secret:msg,gold:p.gold});
     renderBoard();checkSab();
   }else if(H.mode==='ciclope'){
     p.phase='done';let msg='';const C=H.cy;
@@ -7305,7 +7310,7 @@ function playerMsg(d){
   if(d.dob!=null)setDob(d.dob);
   if(d.t==='reject'){P.clearTo&&P.clearTo();$('joinErr').textContent=d.why;$('hwErr').textContent=d.why;$('joinBtn').disabled=false;P.conn&&P.conn.destroy&&P.conn.destroy();return;}
   if(d.t==='welcome'){
-    P.clearTo&&P.clearTo();USE_PHOTOS=d.photos!==false;if(d.exp!=null)paintBg(d.exp);const first=!P.joined;P.joined=true;P.mode=d.mode;gameTheme(d.mode);musicFor(d.mode);P.season=d.season;P.T=theme(d.mode);
+    P.clearTo&&P.clearTo();USE_PHOTOS=d.photos!==false;if(d.exp!=null)paintBg(d.exp);const first=!P.joined;P.joined=true;P.mode=d.mode;if(d.mode!=='saboteador'){$('hudSab').style.display='none';P.sabRole=null;}gameTheme(d.mode);musicFor(d.mode);P.season=d.season;P.T=theme(d.mode);
     document.body.classList.toggle('hallo',P.T.hallo);
     setGold(d.gold);hudAv();$('hud').classList.add('on');emoVisible(!P.hw&&!d.late);
     if(P.hw){H.state='playing';if(H.mode==='ciclope'){H.dur=H.n*9000;cyInit();cyLoop();}if(BG[H.mode])BG[H.mode].init();if($('hwBoardSlot').contains($('modePanel'))){setupPanel();renderPanel();}const p=allP()[0];sendQuestion(p);return;}
@@ -7325,23 +7330,26 @@ function playerMsg(d){
   if(d.t==='start'){trickBtnVisible(!P.hw);emoVisible(false);return;}
   if(d.t==='role'){
     // mensaje secreto: un sobre cerrado que cada alumno abre cuando nadie mira
-    const sab=d.role==='sab';setMates(sab?d.mates:null);
+    const sab=d.role==='sab';P.sabRole=sab?'sab':'crew';setMates(sab?d.mates:null);
     const n=d.nsab||1,nTxt=n===1?'un saboteador':n+' saboteadores';
     const msg=sab
-      ?`<div class="rico rpic"><img src="${IMG.p_pirata2||''}" alt=""><span class="rbadge">💣</span></div><div class="big" style="color:var(--bad)">Eres ${n>1?'un':'el'} saboteador del barco</div>
+      ?`<div class="rico rpic"><img src="${IMG.p_pirata2||''}" alt=""><span class="rbadge">💣</span></div><div class="big">Eres ${n>1?'un':'el'} saboteador del barco</div>
         <p>${d.turned?'<b>¡Te has pasado al bando del saboteador!</b><br>':''}<b>Para ganar: que no te pillen en ninguna reunión hasta que se acaben</b> (o hundir el barco). Cada respuesta correcta abre una vía de agua. Disimula en las reuniones: si te descubren, te tiran por la borda.</p>
         ${d.mates&&d.mates.length?`<p class="rmates">${d.mates.length>1?'Tus compañeros saboteadores':'Tu compañero saboteador'}: <b>${d.mates.map(m=>esc(m.name)+(m.out?' (en el bote)':'')).join(', ')}</b></p>`:'<p class="rmates">Eres el único saboteador. ¡Mucha suerte!</p>'}`
-      :`<div class="rico rship"><img src="${IMG.band_barco_rojo||''}" alt=""></div><div class="big" style="color:var(--ok)">Eres de la tripulación del barco</div>
+      :`<div class="rico rship"><img src="${IMG.band_barco_rojo||''}" alt=""></div><div class="big">Eres de la tripulación del barco</div>
         <p><b>Para ganar: descubrid a ${n>1?'todos los saboteadores':'el saboteador'} en las reuniones. ¡Hay pocas, aprovechadlas!</b> Entre vosotros hay <b>${nTxt}</b> escondido${n>1?'s':''}. Cada respuesta correcta saca agua del barco y a veces te da una pista. Vota bien en las reuniones.</p>`;
     $('roleCard').innerHTML=`<div class="rsecret" id="rSecret">
         <div class="renv"><svg class="rbottle" viewBox="0 0 120 150" aria-hidden="true"><ellipse cx="60" cy="142" rx="40" ry="6" fill="rgba(0,0,0,.18)"/><path d="M48 8h24v22c0 6 18 14 18 34v62c0 9-7 14-16 14H46c-9 0-16-5-16-14V64c0-20 18-28 18-34z" fill="rgba(170,230,240,.55)" stroke="#2f7f9a" stroke-width="4"/><rect x="45" y="2" width="30" height="14" rx="4" fill="#9a5b22" stroke="#5a3010" stroke-width="3"/><g transform="rotate(-12 60 96)"><rect x="40" y="70" width="40" height="52" rx="6" fill="#f6e2b0" stroke="#a86f2a" stroke-width="3"/><path d="M46 84h28M46 94h24M46 104h28" stroke="#a86f2a" stroke-width="3" stroke-linecap="round"/><circle cx="60" cy="116" r="7" fill="#c8323a" stroke="#7a1218" stroke-width="2"/><path d="M57 113l6 6M63 113l-6 6" stroke="#fff" stroke-width="2"/></g><path d="M38 64c4-10 10-14 10-14" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/></svg></div><div class="big">Un mensaje en la botella</div>
-        <p>Ha llegado a cubierta solo para <b>${esc(P.name)}</b>.<br>Comprueba que ningún pirata mira tu pantalla y ábrelo.</p>
-        <button class="btn gold" id="rOpen">🍾 Abrir la botella</button></div>
+        <p>Ha llegado a cubierta solo para <b>${esc(P.name)}</b>.<br>Tapa la pantalla con la mano y mantén pulsado el botón para leerlo.</p>
+        <button class="btn gold holdBtn" id="rOpen">✋ Mantén pulsado para leer</button>
+        <button class="btn" id="rDone" style="visibility:hidden">✅ Ya lo he leído</button></div>
       <div class="rmsg" id="rMsg" style="display:none">${msg}
-        <p class="hint">🤫 No se lo digas a nadie. Cuando lo hayas leído, ciérralo.</p>
-        <button class="btn gold" id="rOk">¡Entendido, cerrar!</button></div>`;
-    $('rOpen').onclick=()=>{$('rSecret').style.display='none';$('rMsg').style.display='';};
-    $('rOk').onclick=()=>{$('rMsg').innerHTML='<div class="renv"><svg class="rbottle" viewBox="0 0 120 150" aria-hidden="true"><ellipse cx="60" cy="142" rx="40" ry="6" fill="rgba(0,0,0,.18)"/><path d="M48 8h24v22c0 6 18 14 18 34v62c0 9-7 14-16 14H46c-9 0-16-5-16-14V64c0-20 18-28 18-34z" fill="rgba(170,230,240,.55)" stroke="#2f7f9a" stroke-width="4"/><rect x="45" y="2" width="30" height="14" rx="4" fill="#9a5b22" stroke="#5a3010" stroke-width="3"/><g transform="rotate(-12 60 96)"><rect x="40" y="70" width="40" height="52" rx="6" fill="#f6e2b0" stroke="#a86f2a" stroke-width="3"/><path d="M46 84h28M46 94h24M46 104h28" stroke="#a86f2a" stroke-width="3" stroke-linecap="round"/><circle cx="60" cy="116" r="7" fill="#c8323a" stroke="#7a1218" stroke-width="2"/><path d="M57 113l6 6M63 113l-6 6" stroke="#fff" stroke-width="2"/></g><path d="M38 64c4-10 10-14 10-14" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/></svg></div><div class="big">Mensaje de vuelta en la botella</div><p>¡A navegar!</p>';setTimeout(()=>send({t:'next'}),700);};
+        <p class="hint">🤫 Suelta el dedo y el mensaje se esconde. No se lo digas a nadie.</p></div>`;
+    P.sabRole=sab?'sab':'crew';
+    {const op=$('rOpen'),on=e=>{e.preventDefault();$('rMsg').classList.add('peekOn');$('rMsg').style.display='';},off=()=>{$('rMsg').style.display='none';$('rMsg').classList.remove('peekOn');$('rDone').style.visibility='visible';};
+     op.addEventListener('pointerdown',on);['pointerup','pointercancel'].forEach(t=>op.addEventListener(t,off));document.addEventListener('pointerup',()=>{if($('rMsg')&&$('rMsg').classList.contains('peekOn'))off();});op.oncontextmenu=e=>e.preventDefault();
+     op.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter')on(e);});op.addEventListener('keyup',off);}
+    $('rDone').onclick=()=>{$('rSecret').style.display='none';$('rMsg').style.display='';$('rMsg').innerHTML='<div class="renv"><svg class="rbottle" viewBox="0 0 120 150" aria-hidden="true"><ellipse cx="60" cy="142" rx="40" ry="6" fill="rgba(0,0,0,.18)"/><path d="M48 8h24v22c0 6 18 14 18 34v62c0 9-7 14-16 14H46c-9 0-16-5-16-14V64c0-20 18-28 18-34z" fill="rgba(170,230,240,.55)" stroke="#2f7f9a" stroke-width="4"/><rect x="45" y="2" width="30" height="14" rx="4" fill="#9a5b22" stroke="#5a3010" stroke-width="3"/><g transform="rotate(-12 60 96)"><rect x="40" y="70" width="40" height="52" rx="6" fill="#f6e2b0" stroke="#a86f2a" stroke-width="3"/><path d="M46 84h28M46 94h24M46 104h28" stroke="#a86f2a" stroke-width="3" stroke-linecap="round"/><circle cx="60" cy="116" r="7" fill="#c8323a" stroke="#7a1218" stroke-width="2"/><path d="M57 113l6 6M63 113l-6 6" stroke="#fff" stroke-width="2"/></g><path d="M38 64c4-10 10-14 10-14" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/></svg></div><div class="big">Mensaje de vuelta en la botella</div><p>¡A navegar!</p>';setTimeout(()=>send({t:'next'}),700);};
     show('s-role');return;
   }
   if(d.t==='team'){
@@ -7379,6 +7387,7 @@ function playerMsg(d){
     {const fem=Math.random()<.5;$('fbImg').src=IMG[(fem?'exploradora_':'explorador_')+(d.ok?'bien':'mal')];}$('fbImg').style.display='block';
     const box=$('fbBox');
     if(!d.ok){box.style.display='block';box.innerHTML='La respuesta correcta era:<br><b>'+esc(d.right)+'</b>'+(d.msg&&P.mode==='ciclope'?'<div style="margin-top:8px">'+d.msg.replace(/^<br>/,'')+'</div>':'');}
+    else if(d.secret){box.style.display='block';box.innerHTML='';box.appendChild(holdSecret(d.secret,'¡Bien hecho! Tienes un mensaje secreto.'));}
     else if(d.msg){box.style.display='block';box.innerHTML=d.msg;}
     else box.style.display='none';
     const chest=d.ok&&(P.mode==='tesoro'||P.mode==='fiesta');
@@ -7425,12 +7434,12 @@ function playerMsg(d){
     const al=$('cyAlert');al.classList.add('on');clearTimeout(al.h);al.h=setTimeout(()=>al.classList.remove('on'),2600);return;}
   if(d.t==='hit'){if(d.gold!=null)setGold(d.gold);if(d.text)toast(d.text,3500);return;}
   if(d.t==='bench'){benchShow(d.secs||10);return;}
-  if(d.t==='mates'){setMates(d.list);toast('🕵️ '+d.text,5000);return;}
+  if(d.t==='mates'){setMates(d.list);toast('🔒 Tienes noticias nuevas: mantén pulsado «Mi papel»',4000);return;}
   if(d.t==='meeting'){
     $('voteList').innerHTML='';
     const mk=(key,label,avHtml)=>{const b=document.createElement('button');b.className='target';b.innerHTML=avHtml+'<span>'+label+'</span>';b.onclick=()=>{$('voteList').querySelectorAll('button').forEach(y=>y.disabled=true);send({t:'vote',key});};$('voteList').appendChild(b);};
-    const mateNames=(P.mates||[]).map(m=>norm(m.name));
-    d.list.forEach(x=>mk(x.key,esc(x.name)+(mateNames.includes(norm(x.name))?'<small style="color:var(--bad)">🕵️ tu compañero saboteador</small>':''),avatarSVG(x.av,44)));
+    /* sin marcas a la vista: los saboteadores consultan a sus compañeros manteniendo pulsado «🔒 Mi papel» */
+    d.list.forEach(x=>mk(x.key,esc(x.name),avatarSVG(x.av,44)));
     mk(null,'Saltar el voto<small>No estoy seguro</small>','<span style="font-size:36px">🤷</span>');
     let s=d.secs;$('voteTimer').textContent=s;voteTimer=setInterval(()=>{s=Math.max(0,s-1);$('voteTimer').textContent=s;},1000);
     show('s-vote');return;
@@ -7452,13 +7461,21 @@ function playerMsg(d){
   }
 }
 function setMates(list){
-  P.mates=list;const b=$('hudSab');
-  if(!list){b.style.display='none';return;}
-  b.style.display='inline-block';
-  const full='🕵️ '+(list.length?'Saboteadores: '+[P.name,...list.map(m=>m.name+(m.out?' (bote)':''))].join(', '):'Eres el único saboteador');
-  b.textContent='🕵️';
-  b.onclick=()=>{b.textContent=full;clearTimeout(b.h);b.h=setTimeout(()=>b.textContent='🕵️',4000);};
+  /* todos (tripulación y saboteadores) ven el mismo botón 🔒: el papel solo aparece mientras se mantiene pulsado */
+  P.mates=list;if(list)P.sabRole='sab';const b=$('hudSab');
+  if(P.mode!=='saboteador'){b.style.display='none';return;}
+  b.style.display='inline-block';b.textContent='🔒 Mi papel';b.title='Mantén pulsado para ver tu papel';
+  const full=()=>P.sabRole==='sab'?'💣 '+(P.mates&&P.mates.length?'Saboteadores: '+[P.name,...P.mates.map(m=>m.name+(m.out?' (bote)':''))].join(', '):'Eres el único saboteador'):'⚓ Eres de la tripulación';
+  const on=e=>{e.preventDefault();b.textContent=full();},off=()=>{b.textContent='🔒 Mi papel';};
+  b.onclick=null;b.onpointerdown=on;b.onpointerup=off;b.onpointerleave=off;b.onpointercancel=off;b.oncontextmenu=e=>e.preventDefault();
 }
+/* mensaje que solo se lee mientras se mantiene pulsado; por fuera es igual para todos */
+function holdSecret(html,label){const w=document.createElement('div');w.className='holdSecret';
+  w.innerHTML=`<div class="hsTop">${label}</div><button class="btn gold holdBtn">✋ Mantén pulsado para leer</button><div class="hsMsg" style="display:none"></div>`;
+  const b=w.querySelector('button'),m=w.querySelector('.hsMsg');m.innerHTML=html;
+  const on=e=>{e.preventDefault();m.style.display='';},off=()=>{m.style.display='none';};
+  b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);document.addEventListener('pointerup',off);
+  b.oncontextmenu=e=>e.preventDefault();return w;}
 let MINI=null;
 function startMiniClient(secs,kind){
   kind=CY_MINI_TXT[kind]?kind:'cocos';const X=CY_MINI_TXT[kind];
