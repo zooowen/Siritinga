@@ -5668,7 +5668,7 @@ const MODES={
   ciclope:{icon:'👁️',name:'¡Que viene el cíclope!',desc:'Toda la clase huye junta del cíclope por un laberinto griego. Quien falla o tarda se queda atrás, y si el cíclope alcanza al último, volvéis a la entrada.',hw:true,min:1},
   navidad:{icon:'🎄',name:'El árbol de la clase',desc:'Juego cooperativo: cada acierto cuelga un adorno en el gran árbol. ¡Llegad a la meta y encended la estrella! Cuidado con el duende travieso, que se lleva adornos cuando falláis.',hw:true,min:1,board:true},
   oca:{icon:'🦢',name:'La oca pirata',desc:'Cada acierto tira el dado. De remolino a remolino… ¡hasta Siritinga!',hw:true,min:1,board:true},
-  plataformas:{icon:'🏃',name:'Saltos y plataformas',desc:'Cada alumno corre, salta y trepa por su mundo y ve a sus compañeros. Correr gasta energía: se recarga contestando bien, igual que los cofres y las caídas. ¡Cinco mundos ilustrados!',hw:false,min:1,board:true},
+  plataformas:{icon:'🏃',name:'Saltos y plataformas',desc:'Cada alumno corre, salta y trepa por su mundo y ve a sus compañeros. Correr gasta energía: se recarga contestando bien, igual que los cofres y las caídas. ¡Nueve mundos ilustrados!',hw:false,min:1,board:true},
   escaleras:{icon:'🐍',name:'Serpientes marinas y cuerdas',desc:'Tira el dado al acertar. Las cuerdas te suben y la serpiente marina te baja.',hw:true,min:1,board:true},
   mercaderes:{icon:'🏝️',name:'Mercaderes de Siritinga',desc:'Recorre el tablero, compra islas y cobra a quien pase por ellas.',hw:true,min:1,board:true},
   flota:{icon:'🚢',name:'A pique',desc:'Dos tripulaciones. Cada acierto es un disparo contra los barcos rivales.',hw:false,min:2,board:true},
@@ -7081,7 +7081,11 @@ const PL_WORLDS=[
   {n:'El Palacio de la Arena',img:'img/plat/mundo2.webp',ground:'#c47739',lip:'#ffce76',shade:'#ab5731',deep:'#754532',light:'#fff2bd',pt:'sand',grav:1.05,en:'🦂',spikes:1,sky:['#ffb36b','#ffe7b8'],gr:'#c47739',deco:['🕌']},
   {n:'Arrecife de las Mareas',img:'img/plat/mundo3.webp',ground:'#2d8fa6',lip:'#75e3d4',shade:'#27748c',deep:'#18536d',light:'#cbfff5',pt:'bubble',grav:.8,en:'🦀',sky:['#4fc3e8','#bff3ff'],gr:'#2d8fa6',deco:['🐠']},
   {n:'La Forja de las Nubes',img:'img/plat/mundo4.webp',ground:'#7d83c2',lip:'#ffd772',shade:'#616aa7',deep:'#415581',light:'#fffadc',pt:'wind',grav:.95,en:'🐦',sky:['#9fd2ff','#f4fbff'],gr:'#7d83c2',deco:['☁️']},
-  {n:'La Luna Partida',img:'img/plat/mundo5.webp',ground:'#7858aa',lip:'#c59de8',shade:'#62478d',deep:'#392f64',light:'#f0d7ff',pt:'spark',grav:.68,en:'🪲',sky:['#2b2a6b','#6b5bb0'],gr:'#7858aa',deco:['🪐']}];
+  {n:'La Luna Partida',img:'img/plat/mundo5.webp',ground:'#7858aa',lip:'#c59de8',shade:'#62478d',deep:'#392f64',light:'#f0d7ff',pt:'spark',grav:.68,en:'🪲',sky:['#2b2a6b','#6b5bb0'],gr:'#7858aa',deco:['🪐']},
+  {n:'Templo de las Lianas',img:'img/plat/mundo7.webp',ground:'#647c49',lip:'#c4e36d',shade:'#40573a',deep:'#1e4e43',light:'#fff2ad',pt:'leaf',grav:.95,en:'🐍',sky:['#7fd6a0','#ecfff2'],gr:'#647c49',deco:['🌴']},
+  {n:'Cráter de las Brasas',img:'img/plat/mundo8.webp',ground:'#73546c',lip:'#ffb36d',shade:'#543d55',deep:'#432b41',light:'#fff2ba',pt:'ember',grav:1,en:'🦎',spikes:1,sky:['#ff9a6b','#ffe0b8'],gr:'#73546c',deco:['🌋']},
+  {n:'Torre de los Relojes',img:'img/plat/mundo9.webp',ground:'#96655c',lip:'#ffcf7c',shade:'#704848',deep:'#493752',light:'#fff3ba',pt:'dust',grav:.97,en:'🐭',sky:['#ffc3a0','#fff0dc'],gr:'#96655c',deco:['🕰️']},
+  {n:'Pantano de las Luciérnagas',img:'img/plat/mundo10.webp',ground:'#5b508e',lip:'#f194c9',shade:'#453c73',deep:'#283961',light:'#f4d5ff',pt:'firefly',grav:.86,en:'🐸',sky:['#3b4c8c','#9fb0e8'],gr:'#5b508e',deco:['🌙']}];
 const PL_POW={doble:'🦘 Salto doble (20 s)',escudo:'🛡️ Escudo (aguanta un golpe)',iman:'🧲 Imán de monedas (20 s)',rayo:'⚡ Supervelocidad (15 s)'};
 /* hacia dónde mira la animación de cada personaje (las personas y algunos lobos andan hacia la izquierda) */
 const AV_LEFT=new Set(['explorador_bien','a_lobobombero','a_lobodetective','a_lobofutbolista','a_lobosuper','a_osococinero','c_lobolunar']);
@@ -7133,10 +7137,9 @@ function plGen(seed,L){
   return {W,g,...E,world:WD,L};}
 function plTile(tx,ty){if(!PL||tx<0||tx>=PL.lv.W)return tx<0?1:0;if(ty<0)return 0;if(ty>=PLH)return 0;return PL.lv.g[ty*PL.lv.W+tx];}
 function plStart(seed,L){
-  PL_WORLDS.forEach(w=>plImg(w.img));
   PL={en:PL?PL.en:100,oth:PL?PL.oth:{},names:PL?PL.names:{},seed,L:L||1,coins:PL?PL.coins:0,pow:PL?PL.pow:{},shield:PL?PL.shield:false,keys:{},last:performance.now(),sendAt:0,raf:0,inv:0,paused:null,banner:0,face:1,fr:0};
   plLevel(PL.L);}
-function plLevel(L){PL.L=L;PL.lv=plGen(PL.seed,L);PL.x=2*PLT;PL.y=(PLH-4)*PLT;PL.vx=0;PL.vy=0;PL.cp=PL.x;PL.ground=false;PL.climb=false;PL.jumps=0;PL.banner=performance.now();
+function plLevel(L){PL.L=L;PL.lv=plGen(PL.seed,L);plImg(PL.lv.world.img);plImg(PL_WORLDS[L%PL_WORLDS.length].img);PL.x=2*PLT;PL.y=(PLH-4)*PLT;PL.vx=0;PL.vy=0;PL.cp=PL.x;PL.ground=false;PL.climb=false;PL.jumps=0;PL.banner=performance.now();
   $('plWorld').textContent='🌍 Mundo '+L+': '+PL.lv.world.n;plSend(true);}
 function plSend(force){if(!PL)return;const now=performance.now();if(!force&&now-PL.sendAt<400)return;PL.sendAt=now;
   send({t:'pp',l:PL.L,x:Math.max(0,Math.min(1,PL.x/PL.lv.goal)),c:PL.coins,ax:Math.round(PL.x),ay:Math.round(PL.y),f:PL.face,m:(Math.abs(PL.vx)>20||PL.climb)?1:0});}
@@ -7275,6 +7278,10 @@ function plParticles(g,w,camX,vw,now,front){const t=now/1000,H2=PLH*PLT,type=w.p
     else if(type==='sand'){g.fillStyle='#ffe1a2';g.beginPath();g.ellipse(x,y,r*.65,r*.35,.35,0,7);g.fill();}
     else if(type==='bubble'){g.strokeStyle='#d5fff4';g.lineWidth=1.3;g.beginPath();g.arc(x,y,r+3,0,7);g.stroke();}
     else if(type==='wind'){g.strokeStyle='#ecffff';g.lineWidth=1.4;g.beginPath();g.moveTo(x,y);g.lineTo(x+20+r*2,y-3);g.stroke();}
+    else if(type==='snow'){const sy=m(i*61.3+t*(28+i%6)*1.4,H2);g.fillStyle='#fff';g.beginPath();g.arc(x+Math.sin(t+i)*8,sy,r*.7,0,7);g.fill();}
+    else if(type==='ember'){const ey=H2-m(i*77.1+t*(30+i%5*6),H2+40);g.fillStyle=i%2?'#ffb36d':'#ff7a3d';g.beginPath();g.arc(x+Math.sin(t*2+i)*6,ey,r*.55,0,7);g.fill();}
+    else if(type==='dust'){g.fillStyle='#fff3ba';g.globalAlpha*=.7;g.beginPath();g.arc(x,y,r*.45,0,7);g.fill();}
+    else if(type==='firefly'){const a=.5+.5*Math.sin(t*3+i*1.7);g.globalAlpha=(front?.9:.7)*a;g.fillStyle='#fff6a0';g.beginPath();g.arc(x+Math.sin(t*.8+i)*14,y+Math.cos(t*.6+i)*10,r*.6+1.5,0,7);g.fill();g.globalAlpha*=.35;g.beginPath();g.arc(x+Math.sin(t*.8+i)*14,y+Math.cos(t*.6+i)*10,r*2+4,0,7);g.fill();}
     else{g.fillStyle='#f4d3ff';g.beginPath();g.arc(x,y,r*.6*(.8+Math.sin(i+t*2)*.25),0,7);g.fill();}}
   g.restore();g.globalAlpha=1;}
 function plGroundY(x){const tx=Math.floor(x/PLT);for(let ty=0;ty<PLH;ty++){const t=plTile(tx,ty);if(t===1||t===2)return ty*PLT;}return PLH*PLT;}
