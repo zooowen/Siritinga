@@ -4612,7 +4612,8 @@ function tagStep(){
     ps.forEach(p=>{if(!p.conn||!p.conn.open)return;hsend(p,{t:'ts',ps:lists[p.team]||list,it:B.items,cn:B.coins,sc:B.sc,me:{k:p.key,e:Math.round(p.en||0),tr:p.tr||[],team:p.team},names:names||undefined,fx:B.fx.length?B.fx:undefined});});}
 }
 IMG.m_tag='img/tol/portada_s.webp';
-function tolSplash(ms,src){if(document.getElementById('tolSplash'))return;const d=document.createElement('div');d.id='tolSplash';d.innerHTML='<img src="img/tol/'+(src||'portada')+'.webp?t='+Date.now()+'" alt="Toletum"><b>¡Que empiece la persecución!</b>';document.body.appendChild(d);
+IMG.m_plataformas='img/plat/portada_s.webp';
+function tolSplash(ms,src,txt,path){if(document.getElementById('tolSplash'))return;const d=document.createElement('div');d.id='tolSplash';d.innerHTML='<img src="'+(path||('img/tol/'+(src||'portada')+'.webp'))+'?t='+Date.now()+'" alt=""><b>'+(txt||'¡Que empiece la persecución!')+'</b>';document.body.appendChild(d);
   const close=()=>{d.classList.add('out');setTimeout(()=>d.remove(),600);};d.onclick=close;setTimeout(close,ms||4000);}
 function tag3dLoad(cb){if(window.TOL3D&&window.THREE){cb(true);return;}if(tag3dLoad.q){tag3dLoad.q.push(cb);return;}tag3dLoad.q=[cb];
   const done=ok=>{const q=tag3dLoad.q;tag3dLoad.q=null;q.forEach(f=>{try{f(ok);}catch(e){}});};
@@ -4927,7 +4928,7 @@ const BG={
       hsend(p,{t:'result',ok,right,msg,gold:p.gold,plBack:{r,ok,power,en}});renderBoard();},
     rank:()=>allP().sort((a,b)=>((b.plL||1)+(b.plX||0))-((a.plL||1)+(a.plX||0))||(b.plC||0)-(a.plC||0)),
     panel(){const ps=BG.plataformas.rank();
-      if(!$('plLanes')){$('modePanel').innerHTML=`<div class="row" style="justify-content:space-between"><h2>🏃 Saltos y plataformas</h2><span class="hint">Cada uno juega en su pantalla. ¡A ver quién llega más lejos!</span></div><div class="plLanes" id="plLanes"></div><div class="tagInfo"><span>⚡ Correr gasta energía: contesta bien para recargar</span><span>⬅️➡️ correr · ⬆️ saltar · ⬇️ bajar</span><span>🌀 Los muelles te lanzan muy alto</span><span>🎁 Cofre = pregunta: acierto, monedas y un poder</span><span>😵 Si caes, contesta bien y sigues donde estabas</span></div>`;}
+      if(!$('plLanes')){tolSplash(6000,0,'¡A saltar por los mundos!','img/plat/portada.webp');$('modePanel').innerHTML=`<div class="row" style="justify-content:space-between"><h2>🏃 Saltos y plataformas</h2><span class="hint">Cada uno juega en su pantalla. ¡A ver quién llega más lejos!</span></div><div class="plLanes" id="plLanes"></div><div class="tagInfo"><span>⚡ Correr gasta energía: contesta bien para recargar</span><span>⬅️➡️ correr · ⬆️ saltar · ⬇️ bajar</span><span>🌀 Los muelles te lanzan muy alto</span><span>🎁 Cofre = pregunta: acierto, monedas y un poder</span><span>😵 Si caes, contesta bien y sigues donde estabas</span></div>`;}
       const box=$('plLanes'),seen={};
       ps.forEach((p,i)=>{seen[p.key]=1;let el=document.getElementById('pl_'+p.key);const L=p.plL||1,w=PL_WORLDS[(L-1)%PL_WORLDS.length];
         if(!el){el=document.createElement('div');el.className='plLane';el.id='pl_'+p.key;el.innerHTML=`<span class="pn"></span><div class="pt"><span class="pd"></span><span class="pg">🏁</span><span class="pa">${plLaneAv(p.av)}</span></div><span class="pc"></span>`;box.appendChild(el);}
@@ -6684,7 +6685,7 @@ function finPreload(m){if(FIN_IMG[m]){const i=new Image();i.src='img/fin/'+m+'.w
    3) pasa directamente a la pantalla de resultados */
 function grandFinale(mode,title,sub,done){
   document.querySelectorAll('#modeFin,.finfx').forEach(e=>e.remove());
-  const img=FIN_IMG[mode]?'img/fin/'+mode+'.webp':mode==='tag'?'img/tol/portada.webp':'',emo=FIN_IMG[mode]||['⭐','🎉','🪙','🏆'];
+  const img=FIN_IMG[mode]?'img/fin/'+mode+'.webp':mode==='tag'?'img/tol/portada.webp':mode==='plataformas'?'img/plat/portada.webp':'',emo=FIN_IMG[mode]||['⭐','🎉','🪙','🏆'];
   const el=document.createElement('div');el.id='modeFin';el.className='gf act1';
   const T=[];let fin=false;const later=(f,ms)=>T.push(setTimeout(f,ms));
   if(!H.teams&&/Fin de la <span>partida/.test(title)){const r0=ranking()[0];if(r0)title='¡Gana <span>'+esc(r0.name)+'</span>!';}
@@ -7168,7 +7169,7 @@ function plResult(b){if(!PL)return;const r=b.r;
   else{PL.paused=null;if(b.ok&&b.power){const now=performance.now();if(b.power==='escudo')PL.shield=true;else PL.pow[b.power]=now+(b.power==='rayo'?15000:20000);PL.coins+=10;}}
   plSend(true);}
 function plUpdate(dt){const now=performance.now(),k=PL.keys,lv=PL.lv;
-  if(PL.paused)return;
+  if(PL.paused||document.getElementById('tolSplash'))return;
   if(PL.en<=0){PL.en=0;PL.vx=0;PL.paused='energia';plFx('⚡ ¡Sin energía! Contesta bien para recargar');setTimeout(()=>{if(PL&&PL.paused==='energia')send({t:'pq',r:'energia'});},900);return;}
   if(Math.abs(PL.vx)>20||PL.climb)PL.en-=dt*3.2;
   const run=(PL.pow.rayo>now?330:225),acc=PL.ground?2200:1400;
@@ -7287,7 +7288,7 @@ function platClientMsg(d){
     const seen={};d.ps.forEach(([k,l,x,y,f,m])=>{if(k===d.me)return;seen[k]=1;const o=PL.oth[k];const ip=Math.min(1,(now-(PL.othT||now))/300);
       if(o&&o.l===l){o.px=o.px+(o.x-o.px)*ip;o.py=o.py+(o.y-o.py)*ip;o.x=x;o.y=y;}else PL.oth[k]={px:x,py:y,x,y};Object.assign(PL.oth[k],{l,f,m,t:now});});
     Object.keys(PL.oth).forEach(k=>{if(!seen[k])delete PL.oth[k];});PL.othT=now;return true;}
-  if(d.t==='plview'){if(!PL||PL.seed!==d.seed)plStart(d.seed,d.l||1);plOpen();return true;}
+  if(d.t==='plview'){const nuevo=!PL||PL.seed!==d.seed;if(nuevo){plStart(d.seed,d.l||1);tolSplash(4500,0,'¡A saltar por los mundos!','img/plat/portada_m.webp');}plOpen();return true;}
   return false;}
 function tagClientMsg(d){
   if(d.t==='tagview'){if(!tgInit.done)tolSplash(5900,'portada_m');tgInit();tgOpen();return true;}
