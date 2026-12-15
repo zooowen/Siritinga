@@ -1173,7 +1173,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
 #s-plat{justify-content:flex-start;gap:8px;padding-top:74px}
 .plBox{aspect-ratio:16/9;background:#8fd3ff}.plBox canvas{width:100%;height:100%;display:block}
 #plMsg{opacity:0;transition:opacity .3s;pointer-events:none}#plMsg.on{opacity:1}
-.plPow{color:#fff;font-weight:800;font-size:16px;flex:1;text-align:center}
+.plPow{color:#fff;font-weight:800;font-size:16px;text-align:center}.plEn{min-width:150px}.plEn.low div{background:linear-gradient(90deg,#ff5d5d,#ffb03f)}.plEn.low{animation:plBlink .6s infinite alternate}@keyframes plBlink{to{border-color:#ff5d5d}}.plQ{padding:6px 12px;font-size:15px}
 .plPad{display:flex;justify-content:space-between;width:100%;gap:12px;user-select:none;-webkit-user-select:none;touch-action:none}
 .plPad div{display:flex;gap:12px}.plPad button{width:74px;height:74px;border-radius:50%;border:3px solid #fff;background:rgba(0,0,0,.3);color:#fff;font-size:30px;touch-action:none}
 .plPad button.on{background:rgba(255,210,63,.75)}.plPad button.j{width:88px;height:88px;background:rgba(43,122,75,.6)}
@@ -1672,7 +1672,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
 </section>
 
 <section class="screen" id="s-plat">
-  <div class="tagHud"><span class="tm" id="plWorld" style="background:#2b7a4b">Mundo 1</span><span class="plPow" id="plPow"></span><span class="tagSc" id="plCoins">🪙 0</span></div>
+  <div class="tagHud"><span class="tm" id="plWorld" style="background:#2b7a4b">Mundo 1</span><div class="tagEn plEn"><div id="plEn" style="width:100%"></div><b id="plEnTxt">⚡ Energía</b></div><button class="btn plQ" id="plQ">⚡ Recargar</button><span class="plPow" id="plPow"></span><span class="tagSc" id="plCoins">🪙 0</span></div>
   <div class="tagCvBox plBox"><canvas id="plCv"></canvas><div class="tagMsg" id="plMsg"></div></div>
   <div class="tagCtl"><div class="tgKeys" id="plKeys"><span><kbd>←</kbd><kbd>→</kbd> correr</span><span><kbd>↑</kbd> saltar · subir</span><span><kbd>↓</kbd> bajar</span></div>
   <div class="plPad" id="plPad"><div><button data-k="L">◀</button><button data-k="R">▶</button></div><div><button data-k="D">▼</button><button data-k="U" class="j">▲</button></div></div></div>
@@ -4915,13 +4915,14 @@ const BG={
     init(){H.bg={seed:(Math.random()*1e9)|0,fin:0,t:0,loop:setInterval(plHostTick,300)};allP().forEach(p=>{p.plL=1;p.plX=0;p.plC=0;p.plAsk=null;});},
     late(p){p.plL=1;p.plX=0;p.plC=0;p.plAsk=null;},
     answer(p,ok,right){p.phase='done';const r=p.plAsk||'cofre';p.plAsk=null;let msg='',power=null;
-      if(r==='vida'){if(ok){p.gold+=gain(p,6);msg='💚 ¡Sigues justo donde estabas!';}else msg='🚩 Vuelves a la última bandera. ¡Ánimo!';}
+      let en=0;if(r==='energia'){if(ok){p.plSt=(p.plSt||0)+1;en=p.plSt>=3?100:60;p.gold+=gain(p,6);msg='⚡ +'+en+' de energía'+(p.plSt>=3?' · ¡racha de '+p.plSt+', energía a tope!':'');}else{p.plSt=0;msg='Sin recarga esta vez. ¡Prueba con otra pregunta!';}}
+      else if(r==='vida'){if(ok){p.gold+=gain(p,6);msg='💚 ¡Sigues justo donde estabas!';}else msg='🚩 Vuelves a la última bandera. ¡Ánimo!';}
       else if(ok){power=pick(Object.keys(PL_POW));p.gold+=gain(p,12);msg='🎁 ¡Cofre abierto! +10 🪙 y <b>'+PL_POW[power]+'</b>';}
       else msg='El cofre estaba vacío… ¡a por el siguiente!';
-      hsend(p,{t:'result',ok,right,msg,gold:p.gold,plBack:{r,ok,power}});renderBoard();},
+      hsend(p,{t:'result',ok,right,msg,gold:p.gold,plBack:{r,ok,power,en}});renderBoard();},
     rank:()=>allP().sort((a,b)=>((b.plL||1)+(b.plX||0))-((a.plL||1)+(a.plX||0))||(b.plC||0)-(a.plC||0)),
     panel(){const ps=BG.plataformas.rank();
-      if(!$('plLanes')){$('modePanel').innerHTML=`<div class="row" style="justify-content:space-between"><h2>🏃 Saltos y plataformas</h2><span class="hint">Cada uno juega en su pantalla. ¡A ver quién llega más lejos!</span></div><div class="plLanes" id="plLanes"></div><div class="tagInfo"><span>⬅️➡️ correr · ⬆️ saltar y subir escaleras · ⬇️ bajar</span><span>🎁 Cofre = pregunta: acierto, monedas y un poder</span><span>😵 Si caes, contesta bien y sigues donde estabas</span></div>`;}
+      if(!$('plLanes')){$('modePanel').innerHTML=`<div class="row" style="justify-content:space-between"><h2>🏃 Saltos y plataformas</h2><span class="hint">Cada uno juega en su pantalla. ¡A ver quién llega más lejos!</span></div><div class="plLanes" id="plLanes"></div><div class="tagInfo"><span>⚡ Correr gasta energía: contesta bien para recargar</span><span>⬅️➡️ correr · ⬆️ saltar · ⬇️ bajar</span><span>🎁 Cofre = pregunta: acierto, monedas y un poder</span><span>😵 Si caes, contesta bien y sigues donde estabas</span></div>`;}
       const box=$('plLanes'),seen={};
       ps.forEach((p,i)=>{seen[p.key]=1;let el=document.getElementById('pl_'+p.key);const L=p.plL||1,w=PL_WORLDS[(L-1)%PL_WORLDS.length];
         if(!el){el=document.createElement('div');el.className='plLane';el.id='pl_'+p.key;el.innerHTML=`<span class="pn"></span><div class="pt"><span class="pd"></span><span class="pg">🏁</span><span class="pa">${plLaneAv(p.av)}</span></div><span class="pc"></span>`;box.appendChild(el);}
@@ -5661,7 +5662,7 @@ const MODES={
   ciclope:{icon:'👁️',name:'¡Que viene el cíclope!',desc:'Toda la clase huye junta del cíclope por un laberinto griego. Quien falla o tarda se queda atrás, y si el cíclope alcanza al último, volvéis a la entrada.',hw:true,min:1},
   navidad:{icon:'🎄',name:'El árbol de la clase',desc:'Juego cooperativo: cada acierto cuelga un adorno en el gran árbol. ¡Llegad a la meta y encended la estrella! Cuidado con el duende travieso, que se lleva adornos cuando falláis.',hw:true,min:1,board:true},
   oca:{icon:'🦢',name:'La oca pirata',desc:'Cada acierto tira el dado. De remolino a remolino… ¡hasta Siritinga!',hw:true,min:1,board:true},
-  plataformas:{icon:'🏃',name:'Saltos y plataformas',desc:'Cada alumno corre, salta y trepa por su propio mundo. Los cofres y las caídas se superan contestando bien. ¡Seis mundos distintos!',hw:false,min:1,board:true},
+  plataformas:{icon:'🏃',name:'Saltos y plataformas',desc:'Cada alumno corre, salta y trepa por su mundo y ve a sus compañeros. Correr gasta energía: se recarga contestando bien, igual que los cofres y las caídas. ¡Seis mundos distintos!',hw:false,min:1,board:true},
   escaleras:{icon:'🐍',name:'Serpientes marinas y cuerdas',desc:'Tira el dado al acertar. Las cuerdas te suben y la serpiente marina te baja.',hw:true,min:1,board:true},
   mercaderes:{icon:'🏝️',name:'Mercaderes de Siritinga',desc:'Recorre el tablero, compra islas y cobra a quien pase por ellas.',hw:true,min:1,board:true},
   flota:{icon:'🚢',name:'A pique',desc:'Dos tripulaciones. Cada acierto es un disparo contra los barcos rivales.',hw:false,min:2,board:true},
@@ -5800,7 +5801,7 @@ function testBot(i){const name='🤖 '+BOT_NAMES[i%BOT_NAMES.length];let me=null
     else if(m.t==='role'||m.t==='start'||m.t==='team'){act(()=>{if(p.phase==='idle'||p.phase==='done'||!p.phase)hostMsg(conn,{t:'next'});},2000+Math.random()*1500);}
     else if(m.t==='plview'&&!wander){let c=0;wander=setInterval(()=>{if(!H||!H.test||H.mode!=='plataformas'||H.state!=='playing'){clearInterval(wander);return;}
         if(p.phase!=='idle'&&p.phase!=='done')return;
-        if(Math.random()<.06){hostMsg(conn,{t:'pq',r:Math.random()<.5?'vida':'cofre'});return;}
+        if(Math.random()<.06){hostMsg(conn,{t:'pq',r:['vida','cofre','energia'][Math.floor(Math.random()*3)]});return;}
         let x=(p.plX||0)+.02+Math.random()*.03,l=p.plL||1;if(x>=1){x=0;l++;}c+=Math.random()<.4?1:0;hostMsg(conn,{t:'pp',l,x,c,ax:Math.round(80+x*3000),ay:440,f:1,m:1});},500);}
     else if(m.t==='tagview'&&!wander){let tgt=null,last=[p.tx,p.ty],stuck=0;wander=setInterval(()=>{if(!H||!H.test||H.mode!=='tag'||H.state!=='playing'){clearInterval(wander);return;}
         if((p.en||0)<25&&(p.phase==='idle'||p.phase==='done')){hostMsg(conn,{t:'tq'});return;}
@@ -5921,7 +5922,7 @@ function hostMsg(conn,d){
     if(d.t==='pp'){const L=Math.max(1,Math.min(99,d.l|0)),x=Math.max(0,Math.min(1,+d.x||0)),c=Math.max(0,d.c|0),dc=c-(p.plC||0);
       if(L>(p.plL||1)+1)return;if(dc>0)p.gold+=Math.min(30,dc);p.plL=L;p.plX=x;p.plC=c;p.plAX=Math.round(+d.ax||0);p.plAY=Math.round(+d.ay||0);p.plF=d.f<0?-1:1;p.plM=d.m?1:0;
       const now=Date.now();if(now-(H.bg.t||0)>700){H.bg.t=now;renderBoard();}return;}
-    if(d.t==='pq'&&(p.phase==='idle'||p.phase==='done')){p.plAsk=d.r==='vida'?'vida':'cofre';sendQuestion(p);return;}
+    if(d.t==='pq'&&(p.phase==='idle'||p.phase==='done')){p.plAsk=d.r==='vida'?'vida':d.r==='energia'?'energia':'cofre';sendQuestion(p);return;}
   }
   if(d.t==='do'){const g=BG[H.mode];if(g&&g.do&&(g.shared||p.phase==='act'))g.do(p,d);return;}
   if(d.t==='next'&&(p.phase==='idle'||p.phase==='done'))sendQuestion(p);
@@ -7124,7 +7125,7 @@ function plGen(seed,L){
   return {W,g,...E,world:PL_WORLDS[(L-1)%PL_WORLDS.length],L};}
 function plTile(tx,ty){if(!PL||tx<0||tx>=PL.lv.W)return tx<0?1:0;if(ty<0)return 0;if(ty>=PLH)return 0;return PL.lv.g[ty*PL.lv.W+tx];}
 function plStart(seed,L){
-  PL={oth:PL?PL.oth:{},names:PL?PL.names:{},seed,L:L||1,coins:PL?PL.coins:0,pow:PL?PL.pow:{},shield:PL?PL.shield:false,keys:{},last:performance.now(),sendAt:0,raf:0,inv:0,paused:null,banner:0,face:1,fr:0};
+  PL={en:PL?PL.en:100,oth:PL?PL.oth:{},names:PL?PL.names:{},seed,L:L||1,coins:PL?PL.coins:0,pow:PL?PL.pow:{},shield:PL?PL.shield:false,keys:{},last:performance.now(),sendAt:0,raf:0,inv:0,paused:null,banner:0,face:1,fr:0};
   plLevel(PL.L);}
 function plLevel(L){PL.L=L;PL.lv=plGen(PL.seed,L);PL.x=2*PLT;PL.y=(PLH-4)*PLT;PL.vx=0;PL.vy=0;PL.cp=PL.x;PL.ground=false;PL.climb=false;PL.jumps=0;PL.banner=performance.now();
   $('plWorld').textContent='🌍 Mundo '+L+': '+PL.lv.world.n;plSend(true);}
@@ -7139,7 +7140,7 @@ function plOpen(){show('s-plat');try{document.activeElement&&document.activeElem
     $('plPad').querySelectorAll('button').forEach(b=>{const k=b.dataset.k;
       const on=e=>{e.preventDefault();if(!PL)return;if(k==='U'&&!PL.keys.U)PL.jumpReq=1;PL.keys[k]=1;b.classList.add('on');},off=e=>{e.preventDefault();if(PL)PL.keys[k]=0;b.classList.remove('on');};
       b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off);});
-    $('plPad').style.display=tgTouch()?'flex':'none';$('plKeys').style.display=tgTouch()?'none':'flex';}
+    $('plQ').onclick=()=>{if(!PL||PL.paused||PL.en>=100)return;PL.keys={};PL.paused='energia';send({t:'pq',r:'energia'});};$('plPad').style.display=tgTouch()?'flex':'none';$('plKeys').style.display=tgTouch()?'none':'flex';}
   if(PL){PL.last=performance.now();PL.keys={};if(!PL.raf)PL.raf=requestAnimationFrame(plLoop);}}
 function plSolidAt(px,py,down,prevBottom){const tx=Math.floor(px/PLT),ty=Math.floor(py/PLT),t=plTile(tx,ty);
   if(t===1||t===2)return true;
@@ -7155,10 +7156,13 @@ function plSafeX(x){/* busca hacia atrás un sitio con suelo firme y sin pinchos
   return [2*PLT,(PLH-4)*PLT];}
 function plResult(b){if(!PL)return;const r=b.r;
   if(r==='vida'){const [sx,sy]=b.ok?plSafeX(PL.deathX):plSafeX(PL.cp);PL.x=sx;PL.y=sy-2;PL.vx=PL.vy=0;PL.inv=performance.now()+2000;PL.paused=null;}
+  else if(r==='energia'){PL.en=Math.min(100,PL.en+(b.en||0));PL.paused=null;if(PL.en<=0)PL.en=0;}
   else{PL.paused=null;if(b.ok&&b.power){const now=performance.now();if(b.power==='escudo')PL.shield=true;else PL.pow[b.power]=now+(b.power==='rayo'?15000:20000);PL.coins+=10;}}
   plSend(true);}
 function plUpdate(dt){const now=performance.now(),k=PL.keys,lv=PL.lv;
   if(PL.paused)return;
+  if(PL.en<=0){PL.en=0;PL.vx=0;PL.paused='energia';plFx('⚡ ¡Sin energía! Contesta bien para recargar');setTimeout(()=>{if(PL&&PL.paused==='energia')send({t:'pq',r:'energia'});},900);return;}
+  if(Math.abs(PL.vx)>20||PL.climb)PL.en-=dt*3.2;
   const run=(PL.pow.rayo>now?330:225),acc=PL.ground?2200:1400;
   const want=(k.R?1:0)-(k.L?1:0);if(want)PL.face=want;
   PL.vx+=Math.max(-acc*dt,Math.min(acc*dt,want*run-PL.vx));
@@ -7168,7 +7172,7 @@ function plUpdate(dt){const now=performance.now(),k=PL.keys,lv=PL.lv;
   if(PL.climb&&!onLad)PL.climb=false;
   if(PL.climb){PL.vy=(k.D?170:0)-(k.U?170:0);PL.vx*=.5;PL.jumpReq=0;}
   else{
-    if(PL.jumpReq){PL.jumpReq=0;if(PL.ground){PL.vy=-860;PL.jumps=1;}else if(PL.pow.doble>now&&PL.jumps<2){PL.vy=-780;PL.jumps=2;}}
+    if(PL.jumpReq){PL.jumpReq=0;if(PL.ground){PL.vy=-860;PL.jumps=1;PL.en-=1;}else if(PL.pow.doble>now&&PL.jumps<2){PL.vy=-780;PL.jumps=2;}}
     PL.vy=Math.min(1100,PL.vy+2300*dt);}
   // movimiento horizontal
   const hw=11,hh=42;let nx=PL.x+PL.vx*dt;
@@ -7241,7 +7245,7 @@ function plDraw(){const cv=$('plCv'),box=cv.parentNode,W=box.clientWidth,H=box.c
   g.restore();
   // cartel de mundo
   if(now-PL.banner<2200){g.fillStyle='rgba(20,30,50,.7)';const bw=Math.min(cv.width*.8,560*dpr),bh=70*dpr;g.fillRect((cv.width-bw)/2,cv.height*.18,bw,bh);g.fillStyle='#fff';g.font='bold '+(30*dpr)+'px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText('Mundo '+PL.L+': '+w.n,cv.width/2,cv.height*.18+bh/2);}
-  $('plCoins').textContent='🪙 '+PL.coins;
+  $('plCoins').textContent='🪙 '+PL.coins;const e=Math.max(0,Math.round(PL.en));$('plEn').style.width=e+'%';$('plEnTxt').textContent='⚡ Energía '+e;$('plEn').parentNode.classList.toggle('low',e<25);
   const pw=Object.entries(PL.pow).filter(([k,t])=>t>now).map(([k,t])=>PL_POW[k].split(' ')[0]+' '+Math.ceil((t-now)/1000)+'s');if(PL.shield)pw.push('🛡️');$('plPow').textContent=pw.join('  ');}
 function plGroundY(x){const tx=Math.floor(x/PLT);for(let ty=0;ty<PLH;ty++){const t=plTile(tx,ty);if(t===1||t===2)return ty*PLT;}return PLH*PLT;}
 const PL_IMG={};function plImg(u){return PL_IMG[u]||(PL_IMG[u]=Object.assign(new Image(),{src:u}));}
