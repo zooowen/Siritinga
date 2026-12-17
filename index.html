@@ -6378,7 +6378,7 @@ function galFinal(win,done){
     flash();later(flash,1700);later(flash,3600);later(flash,6200);later(flash,8800);
     // el GIF del hundimiento, entero y una sola vez
     const sc=el.querySelector('.galScene');if(sc)sc.insertAdjacentHTML('afterbegin',`<img class="galAnim" alt="" src="img/sab/galeon_hundimiento2.webp?t=${Date.now()}">`);
-    later(()=>{$('gfTit').textContent=sabs.length>1?'🏴‍☠️ ¡Ganan los saboteadores!':'🏴‍☠️ ¡Gana el saboteador!';$('gfTxt').textContent=H.winWhy==='sunk'?'El galeón se ha hundido antes de que los descubrierais.':H.winWhy==='meetings'?'Se acabaron las reuniones sin descubrirlos… ¡y han hundido el galeón!':'Nadie los descubrió a tiempo… ¡y han hundido el galeón antes de llegar a puerto!';smSnd('laugh');
+    later(()=>{$('gfTit').textContent=sabs.length>1?'🏴‍☠️ ¡Ganan los saboteadores!':'🏴‍☠️ ¡Gana el saboteador!';$('gfTxt').textContent=H.winWhy==='sunk'?'El galeón se ha hundido antes de que los descubrierais.':H.winWhy==='fewmeet'?'Quedaban más saboteadores que reuniones: ya era imposible descubrirlos a todos.':H.winWhy==='meetings'?'Se acabaron las reuniones sin descubrirlos… ¡y han hundido el galeón!':'Nadie los descubrió a tiempo… ¡y han hundido el galeón antes de llegar a puerto!';smSnd('laugh');
       $('gfRow').innerHTML=`<div class="gfBoss">${sabs.map(p=>`<div>${av(p)}<div class="raft">🛶🏴‍☠️</div></div>`).join('')}<div class="ha">¡${['JA','JE','JI','JO','JU'].map((j,i)=>`<span style="animation-delay:${i*.2}s">${j}</span>`).join(', ')}!</div></div>`;},8200);
     later(()=>{$('gfRow').insertAdjacentHTML('beforeend','<div class="gfRow" style="min-height:0">'+tri.map(p=>av(p,'swim')).join('')+'</div>');smSnd('boo');},9300);
   }
@@ -6397,7 +6397,7 @@ function renderPanel(){
     if(!$('galSab')){$('modePanel').innerHTML='<div id="galGoal"></div><div class="galWrap"><div class="galScene" id="galBox"><span class="galTag" id="galTag"></span><span class="galIsle" id="galIsle"></span></div><div class="galLogCell"><div class="galLog"><h3>📜 Cuaderno de bitácora</h3><ul id="galLogList"></ul></div></div></div><div id="galSab"></div>';galDraw();galLogDraw();}
     const nS=allP().filter(p=>p.role==='sab').length,cS=allP().filter(p=>p.role==='sab'&&p.out).length,trip=Math.max(0,Math.min(100,100-(H.endsAt-Date.now())/H.dur*100));
     $('galTag').textContent='💧 Agua: '+Math.floor(H.water)+' %';$('galIsle').textContent='🏝️ Llegada a Siritinga: '+mmss(Math.max(0,H.endsAt-Date.now()));galWater(H.water);
-    $('galGoal').innerHTML=`<div class="sabGoal"><div><b>🎯 Tripulación:</b> descubrid a ${nS===1?'el saboteador':'los '+nS+' saboteadores'} antes de que se acaben las reuniones o el viaje.</div><div><b>💣 Saboteadores:</b> que no os pillen en ninguna reunión… o hundid el barco.</div><div class="sabCount">🕵️ Descubiertos: <b>${cS} de ${nS}</b> ${'🟥'.repeat(cS)}${'⬜'.repeat(Math.max(0,nS-cS))}<br>📣 Reuniones: quedan <b>${meetLeft()} de ${H.meetMax||0}</b> ${'📣'.repeat(meetLeft())}</div></div>`;
+    $('galGoal').innerHTML=`<div class="sabGoal"><div><b>🎯 Tripulación:</b> descubrid a ${nS===1?'el saboteador':'los '+nS+' saboteadores'} antes de que se acaben las reuniones o el viaje. En cada reunión solo cae uno: si quedan más saboteadores que reuniones, se acaba la partida.</div><div><b>💣 Saboteadores:</b> que no os pillen en ninguna reunión… o hundid el barco.</div><div class="sabCount">🕵️ Descubiertos: <b>${cS} de ${nS}</b> ${'🟥'.repeat(cS)}${'⬜'.repeat(Math.max(0,nS-cS))}<br>📣 Reuniones: quedan <b>${meetLeft()} de ${H.meetMax||0}</b> ${'📣'.repeat(meetLeft())}</div></div>`;
     $('galSab').innerHTML=`<div class="row" style="justify-content:space-between"><h2>⛵ Rumbo a Siritinga</h2>${m?`<b style="color:var(--bad);font-size:22px">Reunión en cubierta · ${Object.keys(m.votes).length} de ${m.voters} votos · ${mmss(m.until-Date.now())}</b>`:(meetLeft()?`<span class="hint">Próxima reunión: ${mmss(H.nextMeeting-Date.now())} · quedan ${meetLeft()}</span>`:`<b style="color:var(--bad)">No quedan reuniones</b>`)}</div>
     <div class="meter"><div style="width:${trip}%;background:linear-gradient(90deg,#7ee2a8,#22b573)"></div><span>Viaje a Siritinga: ${Math.floor(trip)} % · si llegáis con saboteadores a bordo, ganan ellos</span></div>
     <div class="meter" style="margin-top:8px"><div style="width:${H.water}%;background:linear-gradient(90deg,#9fd0ff,#2f7fe8)"></div><span>Agua en la bodega: ${Math.floor(H.water)} % · al 100 % el galeón se hunde</span></div>`;
@@ -6618,6 +6618,9 @@ function checkSab(){
   // solo hay dos finales: la tripulación pilla a todos los saboteadores, o los saboteadores se salen con la suya
   if(sabsLeft===0){H.winner='crew';H.winWhy='caught';endGame();return true;}
   if(H.water>=100){H.winner='sab';H.winWhy='sunk';endGame();return true;}
+  // en cada reunión solo cae una persona: si quedan más saboteadores que reuniones, ya es imposible pillarlos a todos
+  if(!H.meeting&&!H.smBusy&&sabsLeft>meetLeft()){H.winner='sab';H.winWhy=meetLeft()?'fewmeet':'meetings';
+    addFeed(meetLeft()?'⌛ <b>Quedan más saboteadores que reuniones.</b> Ya no se les puede descubrir a todos':'⌛ <b>¡Se acabaron las reuniones!</b> Los saboteadores se salen con la suya');endGame();return true;}
   return false;
 }
 
@@ -6842,7 +6845,7 @@ function endGame(){try{kickClose();}catch(e){}
     if(!H.winner)H.winner=(allP().some(p=>p.role==='sab'&&!p.out)?(H.winWhy=H.winWhy||'time','sab'):'crew');
     const sabs=allP().filter(p=>p.role==='sab').map(p=>p.name);
     title=H.winner==='crew'?'¡Gana la <span>tripulación</span>!':'¡Ganan los <span>saboteadores</span>!';
-    const why=H.winner==='crew'?'Habéis descubierto a todos los saboteadores.':H.winWhy==='sunk'?'El galeón se ha hundido antes de descubrirlos.':H.winWhy==='meetings'?'Se acabaron las reuniones y nadie los descubrió.':'Se acabó el viaje y nadie los descubrió a tiempo.';
+    const why=H.winner==='crew'?'Habéis descubierto a todos los saboteadores.':H.winWhy==='sunk'?'El galeón se ha hundido antes de descubrirlos.':H.winWhy==='fewmeet'?'Quedaban más saboteadores que reuniones: ya era imposible descubrirlos a todos.':H.winWhy==='meetings'?'Se acabaron las reuniones y nadie los descubrió.':'Se acabó el viaje y nadie los descubrió a tiempo.';
     sub=why+' '+(sabs.length>1?'Los saboteadores eran: ':'El saboteador era: ')+sabs.join(' y ');
     allP().forEach(p=>{const won=(p.role==='sab')===(H.winner==='sab');if(won)p.gold+=100;perTitle[p.key]={title:won?'¡Habéis ganado!':'Esta vez no…',text:sub+'.'};});
   }
