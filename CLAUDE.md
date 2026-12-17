@@ -72,6 +72,8 @@ Curso 36822 en uintah.instructure.com. Hay que actualizar el `?v=N` del enlace d
 
 La página `estandar-5-dot-1-4-las-capas-de-la-tierra` tiene además el enlace de una tarea (`#tarea=...`). Ese enlace **no** se toca al cambiar de versión.
 
+**Siempre en todos los cursos (petición de Óscar, 17-12-2026):** cada actualización va a TODOS los sitios de Canvas donde haya un enlace a Siritinga con `?v=`, en cualquiera de sus cursos de profesor (`/api/v1/courses?enrollment_type=teacher`). Antes de actualizar, revisa las páginas de todos sus cursos (y módulos, tareas y anuncios) por si ha añadido enlaces nuevos. A 17-12-2026 solo los tiene el curso 36822, en las 5 páginas de arriba. Los enlaces `#tarea=` sin `?v=` no se tocan.
+
 **Cómo se actualizan:** con Óscar ya conectado a Canvas, se ejecuta esto en la consola de una página del curso:
 
 ```js
