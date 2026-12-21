@@ -2351,6 +2351,65 @@ function fracPic(key){
   if(t==='pza'){const [a,b,D]=n;return svg(420,320,`<circle cx="210" cy="160" r="146" fill="#ffffff" stroke="#c9d6e2" stroke-width="6"/>`+pie(210,160,128,D,i=>i<a?'#ffb15c':i<a+b?'#8fd0ff':null,true));}
   return '';
 }
+/* ===== gráficos para sumas y restas (sm-…): las cantidades van en centésimas (125 = 1,25) ===== */
+const SM_DATA={
+  lluvia:{t:'Lluvia en el huerto escolar (cm)',u:'cm',d:[['Sep',145],['Oct',230],['Nov',185],['Dic',260]]},
+  salto:{t:'Salto de longitud (m)',u:'m',d:[['Ana',285],['Leo',312],['Sara',298],['Iván',276]]},
+  feria:{t:'Dinero de la feria de ciencias ($)',u:'$',d:[['Lun',1250],['Mar',875],['Mié',1430],['Jue',960]]},
+  nieve:{t:'Nieve caída en Vernal (cm)',u:'cm',d:[['Sem 1',425],['Sem 2',180],['Sem 3',635],['Sem 4',290]]},
+  agua:{t:'Agua que bebe cada equipo (L)',u:'L',d:[['Rojo',375],['Azul',450],['Verde',290],['Lila',405]]}};
+const SM_TICKET={
+  papeleria:{t:'Papelería Siritinga',d:[['Cuaderno',275],['Lápices',149],['Goma',85],['Regla',120]]},
+  merienda:{t:'Cafetería del cole',d:[['Bocadillo',350],['Zumo',125],['Fruta',90]]},
+  museo:{t:'Museo de dinosaurios',d:[['Entrada niño',650],['Entrada adulto',1275],['Folleto',150]]},
+  deporte:{t:'Tienda de deportes',d:[['Balón',1899],['Silbato',345],['Gorra',1250]]}};
+const SM_LP={ /* diagramas de puntos con fracciones (5.MD.2) */
+  cinta:{t:'Trozos de cinta (m)',ticks:['0','1/4','1/2','3/4','1'],x:[1,1,2,2,2,3,4,4]},
+  harina:{t:'Harina de cada receta (taza)',ticks:['0','1/8','2/8','3/8','4/8'],x:[1,2,2,3,3,3,4]}};
+function smFmt(c,u){const s=(c/100).toFixed(2).replace('.',',');return u==='$'?s+' $':u?s+' '+u:s;}
+function smPic(key){
+  const m=key.split('-'),t=m[1],a=m.slice(2);
+  const S='#5a3212',C1='#ff8a3d',C2='#3d9bff',E='#fffdf6';
+  const svg=(w,h,inner,lab)=>`<svg class="fracpic" viewBox="0 0 ${w} ${h}" role="img" aria-label="${lab||'Gráfico de matemáticas'}"><rect width="${w}" height="${h}" rx="22" fill="#eaf6ff"/>${inner}</svg>`;
+  const txt=(x,y,s,sz,c,anc,w)=>`<text x="${x}" y="${y}" font-size="${sz||24}" font-weight="${w||800}" text-anchor="${anc||'middle'}" fill="${c||S}" font-family="inherit">${s}</text>`;
+  if(t==='grid'||t==='gridr'){ /* cuadrículas de 100: suma (dos colores) o resta (tachado) */
+    const A=+a[0],B=+a[1],tot=t==='grid'?A+B:A,ng=Math.max(1,Math.ceil(Math.max(tot,A)/100));let o='';const G=230,cs=G/10;
+    for(let g=0;g<ng;g++){const x0=30+g*(G+40),y0=30;
+      for(let i=0;i<100;i++){const k=g*100+i,cx=x0+(i%10)*cs,cy=y0+Math.floor(i/10)*cs;
+        let f=E;if(t==='grid')f=k<A?C1:k<A+B?C2:E;else f=k<A?C1:E;
+        o+=`<rect x="${cx}" y="${cy}" width="${cs}" height="${cs}" fill="${f}" stroke="${S}" stroke-width="1.2"/>`;
+        if(t==='gridr'&&k<A&&k>=A-B)o+=`<path d="M${cx+4},${cy+4}L${cx+cs-4},${cy+cs-4}M${cx+cs-4},${cy+4}L${cx+4},${cy+cs-4}" stroke="#d62828" stroke-width="3"/>`;}
+      o+=`<rect x="${x0}" y="${y0}" width="${G}" height="${G}" fill="none" stroke="${S}" stroke-width="4"/>`;}
+    return svg(30+ng*(G+40)-10,G+60,o,'Cuadrícula de centésimas');}
+  if(t==='line'){ /* recta numérica con saltos: sm-line-inicio-salto-salto… (n = restar) */
+    const st=+a[0],J=a.slice(1).map(v=>v[0]==='n'?-(+v.slice(1)):+v);let pts=[st];J.forEach(j=>pts.push(pts[pts.length-1]+j));
+    const lo=Math.floor(Math.min(...pts)/10)*10,hi=Math.ceil(Math.max(...pts)/10)*10,W=700,X=v=>50+(v-lo)/(hi-lo||1)*(W-100);
+    let o=`<line x1="30" y1="190" x2="${W-30}" y2="190" stroke="${S}" stroke-width="4"/>`;
+    const step=(hi-lo)>100?50:10;for(let v=lo;v<=hi;v+=step)o+=`<line x1="${X(v)}" y1="180" x2="${X(v)}" y2="200" stroke="${S}" stroke-width="3"/>`+txt(X(v),236,smFmt(v),26,S,'middle',800);
+    pts.slice(0,-1).forEach((p,i)=>{const q=pts[i+1],x1=X(p),x2=X(q),mx=(x1+x2)/2,h=70+i*12,c=q>=p?C2:'#d62828';
+      o+=`<path d="M${x1},185 Q${mx},${185-h*1.6} ${x2},185" fill="none" stroke="${c}" stroke-width="5" marker-end="url(#ah${i})"/><defs><marker id="ah${i}" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0L8,4L0,8Z" fill="${c}"/></marker></defs>`+txt(mx,185-h*0.85,(q>=p?'+':'−')+smFmt(Math.abs(q-p)),30,c);});
+    o+=`<circle cx="${X(st)}" cy="190" r="9" fill="${C1}" stroke="${S}" stroke-width="3"/>`;
+    return svg(W,260,o,'Recta numérica con saltos');}
+  if(t==='chart'){const D=SM_DATA[a[0]];if(!D)return '';const W=640,H=360,mx=Math.max(...D.d.map(x=>x[1])),top=Math.ceil(mx/100/ (mx>1000?5:1))*(mx>1000?5:1)*100;
+    let o=txt(W/2,38,D.t,24);const bw=(W-140)/D.d.length,Y=v=>300-v/top*230;
+    for(let k=0;k<=4;k++){const v=top*k/4;o+=`<line x1="80" y1="${Y(v)}" x2="${W-30}" y2="${Y(v)}" stroke="#bcd" stroke-width="1.5"/>`+txt(72,Y(v)+7,smFmt(v).replace(',00',''),16,S,'end',600);}
+    D.d.forEach(([n,v],i)=>{const x=90+i*bw;o+=`<rect x="${x+10}" y="${Y(v)}" width="${bw-20}" height="${300-Y(v)}" rx="8" fill="${['#ff8a3d','#3d9bff','#2bb673','#b36bff'][i%4]}" stroke="${S}" stroke-width="2"/>`+txt(x+bw/2,Y(v)-8,smFmt(v,D.u==='$'?'$':''),19)+txt(x+bw/2,330,n,20,S,'middle',700);});
+    return svg(W,H,o,D.t);}
+  if(t==='ticket'){const D=SM_TICKET[a[0]];if(!D)return '';const H=120+D.d.length*44;let o=`<rect x="140" y="20" width="360" height="${H-40}" fill="#fff" stroke="#c9d6e2" stroke-width="3"/>`+txt(320,62,'🧾 '+D.t,24);
+    o+=`<line x1="160" y1="80" x2="480" y2="80" stroke="#999" stroke-dasharray="6 5"/>`;
+    D.d.forEach(([n,v],i)=>{o+=txt(170,118+i*44,n,22,S,'start',600)+txt(470,118+i*44,smFmt(v,'$'),22,S,'end',800);});
+    return svg(640,H,o,'Tique de compra: '+D.t);}
+  if(t==='cinta'){const A=+a[0],B=+a[1],T=A+B,X=v=>40+v/T*560;
+    let o=`<rect x="40" y="70" width="${X(A)-40}" height="56" rx="10" fill="${C1}" stroke="${S}" stroke-width="3"/><rect x="${X(A)}" y="70" width="${600-X(A)}" height="56" rx="10" fill="${C2}" stroke="${S}" stroke-width="3"/>`;
+    o+=txt((40+X(A))/2,106,smFmt(A,'m'),24,'#fff')+txt((X(A)+600)/2,106,smFmt(B,'m'),24,'#fff');
+    o+=`<path d="M40,160 L40,172 L600,172 L600,160" fill="none" stroke="${S}" stroke-width="3"/>`+txt(320,205,'?',34);
+    return svg(640,230,o,'Dos trozos de cinta');}
+  if(t==='lp'){const D=SM_LP[a[0]];if(!D)return '';const W=640,n=D.ticks.length,X=i=>70+i*(W-140)/(n-1);
+    let o=txt(W/2,40,D.t,24)+`<line x1="50" y1="250" x2="${W-50}" y2="250" stroke="${S}" stroke-width="4"/>`;
+    D.ticks.forEach((tk,i)=>{o+=`<line x1="${X(i)}" y1="240" x2="${X(i)}" y2="260" stroke="${S}" stroke-width="3"/>`+txt(X(i),292,tk,22);});
+    const cnt={};D.x.forEach(i=>{cnt[i]=(cnt[i]||0)+1;o+=`<text x="${X(i)}" y="${238-(cnt[i]-1)*34}" font-size="34" text-anchor="middle" fill="#d62828" font-weight="900">✕</text>`;});
+    return svg(W,320,o,D.t);}
+  return '';}
 /* números romanos: reloj (rom-clk-H-M) */
 function romPic(key){
   const m=key.match(/^rom-clk-(\d+)-(\d+)$/);if(!m)return '';const h=+m[1],mi=+m[2];
@@ -2364,6 +2423,7 @@ function romPic(key){
 picSVG=function(key){
   if(/^rom-/.test(key))return romPic(key);
   if(/^fr-/.test(key))return fracPic(key);
+  if(/^sm-/.test(key))return smPic(key);
   if(/^usa-/.test(key))return usaMap(key);
   if(typeof QIMG!=='undefined'&&QIMG[key])return `<img class="qimg" src="${QIMG[key]}" alt="${(QIMG_NAMES[key]||'').replace(/"/g,'&quot;')}">`;
   if(PHOTOS[key]&&(USE_PHOTOS||!PICS[key])){
@@ -2709,7 +2769,7 @@ function parseBank(txt){
     const p=line.split('|').map(s=>s.trim());
     if(p.length<3||!p[0]||!p[1])return;
     let pic='';const last=p[p.length-1];
-    if(p.length>=4&&(PICS[last]||PHOTOS[last]||(typeof QIMG!=='undefined'&&QIMG[last])||/^usa-(?:[A-Z]{2}(?:-c)?|c-[A-Z]{2})$/.test(last)||/^fr-[a-z]+(?:-(?:\d+|[pm]))+$/.test(last)||/^rom-clk-\d+-\d+$/.test(last)||/^https?:\/\//i.test(last))){pic=last;p.pop();}
+    if(p.length>=4&&(PICS[last]||PHOTOS[last]||(typeof QIMG!=='undefined'&&QIMG[last])||/^usa-(?:[A-Z]{2}(?:-c)?|c-[A-Z]{2})$/.test(last)||/^fr-[a-z]+(?:-(?:\d+|[pm]))+$/.test(last)||/^rom-clk-\d+-\d+$/.test(last)||/^sm-[a-z]+(?:-[0-9a-z]+)+$/.test(last)||/^https?:\/\//i.test(last))){pic=last;p.pop();}
     const w=p.slice(2,5).filter(Boolean);
     if(w.length)qs.push({q:p[0],a:p[1],w,pic});
   });
@@ -3736,6 +3796,90 @@ Para calcular 4 × 0.6, Leo hace 4 × 6 = 24. ¿Qué debe hacer después? | pone
 En inglés, «decimal point» es… | el punto decimal | el número entero | la centésima | el producto
 En inglés, «tenths» son… | las décimas | las centésimas | las decenas | las milésimas
 En inglés, «hundredths» son… | las centésimas | las centenas | las décimas | los cientos`},
+ {k:'sumasrestas5',subj:'mates',title:'Sumas y restas con decimales y fracciones',std:'5.NBT.7 · 5.NF.1 · 5.NF.2 · 5.MD.2',text:`¿Qué suma muestra la cuadrícula? (naranja + azul) | 0,35 + 0,42 = 0,77 | 0,35 + 0,42 = 0,67 | 3,5 + 4,2 = 7,7 | 0,35 + 0,42 = 7,7 | sm-grid-35-42
+¿Qué suma muestra la cuadrícula? (naranja + azul) | 0,48 + 0,27 = 0,75 | 0,48 + 0,27 = 0,65 | 4,8 + 2,7 = 0,75 | 0,48 + 0,27 = 0,85 | sm-grid-48-27
+¿Qué suma muestra el dibujo? (naranja + azul) | 0,85 + 0,40 = 1,25 | 0,85 + 0,40 = 0,125 | 0,85 + 0,40 = 1,52 | 0,85 + 0,40 = 0,25 | sm-grid-85-40
+¿Qué suma muestra el dibujo? (naranja + azul) | 1,20 + 0,55 = 1,75 | 1,20 + 0,55 = 0,175 | 1,20 + 0,55 = 1,57 | 1,20 + 0,55 = 6,7 | sm-grid-120-55
+Las casillas tachadas se quitan. ¿Qué resta muestra el dibujo? | 0,64 − 0,25 = 0,39 | 0,64 − 0,25 = 0,49 | 0,64 − 0,25 = 0,89 | 6,4 − 2,5 = 0,39 | sm-gridr-64-25
+Las casillas tachadas se quitan. ¿Qué resta muestra el dibujo? | 0,90 − 0,36 = 0,54 | 0,90 − 0,36 = 0,64 | 0,90 − 0,36 = 0,46 | 9 − 3,6 = 0,54 | sm-gridr-90-36
+Las casillas tachadas se quitan. ¿Qué resta muestra el dibujo? | 1,50 − 0,75 = 0,75 | 1,50 − 0,75 = 0,85 | 1,50 − 0,75 = 2,25 | 1,50 − 0,75 = 0,65 | sm-gridr-150-75
+Mira la recta numérica. ¿Dónde termina el salto? | 2,85 | 2,75 | 3,85 | 2,95 | sm-line-240-45
+Mira la recta numérica. ¿Dónde termina el salto? | 1,35 | 1,45 | 2,35 | 1,25 | sm-line-180-n45
+Mira los dos saltos. ¿Dónde terminan? | 3,20 | 3,10 | 2,20 | 3,30 | sm-line-150-120-50
+Mira los saltos: uno hacia delante y otro hacia atrás. ¿Dónde terminan? | 1,10 | 1,30 | 2,10 | 0,90 | sm-line-80-60-n30
+¿Cuánto mide la cinta entera? | 3,85 m | 3,75 m | 2,85 m | 3,95 m | sm-cinta-225-160
+¿Cuánto mide la cinta entera? | 4,10 m | 3,10 m | 4,01 m | 3,90 m | sm-cinta-275-135
+¿Cuánto mide la cinta entera? | 2,05 m | 1,95 m | 2,15 m | 1,105 m | sm-cinta-140-65
+Mira el gráfico. ¿Cuánta lluvia cayó en total en septiembre y octubre? | 3,75 cm | 3,65 cm | 2,75 cm | 3,85 cm | sm-chart-lluvia
+Mira el gráfico. ¿Cuánta lluvia más cayó en diciembre que en noviembre? | 0,75 cm | 0,85 cm | 1,25 cm | 0,65 cm | sm-chart-lluvia
+Mira el gráfico. ¿Cuál es la diferencia entre el mes más lluvioso y el menos lluvioso? | 1,15 cm | 1,25 cm | 1,05 cm | 0,85 cm | sm-chart-lluvia
+Mira el gráfico. ¿Cuánto más saltó Leo que Ana? | 0,27 m | 0,37 m | 0,23 m | 0,17 m | sm-chart-salto
+Mira el gráfico. ¿Cuánto más saltó Sara que Iván? | 0,22 m | 0,12 m | 0,32 m | 0,28 m | sm-chart-salto
+Mira el gráfico. Si Iván mejora 0,40 m, ¿cuánto saltará? | 3,16 m | 3,06 m | 2,80 m | 3,26 m | sm-chart-salto
+Mira el gráfico. ¿Cuánto dinero se ganó el lunes y el martes juntos? | 21,25 $ | 20,25 $ | 21,75 $ | 22,25 $ | sm-chart-feria
+Mira el gráfico. ¿Cuánto más se ganó el miércoles que el jueves? | 4,70 $ | 5,70 $ | 4,30 $ | 5,30 $ | sm-chart-feria
+Mira el gráfico. ¿Cuánto se ganó en los cuatro días? | 45,15 $ | 44,15 $ | 45,25 $ | 46,15 $ | sm-chart-feria
+Mira el gráfico. ¿Cuánta nieve cayó en las semanas 1 y 2 juntas? | 6,05 cm | 5,05 cm | 6,15 cm | 4,45 cm | sm-chart-nieve
+Mira el gráfico. ¿Cuánta nieve más cayó en la semana 3 que en la semana 4? | 3,45 cm | 3,55 cm | 4,45 cm | 3,35 cm | sm-chart-nieve
+Mira el gráfico. ¿Cuántos litros beben los equipos rojo y azul juntos? | 8,25 L | 7,25 L | 8,15 L | 8,35 L | sm-chart-agua
+Mira el gráfico. ¿Cuánta agua menos bebe el equipo verde que el lila? | 1,15 L | 1,25 L | 1,05 L | 0,15 L | sm-chart-agua
+Mira el tique. ¿Cuánto cuestan el cuaderno y los lápices juntos? | 4,24 $ | 4,14 $ | 3,24 $ | 4,34 $ | sm-ticket-papeleria
+Mira el tique. ¿Cuánto cuesta todo? | 6,29 $ | 6,19 $ | 5,29 $ | 6,39 $ | sm-ticket-papeleria
+Mira el tique. Pagas el cuaderno con un billete de 5 $. ¿Cuánto te devuelven? | 2,25 $ | 2,35 $ | 3,25 $ | 2,75 $ | sm-ticket-papeleria
+Mira el tique. ¿Cuánto cuesta la merienda completa? | 5,65 $ | 5,55 $ | 4,65 $ | 5,75 $ | sm-ticket-merienda
+Mira el tique. Pagas la merienda completa con 10 $. ¿Cuánto te devuelven? | 4,35 $ | 5,35 $ | 4,45 $ | 4,65 $ | sm-ticket-merienda
+Mira el tique. ¿Cuánto más cuesta la entrada de adulto que la de niño? | 6,25 $ | 6,75 $ | 5,25 $ | 7,25 $ | sm-ticket-museo
+Mira el tique. Una entrada de niño y una de adulto, ¿cuánto suman? | 19,25 $ | 18,25 $ | 19,75 $ | 20,25 $ | sm-ticket-museo
+Mira el tique. ¿Cuánto cuestan el balón y la gorra juntos? | 31,49 $ | 30,49 $ | 31,39 $ | 32,49 $ | sm-ticket-deporte
+Mira el tique. Pagas el balón con 20 $. ¿Cuánto te devuelven? | 1,01 $ | 1,11 $ | 2,01 $ | 0,01 $ | sm-ticket-deporte
+3,45 + 2,3 = ? | 5,75 | 3,68 | 5,48 | 6,75
+12,6 + 4,57 = ? | 17,17 | 16,17 | 17,27 | 5,83
+0,8 + 0,45 = ? | 1,25 | 0,53 | 1,35 | 0,125
+7 + 2,35 = ? | 9,35 | 2,42 | 9,53 | 7,235
+6,4 − 2,15 = ? | 4,25 | 4,35 | 4,15 | 4,75
+10 − 3,72 = ? | 6,28 | 7,28 | 6,38 | 7,72
+5,03 − 1,8 = ? | 3,23 | 3,85 | 4,23 | 3,13
+8,5 − 0,25 = ? | 8,25 | 8,35 | 6,0 | 8,75
+¿Por qué hay que colocar las comas una debajo de otra al sumar decimales? | Para sumar décimas con décimas y centésimas con centésimas | Porque queda más bonito | Para que el resultado sea más grande | No hace falta colocarlas
+Para restar 4 − 1,35, ¿cómo podemos escribir el 4? | 4,00 | 0,04 | 40 | 4,35
+¿Cuál es la mejor estimación de 4,87 + 3,12? | 8 | 7 | 9 | 80
+¿Cuál es la mejor estimación de 9,92 − 5,1? | 5 | 4 | 15 | 50
+Lucía tiene 15 $ y gasta 7,65 $. ¿Cuánto le queda? | 7,35 $ | 8,35 $ | 7,45 $ | 8,65 $
+Un caracol avanza 1,25 m y luego 0,9 m. ¿Cuánto avanza en total? | 2,15 m | 1,34 m | 2,05 m | 1,16 m
+Una botella tiene 2 L de agua y bebemos 0,75 L. ¿Cuánta agua queda? | 1,25 L | 1,35 L | 2,75 L | 1,75 L
+Un tren recorre 34,6 km por la mañana y 28,75 km por la tarde. ¿Cuántos km recorre? | 63,35 km | 62,35 km | 63,25 km | 62,81 km
+¿Qué número falta? 2,5 + ___ = 4,1 | 1,6 | 1,4 | 2,6 | 6,6
+¿Qué número falta? ___ − 1,25 = 3,5 | 4,75 | 2,25 | 4,25 | 3,75
+¿Qué suma muestra el dibujo? | 1/2 + 1/4 = 3/4 | 1/2 + 1/4 = 2/6 | 1/2 + 1/4 = 2/4 | 1/2 + 1/4 = 1 | fr-op-1-2-p-1-4
+¿Qué suma muestra el dibujo? | 1/3 + 1/6 = 3/6 | 1/3 + 1/6 = 2/9 | 1/3 + 1/6 = 2/6 | 1/3 + 1/6 = 1/9 | fr-op-1-3-p-1-6
+¿Qué resta muestra el dibujo? | 3/4 − 1/2 = 1/4 | 3/4 − 1/2 = 2/2 | 3/4 − 1/2 = 2/4 | 3/4 − 1/2 = 1/2 | fr-op-3-4-m-1-2
+¿Qué resta muestra el dibujo? | 5/6 − 1/3 = 3/6 | 5/6 − 1/3 = 4/3 | 5/6 − 1/3 = 4/6 | 5/6 − 1/3 = 1/6 | fr-op-5-6-m-1-3
+Mira las tiras. ¿Cuánto es 2/5 + 1/5? | 3/5 | 3/10 | 2/5 | 1/5 | fr-add-2-1-5
+1/2 + 1/3 = ? | 5/6 | 2/5 | 2/6 | 1/6
+2/3 + 1/4 = ? | 11/12 | 3/7 | 3/12 | 9/12
+3/5 + 1/10 = ? | 7/10 | 4/15 | 4/10 | 4/5
+5/8 − 1/4 = ? | 3/8 | 4/4 | 4/8 | 1/8
+7/10 − 1/2 = ? | 2/10 | 6/8 | 6/10 | 1/10
+1/2 − 1/5 = ? | 3/10 | 1/3 | 0/3 | 2/10
+1 1/2 + 2 1/4 = ? | 3 3/4 | 3 2/6 | 3 2/4 | 4 1/4
+3 2/3 − 1 1/6 = ? | 2 1/2 | 2 1/3 | 2 1/6 | 1 1/2
+Para sumar 1/3 + 1/4, ¿qué denominador común es el más fácil? | 12 | 7 | 4 | 3
+¿Cuál es el error? «1/2 + 1/3 = 2/5» | Se sumaron los denominadores en vez de buscar uno común | Se sumaron bien los numeradores | El resultado está bien | Faltó restar
+Estima: 7/8 + 1/9 está más cerca de… | 1 | 0 | 1/2 | 2
+Estima: 1/2 + 3/5 es… | mayor que 1 | menor que 1/2 | exactamente 1/2 | igual a 0
+María corre 3/4 km y Pablo 2/3 km. ¿Cuánto más corre María? | 1/12 km | 1/7 km | 1/1 km | 5/12 km
+Usamos 1/2 taza de leche y 1/3 de taza de agua. ¿Cuánto líquido usamos? | 5/6 de taza | 2/5 de taza | 2/6 de taza | 1 taza
+Mira el diagrama de puntos. ¿Cuántos trozos de cinta miden 1/2 m? | 3 | 2 | 1 | 4 | sm-lp-cinta
+Mira el diagrama de puntos. ¿Cuánto más mide el trozo más largo que el más corto? | 3/4 m | 1/4 m | 1/2 m | 1 m | sm-lp-cinta
+Mira el diagrama de puntos. Si juntamos los trozos de 1/4 m, ¿cuánto miden? | 1/2 m | 1/4 m | 2/8 m | 1 m | sm-lp-cinta
+Mira el diagrama de puntos. ¿Cuánta harina usan las recetas de 3/8 juntas? | 9/8 de taza | 3/8 de taza | 6/8 de taza | 1 taza | sm-lp-harina
+Mira el diagrama de puntos. ¿Cuánta harina más usa la receta de 4/8 que la de 1/8? | 3/8 de taza | 5/8 de taza | 4/8 de taza | 1/8 de taza | sm-lp-harina
+¿Qué propiedad usamos en 2,5 + 3,7 = 3,7 + 2,5? | Conmutativa | Asociativa | Distributiva | Ninguna
+¿Cuál es la forma más fácil de sumar 1,25 + 3,8 + 0,75? | (1,25 + 0,75) + 3,8 | Sumar de izquierda a derecha sin agrupar | Restar 0,75 | Multiplicar todo por 10
+¿Cómo compruebas que 6,2 − 2,85 = 3,35? | Sumando 3,35 + 2,85 | Restando 6,2 − 3,35 − 2,85 | Multiplicando 3,35 × 2,85 | No se puede comprobar
+¿Qué resultado es correcto? 0,6 + 0,07 = ? | 0,67 | 0,13 | 0,76 | 1,3
+¿Qué número es 1 décima mayor que 4,95? | 5,05 | 4,96 | 5,95 | 4,105
+¿Qué número es 1 centésima menor que 3,4? | 3,39 | 3,3 | 3,41 | 2,4`},
  {k:'fracc5',subj:'mates',title:'Fracciones: sumar y restar (con dibujos)',old:['Sumar y restar fracciones'],std:'Fracciones · 5.NF.1 y 5.NF.2',text:`¿Cuánto es 1/3 + 1/3? | 2/3 | 2/6 | 3/3 | 1/3 | fr-add-1-1-3
 ¿Cuál es el resultado de 1/4 + 2/4? | 3/4 | 3/8 | 4/4 | 1/4
 ¿Cuánto es 1/4 + 1/4? | 2/4 | 2/8 | 3/4 | 1/4
