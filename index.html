@@ -510,8 +510,8 @@ h1.logo{font-size:clamp(70px,13vw,150px);color:var(--gold);-webkit-text-stroke:7
 /* emojis de los alumnos */
 .emobtn{position:fixed;right:14px;bottom:14px;z-index:12;width:64px;height:64px;border-radius:50%;font-size:34px;background:radial-gradient(circle at 35% 30%,#fff6c4,#ffc83d 60%,#d99410);border:4px solid var(--wood2);box-shadow:0 6px 0 rgba(0,0,0,.3);display:none}
 .emobtn.on{display:block;animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
-.emopal{position:fixed;right:14px;bottom:90px;z-index:12;display:none;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px;border-radius:20px;background:var(--parch);border:4px solid var(--gold-d);box-shadow:0 0 0 4px var(--wood),0 10px 0 rgba(0,0,0,.25)}
-.emopal.on{display:grid}.emopal button{width:58px;height:58px;font-size:34px;border-radius:14px;background:#fff;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.emopal{position:fixed;right:14px;bottom:90px;z-index:12;display:none;grid-template-columns:repeat(6,1fr);gap:6px;max-height:min(62vh,470px);overflow-y:auto;overscroll-behavior:contain;padding:10px;border-radius:20px;background:var(--parch);border:4px solid var(--gold-d);box-shadow:0 0 0 4px var(--wood),0 10px 0 rgba(0,0,0,.25)}
+.emopal.on{display:grid}@media(max-width:430px){.emopal{grid-template-columns:repeat(5,1fr);right:8px}.emopal button{width:48px;height:48px;font-size:28px}}.emopal button{width:52px;height:52px;font-size:30px;border-radius:14px;background:#fff;box-shadow:0 3px 0 rgba(0,0,0,.15)}
 .emopal button:active{transform:scale(.9)}
 .emolayer{position:fixed;inset:0;pointer-events:none;z-index:14;overflow:hidden}
 .emofly{position:absolute;bottom:-90px;display:flex;flex-direction:column;align-items:center;animation:emofly 4.2s ease-out forwards}
@@ -665,7 +665,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
 .labysvg{position:absolute;inset:0;width:100%;height:100%}
 .laby .cyrun{transform:translate(-50%,-92%)}
 .laby .cyrun .runbody img{height:52px}
-.laby .cyrun.left .runbody img{transform:scaleX(-1)}
+.laby .cyrun.left .runbody img{transform:scaleX(-1)}.cyrun .runbody img.fl{transform:scaleX(-1)}.laby .cyrun.left .runbody img.fl{transform:none}
 .laby .cyrun span{font-size:11px;max-width:70px}
 .laby .cyrun .dust{bottom:14px}
 .laby .cyrun.left .dust{left:auto;right:-14px}
@@ -6407,7 +6407,7 @@ function kickNow(k){const p=H&&H.players[k];if(!p)return;
 function kickUndo(k){if(!H||!H.banned)return;delete H.banned[k];Object.keys(H.bannedDev||{}).forEach(d=>{if(H.bannedDev[d]===k)delete H.bannedDev[d];});kickRender();}
 function setupPanel(){const G=BG[H.mode];
   $('modePanel').style.display=(H.mode==='saboteador'||H.mode==='bandera'||H.mode==='ciclope'||G)?'block':'none';
-  if(H.mode==='ciclope')$('modePanel').innerHTML='<div class="row" style="justify-content:space-between"><h2>👁️ ¡Que viene el cíclope!</h2><span class="hint">'+H.cy.levels+' niveles hasta la salida. Toda la clase corre junta: cada acierto os hace avanzar. Quien falla o tarda se queda atrás 🐢. Si el cíclope alcanza al último, volvéis todos a la entrada.</span></div><div class="cyscene laby">'+labySVG()+'<div id="cyMarks"></div><div class="cymon" id="cyMon">'+cyclopsSVG(96)+'</div><div id="cyRunners"></div></div><div class="row" style="margin-top:10px;align-items:center;flex-wrap:nowrap"><img id="cyCarrot" alt="La zanahoria gigante" style="width:150px;border-radius:12px;flex:none"><div id="cyProg" style="flex:1"></div></div>';
+  if(H.mode==='ciclope')$('modePanel').innerHTML='<div class="row" style="justify-content:space-between"><h2>👁️ ¡Que viene el cíclope!</h2><span class="hint">'+H.cy.levels+' niveles hasta la salida. Toda la clase corre junta: cada acierto os hace avanzar. Quien falla o tarda se queda atrás 🐢. Si el cíclope os alcanza, la clase retrocede unos pasos.</span></div><div class="cyscene laby">'+labySVG()+'<div id="cyMarks"></div><div class="cymon" id="cyMon">'+cyclopsSVG(96)+'</div><div id="cyRunners"></div></div><div class="row" style="margin-top:10px;align-items:center;flex-wrap:nowrap"><img id="cyCarrot" alt="La zanahoria gigante" style="width:150px;border-radius:12px;flex:none"><div id="cyProg" style="flex:1"></div></div>';
 }
 function startGame(){
   try{Music.tension(false);}catch(e){}
@@ -6559,7 +6559,7 @@ function renderPanel(){
     ps.forEach((p,i)=>{let el=box.querySelector('[data-k="'+CSS.escape(p.key)+'"]');
       if(!el){el=document.createElement('div');el.className='cyrun';el.dataset.k=p.key;box.appendChild(el);}
       const sig=JSON.stringify(p.av)+p.name;if(el.dataset.sig!==sig){el.dataset.sig=sig;const k=cleanAv(p.av).kind;
-        el.innerHTML='<div class="runbody" style="animation-delay:-'+(Math.random()*.4).toFixed(2)+'s">'+'<img src="'+(AVANIM[k]?'img/av/'+k+'.webp':IMG[k])+'" alt="">'+'</div><i class="dust"></i><span>'+esc(p.name)+'</span>';}
+        el.innerHTML='<div class="runbody" style="animation-delay:-'+(Math.random()*.4).toFixed(2)+'s">'+'<img src="'+(AVANIM[k]?'img/av/'+k+'.webp':IMG[k])+'" alt=""'+(AVANIM[k]&&!avFacesRight(k)?' class="fl"':'')+'>'+'</div><i class="dust"></i><span>'+esc(p.name)+'</span>';}
       const gap=p.pos-p.cyp;el.classList.toggle('safe',!!p.done);el.classList.toggle('danger',!p.done&&gap<=10);el.style.setProperty('--ring',p.done?'#2ec27e':gap>25?'#2ec27e':gap>10?'#e08a00':'#ef4b5f');
       const q=labyPt(F(p.pos||0)),along=((i%7)-3)*16*(q.dx<0?1:-1)+(i%7===3?0:0),across=((Math.floor(i/7)%3)-1)*12;
       el.style.left=`calc(${q.x/10}% + ${q.dir?across:along}px)`;el.style.top=`calc(${q.y/4.2}% + ${q.dir?along:across}px)`;el.classList.toggle('left',q.dx<0);
@@ -7120,7 +7120,16 @@ function renderFinal(s){
 }
 $('rankSort').querySelectorAll('button').forEach(b=>b.onclick=()=>renderFinal(b.dataset.s));
 /* emojis */
-const EMOJIS=['😀','😂','😎','🥳','🤩','😮','😱','🤔','👏','👍','❤️','🔥','🎉','🏴‍☠️','⚓','🦜'];
+/* emojis: los de siempre, luego los de cada juego y luego más divertidos para 5.º (nada feo ni de burla) */
+const EMOJIS=['😀','😂','😎','🥳','🤩','😮','😱','🤔','👏','👍','❤️','🔥','🎉','🏴‍☠️','⚓','🦜',
+  '💰','🗺️','🧭','💎','🦈','🐙','🏝️','⛵',        // piratas y tesoros
+  '🏰','⚔️','🛡️','👑','🐉','🏹',                  // Toletum y castillos
+  '🏛️','👁️','🐑','🍇','🥥','🌋',                  // el cíclope y Grecia
+  '🎄','🎁','⛄','❄️','🦌','🍪',                  // el árbol de la clase
+  '🦘','🪙','🏁','🌙','🐚','🌴',                 // saltos y plataformas
+  '🤣','🤓','😇','🙃','😜','🤗','😅','🤯','🥶','😴',
+  '🙌','💪','✌️','🤞','👋','🤝','💯','🏆','🥇','🎯','⭐','🌟','✨','🌈',
+  '🚀','🦄','🦖','🦊','🐼','🐸','🦉','🐢','🍕','🌮','🍩','⚽','🏀','🎮','🎨','📚','🧠','💡'];
 function emoFly(e,name){
   const el=document.createElement('div');el.className='emofly';el.style.left=(6+Math.random()*84)+'%';el.style.setProperty('--dx',(Math.random()*120-60)+'px');
   el.innerHTML='<b>'+e+'</b><span>'+esc(name)+'</span>';$('emoLayer').appendChild(el);setTimeout(()=>el.remove(),4300);
@@ -7329,7 +7338,7 @@ const PL_WORLDS=[
   {n:'El taller de juguetes',img:'img/plat/mundo11.webp',ground:'#887050',lip:'#f3fbff',shade:'#604c3b',deep:'#233f58',light:'#fff4bd',pt:'snow',grav:.92,en:'🐧',sky:['#2c4f86','#9fc3ef'],gr:'#887050',deco:['🎁']}];
 const PL_POW={doble:'🦘 Salto doble (20 s)',escudo:'🛡️ Escudo (aguanta un golpe)',iman:'🧲 Imán de monedas (20 s)',rayo:'⚡ Supervelocidad (15 s)'};
 /* hacia dónde mira la animación de cada personaje (las personas y algunos lobos andan hacia la izquierda) */
-const AV_LEFT=new Set(['explorador_bien','a_lobobombero','a_lobodetective','a_lobofutbolista','a_lobosuper','a_osococinero','c_lobolunar']);
+const AV_LEFT=new Set(['explorador_bien','a_lobobombero','a_lobodetective','a_lobofutbolista','a_lobosuper','a_lobomedico','a_lobopintor','a_osococinero','a_osojardinero','a_elefanteastronauta','a_elefanterey','a_serpientemaga','a_serpientemariposa','c_lobolunar','c_pegaso','c_unicornio']);
 function avFacesRight(kind){kind=String(kind||'');return !(kind.startsWith('p_')||AV_LEFT.has(kind));}
 const PLT=40,PLH=14;           // tamaño de casilla y alto del nivel (casillas)
 let PL=null;
