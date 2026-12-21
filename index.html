@@ -6257,7 +6257,7 @@ function onAnswer(p,ok){
     if(ok){
       p.streak=(p.streak||0)+1;const fast=p.streak>=3;p.gold+=gain(p,fast?15:10);p.helped=(p.helped||0)+1;
       if(!C.done){
-        const n=Math.max(1,allP().filter(x=>x.conn||H.local).length),step=(fast?10:7)/n;
+        const n=Math.max(1,allP().filter(x=>x.conn||H.local).length),step=(fast?12:9)/n;
         const lv0=cyLevel(C);C.pos=Math.min(C.levels*C.L,C.pos+step);const lv1=cyLevel(C);
         msg=(fast?'🔥 ¡Racha de '+p.streak+'! ':'🏃 ')+'¡Tu clase avanza por el laberinto!';
         if(C.pos>=C.levels*C.L){C.done=true;C.finished=1;allP().forEach(x=>{x.gold+=100;hsend(x,{t:'hit',text:'🏛️ ¡Habéis encontrado la salida del laberinto! '+pm(100)+' para todos',gold:x.gold});});msg+='<br>🏛️ <b>¡Toda la clase ha escapado del cíclope!</b>';addFeed('🏛️ <b>¡La clase ha encontrado la salida del laberinto!</b>');}
@@ -6780,20 +6780,22 @@ function cyInit(){
 function cySync(){const C=H.cy;allP().forEach(p=>{p.pos=Math.max(0,C.pos-(C.done?0:(p.lag||0)));p.cyp=C.cyp;p.done=C.done;p.caughtN=C.caught;});}
 function cySendGap(p){if(p.pos==null)return;hsend(p,{t:'gap',gap:Math.round(p.pos-p.cyp),lag:p.lag||0,level:cyLevel(p),levels:H.cy.levels,done:!!p.done});}
 /* el último de la fila: si el cíclope le alcanza, atrapa a toda la clase */
+/* distancia de la clase al cíclope: cuenta el rezago típico (mediana), no el del alumno más rezagado */
+function cyRearLag(){const L=allP().filter(p=>p.conn||H.local).map(p=>p.lag||0).sort((a,b)=>a-b);return L.length?L[Math.floor(L.length/2)]:0;}
 function cyLast(){const ps=allP().filter(p=>p.conn||H.local);if(!ps.length)return null;return ps.reduce((a,b)=>(b.lag||0)>(a.lag||0)?b:a);}
 function cyStep(){
   const C=H.cy,now=Date.now(),dt=Math.min(1,(now-C.last)/1000);C.last=now;
   if(C.mini){
     // durante el minijuego el cíclope sigue caminando hacia la clase (sin carreras y sin atraparla: se queda pegado detrás, metiendo prisa)
-    if(!C.done){const last=cyLast(),rear=C.pos-((last&&last.lag)||0),gap=rear-C.cyp,lv=cyLevel(C),base=Math.min(1.1,0.6+0.08*(lv-1));
+    if(!C.done){const last=cyLast(),rear=C.pos-cyRearLag(),gap=rear-C.cyp,lv=cyLevel(C),base=Math.min(0.9,0.45+0.06*(lv-1));
       C.cyp=Math.min(rear-1.5,C.cyp+base*(1.15+Math.max(0,gap-6)/8)*dt);
       if(gap<3.5&&!C.mini.warned){C.mini.warned=1;addFeed('😱 <b>¡El cíclope sigue avanzando!</b> ¡Más rápido, que os pilla!');
         allP().forEach(p=>hsend(p,{t:'minirush'}));}}
     if(now>=C.mini.until)endMini();return;}
   if(!C.done&&allP().some(p=>p.conn||H.local)){
-    const lv=cyLevel(C),last=cyLast(),rear=C.pos-((last&&last.lag)||0),gap=rear-C.cyp,base=Math.min(1.1,0.6+0.08*(lv-1));
+    const lv=cyLevel(C),last=cyLast(),rear=C.pos-cyRearLag(),gap=rear-C.cyp,base=Math.min(0.9,0.45+0.06*(lv-1));
     // el cíclope no se queda atrás: cuanto más os alejáis, más deprisa os persigue (salvo unos segundos de respiro tras subir de nivel o los cocos)
-    let mul=1;if(now>C.calm)mul+=Math.max(0,gap-6)/5;
+    let mul=1;if(now>C.calm)mul+=Math.max(0,gap-8)/6;
     if(gap<3)mul*=0.75;   // cuando ya os tiene encima, aprieta un poco menos: tensión, pero no atrapa cada dos por tres
     if(C.sprintUntil>now)mul*=1.9;
     if((C.rageUntil||0)>now)mul=Math.max(mul,1)*2.6;   // ⚡ energía extra por respuestas a lo loco
@@ -6804,10 +6806,10 @@ function cyStep(){
     C.cyp+=base*Math.min((C.rageUntil||0)>now?6:4,mul)*dt;
     if(now<C.calm)C.cyp=Math.min(C.cyp,rear-0.5);  // durante el respiro (tras un minijuego o un nivel) no atrapa, aunque esté pegado
     if(C.cyp>=rear){
-      const who=last&&last.lag?last.name:'';
-      C.caught++;C.pos=(cyLevel(C)-1)*C.L;C.cyp=C.pos-10;C.calm=now+5000;C.sprintUntil=0;
+      const who='';
+      C.caught++;C.pos=Math.max((cyLevel(C)-1)*C.L,C.pos-8);C.cyp=C.pos-10;C.calm=now+5000;C.sprintUntil=0;
       allP().forEach(p=>{const lose=Math.floor(p.gold*0.1);p.gold-=lose;p.streak=0;p.lag=0;hsend(p,{t:'caught',lose,gold:p.gold,group:true,who});});
-      addFeed('👁️ <b>¡El cíclope ha atrapado '+(who?'a '+esc(who)+' y a toda la clase':'a la clase')+'!</b> Volvéis a la entrada del laberinto');
+      addFeed('👁️ <b>¡El cíclope ha atrapado '+(who?'a '+esc(who)+' y a toda la clase':'a la clase')+'!</b> La clase retrocede unos pasos');
     }else if(rear-C.cyp<4&&now-C.warnAt>8000&&last){C.warnAt=now;
       addFeed('😱 <b>¡El cíclope está a punto de atrapar a '+esc(last.name)+'!</b>');
       allP().forEach(p=>hsend(p,{t:'hit',text:p===last?'😱 ¡El cíclope está detrás de ti! ¡Contesta rápido y bien!':'😱 ¡El cíclope casi atrapa a '+last.name+'! ¡Ayudad a la clase a avanzar!'}));}
@@ -7677,7 +7679,7 @@ function playerMsg(d){
     b.textContent=lv+(g>25?'👁️ El cíclope está lejos: '+g+' pasos':g>10?'👁️ ¡Cuidado! El cíclope está a '+g+' pasos':'👁️ ¡Corre! El cíclope está a '+g+' pasos')+(d.lag?' · 🐢 vas '+d.lag+' por detrás del grupo':'');b.classList.toggle('panic',g<=6);return;}
   if(d.t==='mini'){startMiniClient(d.secs,d.kind);return;}
   if(d.t==='minirush'){const t=$('miniSub');if(t){t.textContent='😱 ¡El cíclope está a punto de pillaros! ¡Más rápido!';t.classList.add('rush');try{navigator.vibrate&&navigator.vibrate([80,60,80]);}catch(_){}}return;}
-  if(d.t==='caught'){setGold(d.gold);$('cyAlertArt').innerHTML=cyclopsSVG(200);$('cyAlertTxt').textContent=(d.group?(d.who?(d.who===P.name?'¡Te ha atrapado a ti, que ibas el último! ':'¡Ha atrapado a '+d.who+', que iba el último! ')+'Volvéis todos a la entrada del laberinto':'¡Ha atrapado a la clase! Volvéis todos a la entrada del laberinto'):'Vuelves al principio del nivel '+d.level)+(d.lose?' y pierdes '+d.lose+' doblones':'')+'. ¡Corred otra vez!';
+  if(d.t==='caught'){setGold(d.gold);$('cyAlertArt').innerHTML=cyclopsSVG(200);$('cyAlertTxt').textContent=(d.group?(d.who?(d.who===P.name?'¡Te ha atrapado a ti, que ibas el último! ':'¡Ha atrapado a '+d.who+', que iba el último! ')+'La clase retrocede unos pasos':'¡Ha atrapado a la clase! Retrocedéis unos pasos'):'Vuelves al principio del nivel '+d.level)+(d.lose?' y pierdes '+d.lose+' doblones':'')+'. ¡Corred otra vez!';
     const al=$('cyAlert');al.classList.add('on');clearTimeout(al.h);al.h=setTimeout(()=>al.classList.remove('on'),2600);return;}
   if(d.t==='hit'){if(d.gold!=null)setGold(d.gold);if(d.text)toast(d.text,3500);return;}
   if(d.t==='bench'){benchShow(d.secs||10);return;}
