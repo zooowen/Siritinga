@@ -10,6 +10,10 @@ Juego de preguntas en vivo, al estilo Kahoot o Blooket, para la clase de 5.º de
 - **Contraseñas:** no se escriben nunca. Óscar inicia sesión él mismo en Canvas y en cualquier otro servicio.
 - **Publicar:** Óscar quiere que publiquemos nosotros directamente en GitHub (rama `main`).
 
+## Bancos de matemáticas: formato i-Ready
+
+Óscar usa i-Ready Classroom Mathematics. Los bancos de mates siguen ese formato: preguntas etiquetadas por lección y sesión («Lección 10 · Explora / Desarrolla», «Refina»), modelos de i-Ready (tabla de valor posicional `sm-pvc-…`, cuadrículas de centésimas, recta numérica abierta para «sumar para restar»), personajes con estrategias, «Analiza el error» y estimación para comprobar si un resultado es razonable. Las respuestas incorrectas salen de errores reales de los alumnos. Los números se calculan con un script, no a mano.
+
 ## Estructura
 
 - `index.html`: toda la aplicación en un solo archivo (unos 15 MB). Contiene la pantalla del maestro, la del alumno, los modos de juego, los bancos de preguntas (`SAMPLE_BANKS`) y los recursos pequeños incrustados.
