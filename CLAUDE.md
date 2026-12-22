@@ -4,7 +4,7 @@ Juego de preguntas en vivo, al estilo Kahoot o Blooket, para la clase de 5.º de
 
 ## Normas de trabajo
 
-- **Idioma:** responde siempre en español de España, siguiendo la RAE, con un tono natural y cercano. Los textos del juego también van en español de España.
+- **Idioma:** responde siempre en español de España, siguiendo la RAE, con un tono natural y cercano. Los textos del juego también van en español de España, **sin palabras en inglés** en ningún juego (ni «emoji», ni «finish», ni nombres de fiestas en inglés). Única excepción: el vocabulario en inglés del banco de 5.1.1, que prepara el examen RISE.
 - **Derechos de autor:** usa solo material con licencia libre (CC0, MIT…) o material del propio Óscar. Nada de personajes, logotipos ni música con derechos. Las licencias de terceros se guardan junto a los archivos, por ejemplo `kit/LICENSE-Quaternius-CC0.txt` y `js/three.LICENSE`.
 - **Contenido:** apto para niños de 10–11 años. En Navidad, el contenido es laico (nada religioso, por ejemplo nada de la misa del gallo).
 - **Contraseñas:** no se escriben nunca. Óscar inicia sesión él mismo en Canvas y en cualquier otro servicio.
