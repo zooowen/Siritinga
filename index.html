@@ -1306,7 +1306,7 @@ body[data-g] .card,body[data-g] .btn{transition:background .4s,box-shadow .4s}
       <button class="btn big" onclick="goTeacher()">Soy el maestro</button>
     </div>
   </div>
-  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 175 · 22/12/2026 · Dos mundos especiales (El taller de juguetes y Observatorio lunar) y transición «Siguiente destino» entre mundos.</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
+  <div class="authorline">© 2026 Óscar Robles Braojos · Todos los derechos reservados<br><span style="font-size:14px">Dibujos basados en originales de Jaime Villanueva García</span><br><span style="font-size:13px;opacity:.85">Versión 176 · 22/12/2026 · «Saltos y plataformas» pasa a llamarse «Los mundos de Siritinga».</span><br><button class="btn ghost lt" style="font-size:14px;padding:2px 6px" onclick="openCredits()">Créditos de las imágenes</button></div>
 </section>
 
 <!-- CRÉDITOS -->
@@ -5343,7 +5343,7 @@ const BG={
       hsend(p,{t:'result',ok,right,msg,gold:p.gold,plBack:{r,ok,power,en}});renderBoard();},
     rank:()=>allP().sort((a,b)=>((b.plL||1)+(b.plX||0))-((a.plL||1)+(a.plX||0))||(b.plC||0)-(a.plC||0)),
     panel(){const ps=BG.plataformas.rank();
-      if(!$('plLanes')){tolSplash(6000,0,'¡A saltar por los mundos!','img/plat/portada.webp');$('modePanel').innerHTML=`<div class="row" style="justify-content:space-between"><h2>🏃 Saltos y plataformas</h2><span class="hint">Cada uno juega en su pantalla. ¡A ver quién llega más lejos!</span></div><div class="plLanes" id="plLanes"></div><div class="tagInfo"><span>⚡ Correr gasta energía: contesta bien para recargar</span><span>⬅️➡️ correr · ⬆️ saltar · ⬇️ bajar</span><span>🌀 Los muelles te lanzan muy alto</span><span>🎁 Cofre = pregunta: acierto, monedas y un poder</span><span>😵 Si caes, contesta bien y sigues donde estabas</span></div>`;}
+      if(!$('plLanes')){tolSplash(6000,0,'¡A saltar por los mundos!','img/plat/portada.webp');$('modePanel').innerHTML=`<div class="row" style="justify-content:space-between"><h2>🏃 Los mundos de Siritinga</h2><span class="hint">Cada uno juega en su pantalla. ¡A ver quién llega más lejos!</span></div><div class="plLanes" id="plLanes"></div><div class="tagInfo"><span>⚡ Correr gasta energía: contesta bien para recargar</span><span>⬅️➡️ correr · ⬆️ saltar · ⬇️ bajar</span><span>🌀 Los muelles te lanzan muy alto</span><span>🎁 Cofre = pregunta: acierto, monedas y un poder</span><span>😵 Si caes, contesta bien y sigues donde estabas</span></div>`;}
       const box=$('plLanes'),seen={};
       ps.forEach((p,i)=>{seen[p.key]=1;let el=document.getElementById('pl_'+p.key);const L=p.plL||1,w=PL_WORLDS[(L-1)%PL_WORLDS.length];
         if(!el){el=document.createElement('div');el.className='plLane';el.id='pl_'+p.key;el.innerHTML=`<span class="pn"></span><div class="pt"><span class="pd"></span><span class="pg">🏁</span><span class="pa">${plLaneAv(p.av)}</span></div><span class="pc"></span>`;box.appendChild(el);}
@@ -5355,7 +5355,7 @@ const BG={
       [...box.children].forEach(el=>{if(!seen[el.id.slice(3)])el.remove();});
       return null;},
     end(){clearInterval(H.bg.loop);const w=BG.plataformas.rank()[0];allP().forEach(p=>{p.gold+=Math.min(60,(p.plL-1)*15);});
-      return {title:w?'¡Gana <span>'+esc(w.name)+'</span>!':'¡Fin de <span>saltos y plataformas</span>!',sub:w?'Ha llegado al mundo '+(w.plL||1)+' ('+PL_WORLDS[((w.plL||1)-1)%PL_WORLDS.length].n+')':'',
+      return {title:w?'¡Gana <span>'+esc(w.name)+'</span>!':'¡Fin de <span>Los mundos de Siritinga</span>!',sub:w?'Ha llegado al mundo '+(w.plL||1)+' ('+PL_WORLDS[((w.plL||1)-1)%PL_WORLDS.length].n+')':'',
         per:p=>({title:'Has llegado al mundo '+(p.plL||1)+' con '+(p.plC||0)+' monedas'})};}
   },
   mercaderes:{
@@ -6083,7 +6083,7 @@ const MODES={
   ciclope:{icon:'👁️',name:'¡Que viene el cíclope!',desc:'Toda la clase huye junta del cíclope por un laberinto griego. Quien falla o tarda se queda atrás, y si el cíclope alcanza al último, volvéis a la entrada.',hw:true,min:1},
   navidad:{icon:'🎄',name:'El árbol de la clase',desc:'Juego cooperativo: cada acierto cuelga un adorno en el gran árbol. ¡Llegad a la meta y encended la estrella! Cuidado con el duende travieso, que se lleva adornos cuando falláis.',hw:true,min:1,board:true},
   oca:{icon:'🦢',name:'La oca pirata',desc:'Cada acierto tira el dado. De remolino a remolino… ¡hasta Siritinga!',hw:true,min:1,board:true},
-  plataformas:{icon:'🏃',name:'Saltos y plataformas',desc:'Cada alumno corre, salta y trepa por su mundo y ve a sus compañeros. Correr gasta energía: se recarga contestando bien, igual que los cofres y las caídas. ¡Diez mundos ilustrados y torres especiales!',hw:false,min:1,board:true},
+  plataformas:{icon:'🏃',name:'Los mundos de Siritinga',desc:'Cada alumno corre, salta y trepa por su mundo y ve a sus compañeros. Correr gasta energía: se recarga contestando bien, igual que los cofres y las caídas. ¡Diez mundos ilustrados y torres especiales!',hw:false,min:1,board:true},
   escaleras:{icon:'🐍',name:'Serpientes marinas y cuerdas',desc:'Tira el dado al acertar. Las cuerdas te suben y la serpiente marina te baja.',hw:true,min:1,board:true},
   mercaderes:{icon:'🏝️',name:'Mercaderes de Siritinga',desc:'Recorre el tablero, compra islas y cobra a quien pase por ellas.',hw:true,min:1,board:true},
   flota:{icon:'🚢',name:'A pique',desc:'Dos tripulaciones. Cada acierto es un disparo contra los barcos rivales.',hw:false,min:2,board:true},
@@ -7306,7 +7306,7 @@ const EMOJIS=['😀','😂','😎','🥳','🤩','😮','😱','🤔','👏','�
   '🏰','⚔️','🛡️','👑','🐉','🏹',                  // Toletum y castillos
   '🏛️','👁️','🐑','🍇','🥥','🌋',                  // el cíclope y Grecia
   '🎄','🎁','⛄','❄️','🦌','🍪',                  // el árbol de la clase
-  '🦘','🪙','🏁','🌙','🐚','🌴',                 // saltos y plataformas
+  '🦘','🪙','🏁','🌙','🐚','🌴',                 // Los mundos de Siritinga
   '🤣','🤓','😇','🙃','😜','🤗','😅','🤯','🥶','😴',
   '🙌','💪','✌️','🤞','👋','🤝','💯','🏆','🥇','🎯','⭐','🌟','✨','🌈',
   '🚀','🦄','🦖','🦊','🐼','🐸','🦉','🐢','🍕','🌮','🍩','⚽','🏀','🎮','🎨','📚','🧠','💡'];
@@ -7503,7 +7503,7 @@ function tgInit(){if(tgInit.done)return;tgInit.done=true;if(!tgTouch()){$('tgJoy
   addEventListener('keyup',e=>{if(TG.keys[e.code]){TG.keys[e.code]=false;apply();}});
   addEventListener('blur',()=>{TG.keys={};apply();});
   $('tgQ').onclick=()=>{TG.keys={};TG.kbd=false;TG.vx=0;TG.vy=0;tgSend(true);send({t:'tq'});};}
-/* ===== Saltos y plataformas: cada alumno corre por su propio nivel (motor lateral) ===== */
+/* ===== Los mundos de Siritinga: cada alumno corre por su propio nivel (motor lateral) ===== */
 /* mundos con fondos ilustrados propios (img/plat/mundoN.webp) */
 const PL_WORLDS=[
   {n:'Valle de los Molinos',img:'img/plat/mundo1.webp',ground:'#407e40',lip:'#a2d64a',shade:'#2f6041',deep:'#1c4b43',light:'#e8ffd2',pt:'leaf',grav:1,en:'🐌',sky:['#8fd3ff','#e9f7ff'],gr:'#6abf45',deco:['🌳']},
